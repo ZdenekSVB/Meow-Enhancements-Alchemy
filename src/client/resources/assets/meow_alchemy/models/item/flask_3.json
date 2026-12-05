@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "meow_alchemy:item/flask_liquid_3",
+    "layer1": "meow_alchemy:item/flask_3"
+  }
+}

@@ -3,6 +3,7 @@ package dev.meow.alchemy.pouch;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.meow.alchemy.MeowAlchemy;
+import dev.meow.alchemy.flask.AlchemyFlask;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
@@ -135,7 +136,7 @@ public final class PotionPouch {
 
     /** Only potions you drink go in (later also the multi-sip flask). */
     public static boolean fits(ItemStack stack) {
-        return stack.is(Items.POTION) && stack.has(DataComponents.POTION_CONTENTS);
+        return stack.is(Items.POTION) && stack.has(DataComponents.POTION_CONTENTS) || AlchemyFlask.doses(stack) > 0;
     }
 
     public static NonNullList<ItemStack> contents(ItemStack pouch) {
@@ -209,6 +210,16 @@ public final class PotionPouch {
         var items = contents(pouch);
         if (slot < 0 || slot >= items.size() || items.get(slot).isEmpty()) return false;
         var bottle = items.get(slot);
+        if (AlchemyFlask.isFlask(bottle)) {
+            // A flask gives one dose and stays; when it runs dry it goes to the inventory like an empty bottle.
+            var flask = bottle.copy();
+            AlchemyFlask.drink(level, player, flask);
+            boolean dry = AlchemyFlask.doses(flask) == 0;
+            items.set(slot, dry ? ItemStack.EMPTY : flask);
+            store(pouch, items);
+            if (dry && !player.getInventory().add(flask)) player.drop(flask, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            return true;
+        }
         var leftover = bottle.copy().finishUsingItem(level, player);
         if (player.hasInfiniteMaterials()) return true;
         items.set(slot, ItemStack.EMPTY);

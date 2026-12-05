@@ -65,6 +65,12 @@ public final class PouchClient {
             if (stack.is(PotionPouch.PLAN))
                 lines.add(Component.translatable("item.meow_alchemy.self_drinking_plan.hint").withStyle(ChatFormatting.GRAY));
             if (PotionPouch.isPouch(stack)) tooltip(stack, lines);
+            if (dev.meow.alchemy.flask.AlchemyFlask.isFlask(stack)) {
+                int doses = dev.meow.alchemy.flask.AlchemyFlask.doses(stack);
+                if (doses > 0) lines.add(Component.translatable("item.meow_alchemy.flask.doses", doses,
+                    dev.meow.alchemy.flask.AlchemyFlask.MAX_DOSES).withStyle(ChatFormatting.GRAY));
+                else lines.add(Component.translatable("item.meow_alchemy.flask.hint").withStyle(ChatFormatting.GRAY));
+            }
         });
     }
 

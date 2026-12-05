@@ -88,7 +88,9 @@ public class AlchemyStandMenu extends BrewingStandMenu {
         for (int i = 0; i < 3; i++) {
             int bottle = i;
             Slot slot = new Slot(stand, i, BOTTLES[i][0], BOTTLES[i][1]) {
-                @Override public boolean mayPlace(ItemStack stack) { return PotionIngredient.isPotionInput(stack, recipes); }
+                @Override public boolean mayPlace(ItemStack stack) {
+                    return PotionIngredient.isPotionInput(stack, recipes) || dev.meow.alchemy.flask.AlchemyFlask.isFlask(stack);
+                }
                 @Override public int getMaxStackSize() { return 1; }
                 @Override public Identifier getNoItemIcon() { return EMPTY_POTION; }
                 @Override public void onTake(Player player, ItemStack taken) {

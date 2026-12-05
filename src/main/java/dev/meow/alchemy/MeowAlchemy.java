@@ -24,6 +24,7 @@ public final class MeowAlchemy implements ModInitializer {
         StandUpgrades.init();
         AlchemyStandMenu.init();
         PotionPouch.init();
+        dev.meow.alchemy.flask.AlchemyFlask.init();
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             for (var plan : StandPlan.values()) entries.accept(plan.item());
             entries.accept(PotionPouch.PLAN);
@@ -33,6 +34,7 @@ public final class MeowAlchemy implements ModInitializer {
             entries.accept(PotionPouch.LEATHER);
             entries.accept(PotionPouch.IRON);
             entries.accept(PotionPouch.GOLD);
+            entries.accept(dev.meow.alchemy.flask.AlchemyFlask.ITEM);
         });
         LOGGER.info("Meow Alchemy loaded");
     }

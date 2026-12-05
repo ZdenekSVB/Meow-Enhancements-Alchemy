@@ -3,6 +3,7 @@ package dev.meow.alchemy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import dev.meow.alchemy.flask.AlchemyFlask;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -24,8 +25,10 @@ public final class AlchemyBrewing {
     /** True when a plan can brew something the vanilla recipes cannot. */
     public static boolean canBrew(ServerLevel level, BrewingStandBlockEntity stand) {
         var upgrades = StandUpgrades.peek(stand);
-        if (upgrades == null) return false;
         var ingredient = stand.getItem(INGREDIENT);
+        for (int bottle = 0; bottle < 3; bottle++)
+            if (flaskResult(level, upgrades, stand.getItem(bottle), ingredient) != null) return true;
+        if (upgrades == null) return false;
         for (int bottle = 0; bottle < 3; bottle++) {
             var potion = stand.getItem(bottle);
             if (potion.isEmpty()) continue;
@@ -43,7 +46,12 @@ public final class AlchemyBrewing {
         for (int bottle = 0; bottle < 3; bottle++) {
             var potion = stand.getItem(bottle);
             if (potion.isEmpty()) continue;
-            if (mixes(upgrades, ingredient, bottle, potion)) {
+            if (AlchemyFlask.isFlask(potion)) {
+                var flask = flaskResult(level, upgrades, potion, ingredient);
+                if (flask != null) stand.setItem(bottle, flask);
+                continue;
+            }
+            if (upgrades != null && mixes(upgrades, ingredient, bottle, potion)) {
                 stand.setItem(bottle, mix(potion, upgrades.addition(bottle)));
                 upgrades.setAddition(bottle, ItemStack.EMPTY);
                 continue;
@@ -65,6 +73,20 @@ public final class AlchemyBrewing {
         if (ingredient.is(Items.GLOWSTONE_DUST) && upgrades != null && upgrades.has(StandPlan.STRONG) && canAmplify(potion))
             return amplify(potion);
         return null;
+    }
+
+    /**
+     * A flask brews all its doses in one round, as if it were one bottle. Only into another drinkable potion:
+     * gunpowder and dragon's breath leave it alone.
+     */
+    public static ItemStack flaskResult(ServerLevel level, StandUpgrades upgrades, ItemStack flask, ItemStack ingredient) {
+        int doses = AlchemyFlask.doses(flask);
+        if (doses == 0 || ingredient.isEmpty()) return null;
+        var result = result(level, upgrades, AlchemyFlask.asBottle(flask), ingredient);
+        if (result == null || !result.is(Items.POTION) || !result.has(DataComponents.POTION_CONTENTS)) return null;
+        var brewed = flask.copy();
+        AlchemyFlask.fill(brewed, result.get(DataComponents.POTION_CONTENTS), doses);
+        return brewed;
     }
 
     private static boolean mixes(StandUpgrades upgrades, ItemStack ingredient, int bottle, ItemStack potion) {

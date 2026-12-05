@@ -9,7 +9,8 @@
       "dev.meow.alchemy.BrewingTest",
       "dev.meow.alchemy.StandUpgradeTest",
       "dev.meow.alchemy.ChainTest",
-      "dev.meow.alchemy.PouchTest"
+      "dev.meow.alchemy.PouchTest",
+      "dev.meow.alchemy.FlaskTest"
     ]
   }
 }
