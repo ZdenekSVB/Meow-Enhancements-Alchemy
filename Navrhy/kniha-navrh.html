@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Alchemy – e · Kniha receptů</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:22px 24px 110px}h1{font-size:20px;margin:0 0 4px}.sub{color:#9aa3b5;margin:0 0 10px}
+h2{font-size:17px;margin:26px 0 8px;display:flex;align-items:center;gap:10px}h2 .k{background:#2a3142;border-radius:4px;padding:0 8px;color:#f2c94c}
+h2 .q{font-size:13px;font-weight:400;color:#9aa3b5}
+.row{display:flex;gap:14px;flex-wrap:wrap}.card{background:#2a3142;border:2px solid transparent;border-radius:8px;padding:12px;width:336px;cursor:pointer}
+.card:hover{border-color:#4a5677}.card.on{border-color:#f2c94c;background:#323a4f}.lbl{font-weight:600;font-size:15px;margin-bottom:8px}.lbl b{background:#1d2330;border-radius:4px;padding:0 8px;color:#f2c94c;margin-right:6px}
+canvas{image-rendering:pixelated;display:block;border-radius:4px}.pm{font-size:12px;margin-top:8px;color:#c9c2b2}.p{color:#8fd19e}.m{color:#e08a70}
+.note{font-size:12px;color:#9aa3b5;margin:6px 0 0}.fixed{background:#232a3a;border-radius:8px;padding:10px 14px;margin-top:22px;font-size:13px;color:#c9c2b2}.fixed b{color:#f3e2b8}
+#pick{position:fixed;left:0;right:0;bottom:0;background:#141922;border-top:1px solid #3a4560;padding:10px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#pick code{background:#2a3142;padding:3px 8px;border-radius:4px;color:#f2c94c;font:13px Consolas,monospace}#pick button{background:#3a4560;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer}
+</style></head>
+<body><main>
+<h1>e · Kniha receptů (A)</h1>
+<p class="sub">Vybral sis A: kniha, kde má každý lektvar stránku s postupem a počtem uvaření. Tady vybereme, jak kniha vypadá, jak ukáže postup, co s neuvařenými lektvary, jestli popíše i vybavení modu, jak ukáže počty a kterou knihou se otevírá. V každém řádku klikni na jednu variantu.</p>
+<div id="sections"></div>
+<div class="fixed"><b>Platí u všech variant (tvůj výběr A):</b> stránku má každý lektvar, vanilla i z tohoto modu (spěch, odolnost, levitace…) · recepty kniha bere ze hry, takže ukáže i lektvary jiných modů · počty uvaření jsou ty, které už zápisník počítá pro Řetěz · kniha je jen ke čtení, nic nevaří · vzhled jako vanilla kniha (papír, hnědé desky).</div>
+</main>
+<div id="pick"><span>Výběr:</span><code id="pickTxt"></code><button id="copy">Zkopírovat</button></div>
+<script>
+const T={"potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "splash_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYWuBKrud/EKZI80p3VdINiO0/9H+6uRhIM+kGbD7/Bq4BZAgIk6YZwSZN85Wn3/+jGUaaZnRNMD4ZmjEDlHYG4NPYvfbCf/oYAFNEhmZMQ9AxTTIYAAi7chyFLBJRAAAAAElFTkSuQmCC", "glass_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "cauldron": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAABnYWFZWFhPT09JSEg/PkI0NDgtLTIbGyGy1Y61AAAAAXRSTlMAQObYZgAAAFRJREFUeNpjwAtYXFwgtHtHO5il0tHR0Z4AZCSpd7S7FgAZboImLukghpNZaloomCFoHgpmJAsqu4aDGO7BJqHpDkBGQXlQeUEB2MgSIAUGbCg2AgAFXRNUfZjCgAAAAABJRU5ErkJggg==", "campfire": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAM1BMVEUAAAD+/vv566vvzVbfohvCnWK4lF+fhE2YeEnJbAOWdEGRcUJ0WjaxPwBfSitMPSY2Kxv8xuXJAAAAAXRSTlMAQObYZgAAAGJJREFUeNp1j0sOgDAIBe1XsbzS+5/WQjSRGtlMZvI2bL+H1bEUIvh99gWUM8F5Su+iHmd5XEA5hkSQ20stFAJNDHMpe0WImBhapNd6duamsMBdhFszWDgO5qldVxqGu+/XF9Q9BR3Tq8mHAAAAAElFTkSuQmCC", "nether_wart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC+P0qmJTBcFRpOERZfcSbMAAAAAXRSTlMAQObYZgAAADVJREFUeNpjIA4wKihDGEwKJhAGs5OBEpghZOwgDGY4GypD5JicjaFqHJSh+pVcoAwTAhYBABb7BA1hxFN1AAAAAElFTkSuQmCC", "glistering_melon_slice": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAMFBMVEUAAAD/////7ef/y8bxyQXerqrMlyDXfhXKcV2xhByadBjJSQjBPC2/MSNeVAuvFgsEt4fRAAAAAXRSTlMAQObYZgAAAFtJREFUeNpjwAZWQmmu1AtQAdu9EMYydX+I0BL9v2chIvaFe8FCK2Ov3/8LYryM+L/lPkiIL/n+7S97QYxlFnevX50AZL2aGqxk9gAk9GpmWh4DA4j17t0DhNUAGngjblJ53NgAAAAASUVORK5CYII=", "sugar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42t2TsQnAMAwEM6SG8IqawbXr9FpC4YvAwwtEXAULBGru/l34OnzcZ2K34YhIDO7PMM9ad5qN3ILRQiU9LA3cp0iqN3MyALndJ0k0nSUM9y3MxptStWCJCERCMIAOVgm2AAVuRbz//S8PL5YmYL8b5m8AAAAASUVORK5CYII=", "redstone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD/AACqDwFyAABcBwBBBQA0BgUtAAChZ6iRAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII=", "glowstone_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD51Jz/vF7rqk60cUCOVi5+SCFaORxHN0c3AAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA/YEqCMZDWogKJKAZiRJGToDhZQUlRJAQklC5kIO4aDZIyETNxAciWKzs4uIBF2J5MUZ7C28hDXcgYwKC/HaiEA2vEMUqfTCnYAAAAASUVORK5CYII=", "gunpowder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAAnRSTlMAAHaTzTgAAABQSURBVHjanc+xDYBQEAJQF2KF6+muYBLGYGqTn1PzrYx0j9Bw/E/3y3JvdkzsVojHdswmxorFiC7MQI7FewIumywcVyP28gQosjCeCvh66gTrcxynvqTEKwAAAABJRU5ErkJggg==", "spider_eye": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZklEQVQ4y2NgGAW0A9W86v9BOJRJCYxJ1jxXTvf/g5NnwDSIr8UgQLwhIBsfrNvy/0h8NtiAVDZt0g0AaYTZTpYBMI0gDOKTZAAIgDQgY7IMQXcRWQbAwoPkcED2CtmakQ2hWYoFACSiSEOc11stAAAAAElFTkSuQmCC", "blaze_powder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEUAAACVMwD/owD//7X//jHKjAn/4AD/ywDNVgD7jAD/2EL4owDKdgD/2UL7vzHqigD/6k3/30bIYQDSgAPnhQCoSQCoTwDNZQCrPgD//24XhfpfAAAAAXRSTlMAQObYZgAAAGZJREFUeNoFwYmBgkAAALHMroD3nx9i/42aAAAABABoBgARBOgUaAQIIUBoFED30JgBmqlXSwL9/PZqW9bZHjS+lnUuc5zGLdDcPtfz9j0u1yPQR+ft+f+3PwKk5/HYjwBQFQAAeAPPZwJwf+Cq8QAAAABJRU5ErkJggg==", "iron_sword": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJFBMVEUAAABERET///9ra2soHgtoTh5JNhWJZyeWlpa+vr7Y2NgYGBikrEiaAAAAAXRSTlMAQObYZgAAAExJREFUeNp9zVEOgDAIA1DKNkV6//uaGSP2Y+OHvBLApACo3am+nHvnws9lZM3RIDZDMGO6gmiva0l8DAL8+exGfgkw+uyspzQpUoMb9sgB/CdGlcMAAAAASUVORK5CYII=", "book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAADW1ta3t7eZmZlbW1tlSxdUPhNSLhBEJQoxIQQWEAXuGgy6AAAAAXRSTlMAQObYZgAAAFNJREFUeNp1zzkOwCAMRNGJiZfx/Q8cEYyAgunel1wY15E86Wo82MedUaXTVKsYgd8xS3A/0IgXIMW12KQB6Y+4DUpjVJnMxCgbZ4lileIqmdevPwDZA8LCX6b6AAAAAElFTkSuQmCC", "knowledge_book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAADW1ta3t7eZmZlWrVZHjkc9ej1bW1sqWSobNhsWEAVfdlV6AAAAAXRSTlMAQObYZgAAAFRJREFUeNp1z0ESgCAMBMEIASf5/4Mt2QLlQG7TOa0dD9izN489XaJ0d5Ao+Ul0b58QFixpcJsFZYh3qKWaZb9eGVkqIZlJpkn0HSlZOWXmkszj6gfgEwOSYqaRHQAAAABJRU5ErkJggg==", "brewing_stand": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEUAAADj2nbZzD/UtzqTk5PSgzPKYyp5eXlmZmZbW1tWVlZSUlIxMTGh01FYAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwAsOMArwgBlnmBTOgGju06f37NkAYm1gVuCGKJpqCVU9ORJCc7ZaTIAwysKhjNJ0CGOGW0gniF61akXXqlVYbAQAmnUSv/lYvXcAAAAASUVORK5CYII=", "alchemist_notebook": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABHUlEQVR4Xq2RIU/DUBRGlxCCrSJgENMoHAaHG6glE82YJ7XoWhIEuj9gUzQIRINFNks2QSrr5vDIS84lX/c21s5wk7v31vfO6f22Xu+/q65rK8vS8jw3vl9GB6bevvunABGogcb9yJLzU3u4OLObk6NuiQRpmjYSQHqvhLcxNhIaiaJw1ipRPkblEIA3a1WUVgkbwTpUlCRJmhjbEvYu4SOcIJQgUIwQpOM4Xk/Ag6IoNiQaX1MIzLLM77K64Dg6dLCqqg2JfgMJAOavU++3xdc6QpuEC2EMngOOnz98haF//4odEo0qCcLP1bcL6AYMa5cEEMHV47VNlvc2fL/z/V6JMmrUwWzoMH37MmoXUILCjABInvJld4yuEhjCP6QVjO737RyRAAAAAElFTkSuQmCC", "flask_3": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVR4XmNgwALmZNv8x4bR1eEE2S7KGJpBYujq8II5VX7/kTG6PEFgH5UM14TMJghAimEYnxhWQIwivPIwyf///29Al4MB2huAVwEDEQagi6EDvGrwSkIBXjXDyAuEMLo+igAA6KN4WjxE24oAAAAASUVORK5CYII=", "leather_potion_pouch": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAh0lEQVR4XmNgoAWYU+X3H4QJiWEF1959BisEYRAblxhOAFJwREsLjJENsMq7AcY4DbBWEfpPCsbQfKTbiySMYgiIs6LEhiSMYUB3lDYG7kpxAGN0cRDGMCDbRRlDc5yTBhijGwJSi2EAORivC/BhrC6gigHEGAJTh9MAYjGKATBDSMEomikBALnmUaQQWGIxAAAAAElFTkSuQmCC"};
+const IM={};
+const load=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+const W=128,H=72,S=2.4;
+function bgGui(x){x.fillStyle='#c6c6c6';x.fillRect(0,0,W,H)}
+function bgWorld(x){x.fillStyle='#9cc3f0';x.fillRect(0,0,W,H);x.fillStyle='#6a9a3a';x.fillRect(0,H-10,W,4);x.fillStyle='#7a5434';x.fillRect(0,H-6,W,6)}
+function slot(x,X,Y,s=16){x.fillStyle='#373737';x.fillRect(X-1,Y-1,s+2,1);x.fillRect(X-1,Y-1,1,s+2);x.fillStyle='#fff';x.fillRect(X,Y+s,s+1,1);x.fillRect(X+s,Y,1,s+1);x.fillStyle='#8b8b8b';x.fillRect(X,Y,s,s)}
+function it(x,k,X,Y,s=16){x.drawImage(IM[k],0,0,16,16,X,Y,s,s)}
+function tint(x,mask,col,X,Y,s=16){const c=document.createElement('canvas');c.width=c.height=16;const o=c.getContext('2d');o.drawImage(IM[mask],0,0,16,16,0,0,16,16);o.globalCompositeOperation='multiply';o.fillStyle=col;o.fillRect(0,0,16,16);o.globalCompositeOperation='destination-in';o.drawImage(IM[mask],0,0,16,16,0,0,16,16);x.drawImage(c,X,Y,s,s)}
+function pot(x,col,X,Y,s=16){tint(x,'potion_overlay',col,X,Y,s);it(x,'potion',X,Y,s)}
+function tx(x,t,X,Y,c='#404040',sz=7){x.font=sz+'px "Lucida Console",monospace';x.fillStyle=c;x.fillText(t,X,Y)}
+function hl(x,X,Y,s=16,c='#f2c94c'){x.strokeStyle=c;x.lineWidth=1;x.strokeRect(X-1.5,Y-1.5,s+3,s+3)}
+function bar(x,X,Y,w,f,col='#55ff55'){x.fillStyle='#000';x.fillRect(X,Y,w,2);x.fillStyle=col;x.fillRect(X,Y,Math.round(w*f),1)}
+function tip(x,X,Y,lines){const w=Math.max(...lines.map(l=>l[0].length))*4.2+8,h=lines.length*9+5;x.fillStyle='#100010';x.fillRect(X,Y,w,h);x.strokeStyle='#5000ff';x.strokeRect(X+1.5,Y+1.5,w-3,h-3);lines.forEach((l,i)=>tx(x,l[0],X+4,Y+10+i*9,l[1]||'#fff',6))}
+function cursor(x,X,Y){x.fillStyle='#fff';for(let i=0;i<7;i++)x.fillRect(X,Y+i,Math.min(i+1,4),1);x.fillStyle='#000';x.fillRect(X-1,Y,1,7)}
+function cross(x,X,Y){x.strokeStyle='#d02020';x.lineWidth=2;x.beginPath();x.moveTo(X,Y);x.lineTo(X+10,Y+10);x.moveTo(X+10,Y);x.lineTo(X,Y+10);x.stroke();x.lineWidth=1}
+function cauldron(x,col,X,Y,s){it(x,'cauldron',X,Y,s);x.fillStyle=col;x.fillRect(X+Math.round(s*3/16),Y+Math.round(s*3/16),Math.round(s*10/16),Math.max(2,Math.round(s*2/16)))}
+function timeline(x,Y,label,w,col,txt){tx(x,label,4,Y+6,'#404040',6);x.fillStyle='#555';x.fillRect(40,Y,84,7);x.fillStyle=col;x.fillRect(41,Y+1,w,5);tx(x,txt,44,Y+6,'#000',6)}
+
+function cloud(x,cx,cy,rx,ry,col,n=70,seed=7){let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;x.fillStyle=col;for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r());x.globalAlpha=.45+r()*.55;x.fillRect(Math.round(cx+Math.cos(a)*rx*d),Math.round(cy+Math.sin(a)*ry*d),2,2)}x.globalAlpha=1}
+function kettle(x,col,X,Y,s,level=3){it(x,'cauldron',X,Y,s);if(!level)return;const p=s/16;x.fillStyle=col;x.fillRect(X+2*p,Y+(9-level*2)*p,12*p,Math.max(2,2*p));x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+3*p,Y+(9-level*2)*p,3*p,Math.max(1,p))}
+function tipped(x,col,X,Y,s=16){it(x,'tipped_arrow_base',X,Y,s);tint(x,'tipped_arrow_head',col,X,Y,s)}
+function lv(x,X,Y,n,col){for(let i=0;i<3;i++){x.fillStyle=i<n?col:'#555';x.fillRect(X+i*7,Y,6,4)}}
+function fires(x,X,Y,n,s=15,soul=false){for(let i=0;i<n;i++)it(x,soul?'soul_campfire':'campfire',X+i*s,Y,s)}
+function vIron(x,col,X,Y,w,h){x.fillStyle='#2e2e2e';x.fillRect(X,Y,w,h);x.fillStyle='#4e4e4e';x.fillRect(X+2,Y+4,w-4,h-6);x.fillStyle='#626262';x.fillRect(X+2,Y+4,w-4,2);
+ x.fillStyle=col;x.fillRect(X+3,Y+1,w-6,3);x.fillStyle='rgba(255,255,255,.4)';x.fillRect(X+6,Y+1,9,1);
+ x.fillStyle='#2e2e2e';[X,X+w/2-3,X+w-5].forEach(l=>x.fillRect(l,Y+h,5,3));x.fillStyle='rgba(0,0,0,.18)';x.fillRect(X+w/2,Y+6,1,h-8)}
+function vCopper(x,col,X,Y,w,h){x.fillStyle='#7a3e2a';x.fillRect(X,Y,w,h);x.fillStyle='#b4684d';x.fillRect(X+2,Y+2,w-4,h-4);x.fillStyle='#e0855a';x.fillRect(X+2,Y+3,w-4,2);x.fillRect(X+2,Y+h-9,w-4,2);
+ x.fillStyle='#5a2a1a';for(let i=X+5;i<X+w-4;i+=7){x.fillRect(i,Y+7,1,1);x.fillRect(i,Y+h-5,1,1)}
+ x.fillStyle=col;x.fillRect(X+3,Y,w-6,2);x.fillStyle='#7a3e2a';x.fillRect(X-4,Y+7,4,2);x.fillRect(X-4,Y+7,2,8);x.fillRect(X+w,Y+7,4,2);x.fillRect(X+w+2,Y+7,2,8)}
+function vPot(x,col,X,Y,w,h){x.fillStyle='#1f1f1f';x.beginPath();x.ellipse(X+w/2,Y+h/2+1,w/2,h/2,0,0,6.283);x.fill();
+ x.fillStyle='#363636';x.beginPath();x.ellipse(X+w/2-w/6,Y+h/2-2,w/6,h/6,0,0,6.283);x.fill();
+ x.fillStyle='#2c2c2c';x.fillRect(X+4,Y-1,w-8,4);x.fillStyle=col;x.fillRect(X+6,Y,w-12,2);
+ x.fillStyle='#1f1f1f';[X+7,X+w/2-1,X+w-10].forEach(l=>x.fillRect(l,Y+h-1,3,5));
+ x.strokeStyle='#8a5a2b';x.lineWidth=2;x.beginPath();x.moveTo(X+w-14,Y+1);x.lineTo(X+w,Y-13);x.stroke();x.lineWidth=1}
+function topGrid(x,col,X,Y,s,seams){x.fillStyle='#2e2e2e';x.fillRect(X,Y,s,s);x.fillStyle=col;x.fillRect(X+2,Y+2,s-4,s-4);
+ if(seams){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X+s/2,Y+2,1,s-4);x.fillRect(X+2,Y+s/2,s-4,1)}x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+4,Y+4,5,1)}
+function arrowR(x,X,Y){tx(x,'→',X,Y,'#203040',9)}
+function bubbles(x,X,Y,col){x.fillStyle=col;[[0,0],[5,-4],[10,-1],[3,-8],[12,-7]].forEach(([a,b])=>{x.globalAlpha=.8;x.fillRect(X+a,Y+b,2,2)});x.globalAlpha=1}
+const C={speed:'#33ebff',fire:'#ff9900',heal:'#f82423',water:'#385dc6',regen:'#cd5cab',strength:'#ffc700',poison:'#87a363',awk:'#385dc6',slow:'#8bafe0',night:'#1f1fa1',jump:'#fdff84',weak:'#484d48',haste:'#d9c043',dolph:'#88a3be'};
+const LIST=[C.speed,C.fire,C.heal,C.regen,C.strength,C.poison,C.slow,C.night,C.jump,C.weak,C.haste,C.dolph,C.water,C.speed,C.regen,C.heal,C.poison,C.fire];
+function book(x,X=6,Y=4,w=116,h=54){x.fillStyle='#6b3e1e';x.fillRect(X-2,Y-2,w+4,h+4);x.fillStyle='#f3e6c8';x.fillRect(X,Y,w/2-1,h);x.fillRect(X+w/2+1,Y,w/2-1,h);x.fillStyle='#d9c79e';x.fillRect(X+w/2-1,Y,2,h)}
+function page(x,X,Y,w,h){x.fillStyle='#6b3e1e';x.fillRect(X-2,Y-2,w+4,h+4);x.fillStyle='#f3e6c8';x.fillRect(X,Y,w,h)}
+function line(x,X,Y,w,c='#9b8a6a'){x.fillStyle=c;x.fillRect(X,Y,w,1)}
+function chain(x,X,Y,steps,s=10){let cx=X;steps.forEach((st,i)=>{if(i){tx(x,'→',cx,Y+s-2,'#5a4020',6);cx+=7}
+ if(st[0]==='p')pot(x,st[1],cx,Y,s);else it(x,st[1],cx,Y,s);cx+=s+1})}
+function q(x,X,Y,s=10){x.fillStyle='#8b8b8b';x.fillRect(X,Y,s,s);tx(x,'?',X+s/2-2,Y+s-2,'#fff',7)}
+function grey(x,X,Y,s){x.fillStyle='rgba(198,198,198,.7)';x.fillRect(X,Y,s,s)}
+function gridPots(x,X,Y,mode){for(let i=0;i<18;i++){const gx=X+(i%6)*13,gy=Y+Math.floor(i/6)*13;slot(x,gx,gy,11);const known=i%3!==2;
+ if(mode==='q'&&!known)q(x,gx,gy,11);else{pot(x,LIST[i],gx,gy,11);if(mode==='g'&&!known)grey(x,gx,gy,11)}}}
+const D={
+ OA(x){bgGui(x);book(x);for(let i=0;i<6;i++){pot(x,LIST[i],10,8+i*8,7);line(x,19,12+i*8,30)}x.strokeStyle='#c08030';x.strokeRect(9.5,23.5,42,9);
+  pot(x,C.heal,70,8,14);tx(x,'Léčení',86,17,'#3a2a10',6);chain(x,68,30,[['i','nether_wart'],['i','glistering_melon_slice']],9);line(x,68,46,48);line(x,68,51,40);tx(x,'seznam vlevo, postup vpravo',4,70,'#404040',6)},
+ OB(x){bgGui(x);gridPots(x,8,6,'');hl(x,8+13*2,6,11);x.fillStyle='#100010';x.fillRect(86,8,38,40);x.strokeStyle='#5000ff';x.strokeRect(87.5,9.5,35,37);
+  pot(x,C.heal,98,12,12);chain(x,89,30,[['i','nether_wart'],['i','glistering_melon_slice']],8);tx(x,'mřížka lahví, klik ukáže postup',4,70,'#404040',6)},
+ OC(x){bgGui(x);page(x,34,4,60,54);pot(x,C.heal,56,8,16);tx(x,'Léčení',50,32,'#3a2a10',6);chain(x,38,38,[['i','nether_wart'],['i','glistering_melon_slice']],10);
+  tx(x,"◀",38,55,'#5a4020',7);tx(x,"3/40",54,55,'#5a4020',6);tx(x,"▶",84,55,'#5a4020',7);tx(x,'stránka = lektvar, listuješ',4,70,'#404040',6)},
+ PA(x){bgGui(x);page(x,6,8,116,40);chain(x,12,20,[['p',C.water],['i','nether_wart'],['p',C.awk],['i','sugar'],['p',C.speed]],12);tx(x,'řada ikon od vody k lektvaru',4,70,'#404040',6)},
+ PB(x){bgGui(x);page(x,6,4,116,54);pot(x,C.awk,10,26,11);tx(x,'+',22,34,'#5a4020',6);it(x,'sugar',28,26,11);tx(x,'→',40,34,'#5a4020',6);pot(x,C.speed,48,26,12);
+  [['redstone','prodl.'],['glowstone_dust','II'],['gunpowder','vrhací']].forEach(([k,t],i)=>{const y=8+i*18;line(x,62,32,4);x.fillStyle='#9b8a6a';x.fillRect(65,y+5,1,Math.abs(32-(y+5))+1);
+   it(x,k,68,y,10);tx(x,'→',79,y+8,'#5a4020',6);(i==2?it(x,'splash_potion',86,y,10):pot(x,C.speed,86,y,10));tx(x,t,98,y+8,'#3a2a10',5)});tx(x,'strom se všemi větvemi',4,70,'#404040',6)},
+ PC(x){bgGui(x);page(x,6,4,116,54);[['1. voda +','nether_wart'],['2. podivný +','sugar'],['3. + ruditý prach','redstone']].forEach(([t,k],i)=>{tx(x,t,10,16+i*15,'#3a2a10',6);it(x,k,96,8+i*15,11)});
+  tx(x,'kroky textem s ikonou',4,70,'#404040',6)},
+ NA(x){bgGui(x);gridPots(x,4,10,"");tx(x,'vše',84,20,'#404040',6);tx(x,'vidět',84,29,'#404040',6);tx(x,'kniha = návod',4,70,'#404040',6)},
+ NB(x){bgGui(x);gridPots(x,4,10,"g");tx(x,'neuvařené',84,20,'#404040',6);tx(x,'zašedlé',84,29,'#404040',6);tx(x,'recept vidět vždy',4,70,'#404040',6)},
+ NC(x){bgGui(x);gridPots(x,4,10,"q");tx(x,'odkryje se',84,20,'#404040',6);tx(x,'po uvaření',84,29,'#404040',6);tx(x,'neuvařené jako „?“',4,70,'#404040',6)},
+ SA(x){bgGui(x);book(x);tx(x,'Vybavení',10,13,'#3a2a10',6);[['leather_potion_pouch'],['flask_3'],['cauldron'],['iron_sword']].forEach(([k],i)=>{it(x,k,10+(i%2)*22,18+Math.floor(i/2)*20,14)});
+  vIron(x,C.regen,70,16,40,16);fires(x,70,36,3,13);tx(x,"Shift+klik",72,55,'#3a2a10',6);tx(x,'kapitola o věcech modu',4,70,'#404040',6)},
+ SB(x){bgGui(x);page(x,6,4,116,54);pot(x,C.poison,10,8,14);tx(x,'Jed',28,17,'#3a2a10',6);chain(x,10,26,[['i','nether_wart'],['i','spider_eye']],10);
+  tx(x,'✦ potři zbraň',56,40,'#7a4a10',6);it(x,'iron_sword',104,32,12);tx(x,'✦ do kotlíku',56,52,'#7a4a10',6);it(x,'cauldron',104,45,12);tx(x,'tipy přímo u lektvarů',4,70,'#404040',6)},
+ SC(x){bgGui(x);page(x,6,4,116,54);gridPots(x,12,10,'');tx(x,'jen lektvary',4,70,'#404040',6)},
+ RA(x){bgGui(x);page(x,6,4,116,54);pot(x,C.speed,10,8,14);tx(x,'Rychlost',28,17,'#3a2a10',6);tx(x,'uvařeno 3/5',10,36,'#3a2a10',6);x.fillStyle='#555';x.fillRect(10,40,60,5);x.fillStyle='#55aa55';x.fillRect(11,41,35,3);
+  it(x,'alchemist_notebook',80,32,16);tx(x,"Řetěz",78,55,'#3a2a10',6);tx(x,'počet + kolik zbývá do Řetězu',4,70,'#404040',6)},
+ RB(x){bgGui(x);page(x,6,4,116,54);pot(x,C.speed,10,8,14);tx(x,'Rychlost',28,17,'#3a2a10',6);x.fillStyle='#555';x.fillRect(10,26,60,4);x.fillStyle='#55aa55';x.fillRect(11,27,35,2);
+  [['nether_wart',1],['sugar',0],['blaze_powder',1]].forEach(([k,h],i)=>{it(x,k,12+i*22,36,12);h?ok(x,15+i*22,51):cross(x,14+i*22,50)});tx(x,'co máš v inventáři ✓ ✗',4,70,'#404040',6)},
+ RC(x){bgGui(x);page(x,6,4,116,54);pot(x,C.speed,10,8,14);tx(x,'Rychlost',28,17,'#3a2a10',6);tx(x,'uvařeno: 3×',10,40,'#3a2a10',7);tx(x,'jen počet uvaření',4,70,'#404040',6)},
+ KA(x){bgWorld(x);it(x,'alchemist_notebook',14,14,28);cursor(x,40,40);tx(x,'pravý klik',46,44,'#203040',6);arrowR(x,74,34);book(x,90,18,32,24);tx(x,'zápisník = kniha',4,70,'#203040',6)},
+ KB(x){bgGui(x);slot(x,10,12);it(x,'book',10,12);tx(x,'+',30,24,'#404040',9);slot(x,40,12);it(x,'nether_wart',40,12);tx(x,'→',62,24,'#404040',9);slot(x,76,12);it(x,'knowledge_book',76,12);
+  slot(x,76,40);it(x,'alchemist_notebook',76,40);tx(x,'jen Řetěz',96,50,'#404040',6);tx(x,'nová kniha receptů',4,70,'#404040',6)},
+ KC(x){bgGui(x);it(x,'brewing_stand',8,10,26);x.fillStyle='#8b8b8b';x.fillRect(40,12,30,14);it(x,'alchemist_notebook',42,11,14);tx(x,'kniha',58,22,'#fff',5);
+  it(x,'alchemist_notebook',16,42,14);tx(x,'pravý klik',34,52,'#404040',6);tx(x,'zápisník + tlačítko ve stojanu',4,70,'#404040',6)}};
+function ok(x,X,Y){x.strokeStyle='#2a9a2a';x.lineWidth=2;x.beginPath();x.moveTo(X,Y+3);x.lineTo(X+2,Y+6);x.lineTo(X+7,Y);x.stroke();x.lineWidth=1}
+const SECTIONS=[
+ ['O','Obrazovka knihy',[['A','Dvě stránky','otevřená kniha: vlevo seznam lektvarů, vpravo postup vybraného',['+ vidíš seznam i recept naráz','− na malé obrazovce těsné']],
+  ['B','Mřížka lahví','jako kniha receptů v ponku: mřížka ikon, klik na lahev ukáže postup',['+ známé z vanilly, rychlé hledání','− méně „knižní“']],
+  ['C','Stránka po stránce','jako vanilla kniha: jeden lektvar na stránku, listuješ šipkami',['+ nejvíc jako kniha','− pomalé hledání mezi 40 lektvary']]]],
+ ['P','Jak ukáže postup',[['A','Řada ikon','voda → bradavice → podivný → cukr → rychlost',['+ na první pohled','− nevidíš prodloužení a II']],
+  ['B','Strom','postup plus větve: ruditý prach = prodloužený, světitkámen = II, střelný prach = vrhací',['+ všechno o lektvaru na jedné stránce','− zabere víc místa']],
+  ['C','Kroky textem','„1. voda + bradavice, 2. podivný + cukr…“ s ikonkou u kroku',['+ srozumitelné i nováčkovi','− víc čtení']]]],
+ ['N','Lektvary, které jsi ještě neuvařil',[['A','Vidět všechny','každý lektvar má stránku od začátku',['+ kniha je hned návod','− žádné objevování']],
+  ['B','Zašedlé','neuvařené jsou zašedlé, ale recept je vidět',['+ vidíš, co ti chybí','− šedé nic nebrání']],
+  ['C','Otazník','neuvařené jsou „?“, recept se odkryje po prvním uvaření',['+ odměna za zkoušení','− nováček neví, kde začít']]]],
+ ['S','Vybavení modu',[['A','Kapitola Vybavení','stránky o pouzdru, baňce, kotlíku, velkém kotli (Shift+klik), potřené zbrani a plánkách',['+ hráč se dozví o všem, i o Shift+kliku','− víc stránek k napsání']],
+  ['B','Tipy u lektvarů','u lektvaru krátké tipy: „potři zbraň“, „do kotlíku“; vybavení zvlášť ne',['+ krátké, u věci','− Shift+klik u kotle se hráč nedozví']],
+  ['C','Jen lektvary','kniha je jen o lektvarech',['+ nejmenší','− o vybavení se hráč nedozví']]]],
+ ['R','Počet uvaření',[['A','Počet + do Řetězu','„uvařeno 3/5“ a proužek, kolik chybí do zapsání pro Řetěz',['+ navazuje na Řetěz','− čísla navíc']],
+  ['B','Proužek + co máš','proužek do Řetězu a u přísad ✓/✗ podle inventáře',['+ hned víš, co dokoupit','− nejvíc práce']],
+  ['C','Jen počet','„uvařeno: 3×“',['+ jednoduché','− nevíš, kolik chybí do Řetězu']]]],
+ ['K','Kterou knihou',[['A','Zápisník','alchymistův zápisník se pravým klikem otevře jako kniha',['+ žádný nový předmět','− bez zápisníku žádná kniha']],
+  ['B','Nová kniha receptů','kniha + bradavice = kniha receptů; zápisník zůstane jen pro Řetěz',['+ dostupná hned na začátku','− další předmět v inventáři']],
+  ['C','Zápisník + tlačítko ve stojanu','zápisník pravým klikem a navíc tlačítko „kniha“ na obrazovce stojanu',['+ recept po ruce při vaření','− další tlačítko na stojanu']]]]];
+
+const pick={};
+function update(){document.getElementById('pickTxt').textContent='Kniha '+SECTIONS.map(([k])=>k+'-'+(pick[k]||'?')).join(' ')}
+function scene(fn){const c=document.createElement('canvas');c.width=W;c.height=H;c.style.width=W*S+'px';c.style.height=H*S+'px';const x=c.getContext('2d');x.imageSmoothingEnabled=false;D[fn](x);return c}
+load().then(()=>{const root=document.getElementById('sections');
+ SECTIONS.forEach(([k,title,vars])=>{const h=document.createElement('h2');h.innerHTML='<span class="k">'+k+'</span>'+title;root.append(h);
+  const row=document.createElement('div');row.className='row';root.append(row);
+  vars.forEach(([v,name,desc,pm])=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="lbl"><b>'+v+'</b>'+name+'</div>';d.append(scene(k+v));
+   d.insertAdjacentHTML('beforeend','<div class="pm">'+desc+'<br><span class="p">'+pm[0]+'</span><br><span class="m">'+pm[1]+'</span></div>');
+   d.onclick=()=>{row.querySelectorAll('.card').forEach(e=>e.classList.remove('on'));d.classList.add('on');pick[k]=v;update()};row.append(d)})});
+ update()});
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('pickTxt').textContent);
+</script></body></html>
