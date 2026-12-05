@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Alchymie – vyber směr</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 90px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:16px;margin:28px 0 4px;color:#f3e2b8}
+.hint{color:#9aa3b5;margin:0 0 10px;font-size:12px}
+.sub{color:#9aa3b5;margin:0 0 6px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.card{width:270px;background:#2a3142;border:2px solid transparent;border-radius:8px;padding:12px 14px;cursor:pointer;transition:border-color .1s;position:relative}
+.card.small{width:170px;padding:10px 12px}
+.card:hover{border-color:#4a5677}
+.card.on{border-color:#f2c94c;background:#323a4f}
+.card.on::after{content:"✓";position:absolute;right:10px;top:6px;color:#f2c94c;font-weight:700}
+.lbl{font-weight:600;margin-top:8px;display:flex;gap:8px;align-items:center}
+.lbl b{background:#1d2330;border-radius:4px;padding:0 7px;color:#f2c94c}
+.meta{color:#9aa3b5;font-size:12px;margin-top:4px}
+.icons{display:flex;gap:6px;align-items:center;min-height:56px}
+.slot{width:52px;height:52px;background:#8b8b8b;box-shadow:inset 2px 2px #373737,inset -2px -2px #fff;padding:2px;position:relative;flex:none}
+.slot.s{width:40px;height:40px}
+.slot canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.slot .n{position:absolute;right:3px;bottom:0;font:700 14px Consolas,monospace;color:#fff;text-shadow:2px 2px #3f3f3f}
+.op{color:#9aa3b5;font-size:16px}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:3px;margin-left:4px;background:#3a2f22;color:#e0b070}
+.tag.ok{background:#22382a;color:#8fd19e}
+#pick{position:fixed;left:0;right:0;bottom:0;background:#141922;border-top:1px solid #3a4560;padding:10px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#pick code{background:#2a3142;padding:3px 8px;border-radius:4px;color:#f2c94c;font:13px Consolas,monospace;max-width:900px}
+#pick button{background:#3a4560;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer;font:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Alchymie – vyber směr</h1>
+  <p class="sub">Klikni na karty, které chceš. Dole se poskládá výběr – zkopíruj ho a pošli zpátky.</p>
+
+  <h2>1 · Jak se varný stojan vylepšuje</h2>
+  <p class="hint">vyber jednu</p>
+  <div class="row" id="s1"></div>
+
+  <h2>2 · Vylepšení stojanu</h2>
+  <p class="hint">vyber libovolně</p>
+  <div class="row" id="s2"></div>
+
+  <h2>3 · Nové lektvary</h2>
+  <p class="hint">vyber libovolně · lahev + přísada do „divného lektvaru“ (nether wart)</p>
+  <div class="row" id="s3"></div>
+
+  <h2>4 · Věci jen pro alchymii</h2>
+  <p class="hint">vyber libovolně</p>
+  <div class="row" id="s4"></div>
+</main>
+<div id="pick"><span>Výběr:</span><code id="pickTxt">nic</code><button id="copy">Zkopírovat</button></div>
+<script>
+const T={"potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "splash_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYWuBKrud/EKZI80p3VdINiO0/9H+6uRhIM+kGbD7/Bq4BZAgIk6YZwSZN85Wn3/+jGUaaZnRNMD4ZmjEDlHYG4NPYvfbCf/oYAFNEhmZMQ9AxTTIYAAi7chyFLBJRAAAAAElFTkSuQmCC", "lingering_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mMYBTQGV3I9/8NpcsB0c7H/V55+/w+iSda8+fyb/xh8YgHIVlyGkKkZAWL7D/2nnQH4NHavvfCfoAFQBZQZAFNEhmZMQ9AxTVIrAPGQWMET0DtTAAAAAElFTkSuQmCC", "glass_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "brewing_stand": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEUAAADj2nbZzD/UtzqTk5PSgzPKYyp5eXlmZmZbW1tWVlZSUlIxMTGh01FYAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwAsOMArwgBlnmBTOgGju06f37NkAYm1gVuCGKJpqCVU9ORJCc7ZaTIAwysKhjNJ0CGOGW0gniF61akXXqlVYbAQAmnUSv/lYvXcAAAAASUVORK5CYII=", "blaze_powder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEUAAACVMwD/owD//7X//jHKjAn/4AD/ywDNVgD7jAD/2EL4owDKdgD/2UL7vzHqigD/6k3/30bIYQDSgAPnhQCoSQCoTwDNZQCrPgD//24XhfpfAAAAAXRSTlMAQObYZgAAAGZJREFUeNoFwYmBgkAAALHMroD3nx9i/42aAAAABABoBgARBOgUaAQIIUBoFED30JgBmqlXSwL9/PZqW9bZHjS+lnUuc5zGLdDcPtfz9j0u1yPQR+ft+f+3PwKk5/HYjwBQFQAAeAPPZwJwf+Cq8QAAAABJRU5ErkJggg==", "blaze_rod": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42mOgO9icLfl/dhj7f7I0r8iV/v//s+7/nZNl/k81ZvhPss3/f9SBNa+zAWom0Waw5hvr1P7vjyLdZpizgZpJt5kizTA/U+bsdTbkaD7IQHZoD5DNG6MFyAxthO2IREIOAKZriLMHAgAAbgx59s0hcWsAAAAASUVORK5CYII=", "nether_wart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC+P0qmJTBcFRpOERZfcSbMAAAAAXRSTlMAQObYZgAAADVJREFUeNpjIA4wKihDGEwKJhAGs5OBEpghZOwgDGY4GypD5JicjaFqHJSh+pVcoAwTAhYBABb7BA1hxFN1AAAAAElFTkSuQmCC", "map": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD/8NHy4sLr17LUwJ26pX+Uf12HclFzYEGV6tu7AAAAAXRSTlMAQObYZgAAAGRJREFUeNpNzVEOgDAIBFGYxcL9T2xcber88RIgYn3FbqVjuX4AMhEqSYY3QHDAVgb2KKkmokscm2hUOmfGT5Bwqvnf9PwDlHqg2PtJTkSrwIdRGlBJlaB8oadn5vJvJnbjuuMGYnsCwppIq0IAAAAASUVORK5CYII=", "paper": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEUAAACurq7W1tbp6uv8/PLBwcGHh4cmBvGHAAAAAXRSTlMAQObYZgAAAEZJREFUeNqVjzkSgDAMA3U4+v+TGQJMHCrYTrtujB+Qr21xy6oyW64TZeULZm65bsRsuzwv8hgrQDNOgGU8gkU0EnSS7z8eqkoBXX1zFmAAAAAASUVORK5CYII=", "book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAADW1ta3t7eZmZlbW1tlSxdUPhNSLhBEJQoxIQQWEAXuGgy6AAAAAXRSTlMAQObYZgAAAFNJREFUeNp1zzkOwCAMRNGJiZfx/Q8cEYyAgunel1wY15E86Wo82MedUaXTVKsYgd8xS3A/0IgXIMW12KQB6Y+4DUpjVJnMxCgbZ4lileIqmdevPwDZA8LCX6b6AAAAAElFTkSuQmCC", "writable_book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAMFBMVEUAAABNGAc5EANdIhB1Mh5sLBm3t7eZmZnW1tZbW1t/f39sbGytra3e3t7KysoWEAWgZiSfAAAAAXRSTlMAQObYZgAAAG9JREFUeNptz0ECgzAIRFGYYNIKQ+5/26KNupHdf6xGXo8ZAuDuJIm2mT6wk2a3IDL3DCwBmgWDxBJttlnSaYdARXGKZ1TiKwW9hHQCow+R2T4lUTB6H9AlSM9KzCl/GT0deuYl8DMvWd9Hjpzvy39xWwSoIQxx3wAAAABJRU5ErkJggg==", "bundle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAHlBMVEUAAADfw423mWPNe0amVyyBVjR9QDRiMiBPKxBCHgFdKJCFAAAAAXRSTlMAQObYZgAAAFtJREFUeNp1j0cOgDAQA2GLy/8/jEBAEgl8m5G8ZfsJKS1ctCVPImmDi6niEB0EOSpAxx7dL1cmoiEPzowmZ1HVoPxsyEvhEahb3B0RdQbvEIkAyOlQnbE//z4AeVsC+phl1NIAAAAASUVORK5CYII=", "leather": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEUAAADXa0PGXDWeSSqJOyVUJxY9HBAAIhqkAAAAAXRSTlMAQObYZgAAAFhJREFUeNp1j0sKxAAMQqMvev8jz6IfytAKWfjQgPOhJHmYCfJmThhiSTj0jNhI8uUnCAlv7y9aPwIzwX/ARvY3yGIM2ztw6AGAxfRutLvt1Uk7c1xfdv8A3EABwWVEaPMAAAAASUVORK5CYII=", "string": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEUAAAD39/fb29svRUeyJ3JTAAAAAXRSTlMAQObYZgAAAEVJREFUeNpjgAIOECELIpRBhBkQO/A7MDAdYHjAwM45wYSBQ/4nBwOvBX8LA/N8xhMMDD9nyzAw8P/ZAFR48wCQsIeYAwBt3gwyTtr46QAAAABJRU5ErkJggg==", "amethyst_shard": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD//dX+y+bPoPOzjvONasxvT6tUOYoaPFOGAAAAAXRSTlMAQObYZgAAAE1JREFUeNpjwA7Y0tIgjCQldYiAk6I5RMBFOBwsYOScCmakGJmmFoAEXAxT00ECqaEqYAGGspAQsABDeVlIAYSRHg4xlr00AWpTGqrFAMGSDqxEB/N+AAAAAElFTkSuQmCC", "gold_ingot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD//////eD99V/61krpsRXclhOyZBF1KALSidGuAAAAAXRSTlMAQObYZgAAAE5JREFUeNqVz0ESgDAMQlFMSOH+J3YmrVaX/bvHDpwk/SVSH2WnJeaKBhT5FpGGGI8iBw0xY6rGWAOvqVGkoUpuGoCqhyo357LVSfbBxRs/dgKAjgB7sgAAAABJRU5ErkJggg==", "glowstone_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD51Jz/vF7rqk60cUCOVi5+SCFaORxHN0c3AAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA/YEqCMZDWogKJKAZiRJGToDhZQUlRJAQklC5kIO4aDZIyETNxAciWKzs4uIBF2J5MUZ7C28hDXcgYwKC/HaiEA2vEMUqfTCnYAAAAASUVORK5CYII=", "redstone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD/AACqDwFyAABcBwBBBQA0BgUtAAChZ6iRAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII=", "armadillo_scute": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAADGiIS2e3agZGCWWVSCSEhxPj5cLTBo7+IFAAAAAXRSTlMAQObYZgAAADxJREFUeNpjwA9YQ6GMYKUAiICSoBqEYawknABiBCkKi4AZwUYiKgUgRpKIijlYTbKJeQGYwVZewEAcAAAJEAdusewTWQAAAABJRU5ErkJggg==", "honeycomb": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAElBMVEUAAAD63in6vynqjhbleyTVayvu/TBzAAAAAXRSTlMAQObYZgAAAFdJREFUeNp1jLENgEAQwz7xef+VKQ4kKHBnK8pZZs6HSebrkNnV7kNj4+0tCYW4Lpkx9AkQgYQNJIMW3A9BNLZPaW0oeLsE3gFiSz2LCWV9UYueN3p+uADn9AGu+0rk4AAAAABJRU5ErkJggg==", "glow_ink_sac": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEUAAACA/8BL3rq9jIE6tbIyoaEvl5mRaF8Vc3QSbW4XUFAZMTEND/ZYAAAAAXRSTlMAQObYZgAAADxJREFUeNpjIARWLYDQXMVVUJHlq6EiXRDGqmUeq8G0mMuMDSDxEBdPLRCDu81RA6Jk9yJvoACYtQG/dQBa/hCPCUIWZQAAAABJRU5ErkJggg==", "shulker_shell": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEUAAACrhKqXaZePY4+EUolsSGtSNGBDJlB0NhDwAAAAAXRSTlMAQObYZgAAAFJJREFUeNp1zzkOADEMQlFvwP1vPJJtRZMiv+N12DOS93L3I70iAit0jwkaqIaRgRVgIVqAAxVVBJC5QEURmeKCjClQtmADsoaJaJDsgn+UXq8/J2ECTZx+ohQAAAAASUVORK5CYII=", "honey_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEUAAADU5ff/0y2zz+zMr6WLrdD/kRbUbUldj8LXbxi6XxupRyWXNxZSfuqYAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwArYq6EMERcDCMN6D5TBzMEAZWRAGUJqDWCaUXnmDIiA1bLMBghjkiaYYTYrKQrMaJuZBmFwpE2FKGbo6GhAshkALmoPrUvQSeIAAAAASUVORK5CYII=", "nautilus_shell": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAADUzMO6rZbUgICmhGrKdUiKalOuRjVtUz+AQR9BPC3GQlFJAAAAAXRSTlMAQObYZgAAAGtJREFUeNp1z8EOAyEUQtGCPGT8/w9uSCeTLlri5tzowtfvqfsmZwFPEgFgAdTthUKcrQYBayj25A6AGFNUi/vaZOT9CZzZciTzaogJkDV7o0Wkbe66yzkHC9SVx8FQrhuceEtJ1aVI/nz8DUCcArw4/jn9AAAAAElFTkSuQmCC", "emerald": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAADb/+uv/c2C9q1B84QX3WIAqiwAlSkAexgAUwAALQC5+lfcAAAAAXRSTlMAQObYZgAAAENJREFUeNpjwApmzoTQnCKuE8CMiSpuUWABIRW31AUghmqQWhmUYdaGxgg2a4UyPEpBDIZpFe1WEAPTgTJgsGoVVpsBDRwS6h42ddsAAAAASUVORK5CYII=", "golden_apple": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAHlBMVEUAAAD+/+b2+JLq7lfsy0XbohOyZBF1KAJUJAlUEglKVtcNAAAAAXRSTlMAQObYZgAAAFhJREFUeNp9z0sOgCAMRVGg70P3v2EDptEY9c3uSSdt3/OjNX8PJE/7SnZOgXZ1jN77CNoFewgWIBAAArnBJECCN+BqBrOVYFF1s1aCKmgpSmeX2M58f/oACs4CWTAWE9cAAAAASUVORK5CYII=", "echo_shard": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEUAAAAp3+sAkpUKUGADQVAFKjIRGyENEhflIjUTAAAAAXRSTlMAQObYZgAAAEpJREFUeNptzzEWgEAMAtE1wOz9b+yz0USdjt+xfkpe24IBUokOrmMIoeTQgfgjsvctW7imBONMIUmaGBzt9YhANaQcea8mVz/fT+83Ae85VRRbAAAAAElFTkSuQmCC", "rotten_flesh": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJFBMVEUAAADFlWrFgVrFZUG0RCBqXRiDRBhvTRuLNBhiLBBSLBAoFAoaz3hLAAAAAXRSTlMAQObYZgAAAF1JREFUeNpjQAWrofSqbgjN5ea2AcxYYZ6ZuRvEWORhUTYbJKMS7B4JklvskdKcDRIoaXFWmQ0WMDX0mLEBqCLJXSOzG2SISnPnTJDaVR2Vs8GmcLXshpjLsBvVAQAPABsq5+AwRAAAAABJRU5ErkJggg==", "dragon_breath": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEUAAAD26u7U5ffu0uazz+zMr6XencXNdaTUbUldj8LFSIOpRyWsLHuXNxZfoybVAAAAAXRSTlMAQObYZgAAAEpJREFUeNpjwAo4uqEM1VAHCMN7L5TBspIByjgJZeicmQCmmUpqIHLqXmnmE8AMN2NjMMM92RDCmGYsKAZmcCYKZkK0z5w5AclmALhAD/gCXSQKAAAAAElFTkSuQmCC", "fermented_spider_eye": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAADTmojEX2udHi17DSdlBitVAiJFBSE5BiAoCSIqABBqhS70AAAAAXRSTlMAQObYZgAAAENJREFUeNpjIBKwlxdAGCXG7mAWh7GQiReYYaLsDGG4mDiBGSUmoWAp9jRnV7cFIJHKmWleUIOWRUEZSxZAGVzI9gAA4IUMdq0ZhF8AAAAASUVORK5CYII=", "ghast_tear": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATUlEQVQ4y2NgGAV4gUVExH9zL6//ZGveevv2//mHD5NnCMiA8x8/gg0h2QCY7SADQJhkV8BsBwGyDQC5AATIDgeQBooCEWYI2ZpHEAAALQlb55AbNLUAAAAASUVORK5CYII=", "copper_ingot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD7w7b8mYLnfFbBWjacTjGcRSmKQSltNCFALkIDAAAAAXRSTlMAQObYZgAAAFdJREFUeNqVzzESxDAIBEGOnQX+/+IryVaVHZqsJ2Ljy1W9VdAPCRv1LXRZdEQlOs5URyklQJmJPVEitSRw72B+ib3c7OBjz0RE4dyezVUsc+v8NfNh4h887AJ1Fj5g/wAAAABJRU5ErkJggg==", "iron_sword": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJFBMVEUAAABERET///9ra2soHgtoTh5JNhWJZyeWlpa+vr7Y2NgYGBikrEiaAAAAAXRSTlMAQObYZgAAAExJREFUeNp9zVEOgDAIA1DKNkV6//uaGSP2Y+OHvBLApACo3am+nHvnws9lZM3RIDZDMGO6gmiva0l8DAL8+exGfgkw+uyspzQpUoMb9sgB/CdGlcMAAAAASUVORK5CYII=", "cauldron_side": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEVPT09JSEg/PkI0NDgtLTJdXV1nYWFZWFhHwM2wAAAAYElEQVR42gXBsQ0CMAAEMV+EyP7jpuGxw2XIQxkQ0Mcgg3TIhjI6swvefSmud9eE54ivJg/CBe+up5ztehde/ZK2i3fGQmgwup5jtH6u7iuZzHaTCmyzTqvAtnaOAijnD9kjMzbORPUEAAAAAElFTkSuQmCC", "cauldron_top": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEUAAABnYWFZWFhPT09JSEg/PkI0NDgtLTIa/QFYAAAAAXRSTlMAQObYZgAAAE5JREFUeNoFwYENwCAAArDi+P9iF2z7MQYhqmYI4ZYflpkc3VwAnQIAWQ0ApjMAFgUArAAABQCRCgB2NAsAoTIASEONsKByWEYIdRlGiAdBGR5GfSDw4gAAAABJRU5ErkJggg==", "barrel_side": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWLZzyZcUCAXjZ4WDZrUzJmTShFPztVOh8wLCkoIhwpiTDPAAAAaUlEQVR42l2MwQnDMBRDRfDHV9VN6TXYNZqgZCPjScxfwds2aW7RQyBdHvi4gPECkWKlEnprzcfomNPnGajsB98Cg/DCe0OgcV3WDZYCPykC8Rmo/yg6jgE+Wu8+/O7ZC+piPAvlmpWVf7P/GOxd0BSQAAAAAElFTkSuQmCC", "bookshelf": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAV1BMVEVjKAV3MAeRERG8FhZpVDN8Yj7Mpmy8mGKzjFGbd0KfhE0nHhE2KhUsIhNBMRoxY6MqTnoxW44RjmsMa1CJiYm1tbWomwqJfgh1jhFecg1VaAlJSUk/Pz95EYrOAAAAlElEQVR42gXBW3LCMBQFwZkrhTIQ85H9r5GqPGxCYenQ7VKEo4NAnJ0GaULIKWN2Umx8wtnHNHT3UIHLmH8rp1FDAIMNYFRBCFcxSBXJLeivIJbnhIASEHtUXh9BCEdz6QRXf5ySehWP3d6T3bbeWuh+JQfAdgndZ437HWgtbNC0ioBwjTBSVeFb5vhP1IFLCCgBhDf+ck47xheS/gAAAABJRU5ErkJggg==", "smithing_table_front": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAALVBMVEUmJy2XXkJ7SzVJS19AQlM4Okc2Nz9fJyEvMDdSIh1KHxpCHBcvFBEaGx4REhNmAL6DAAAAhElEQVR42k2OCw7DMAhD3YYUiuPc/7gj2SLt8ZMtgUDvD+KJottqiAAUlcUW2BqBwyykOc+EJsnckJwCZmZa/lwBkLe3uVvzZi4g5mgVlauWIRpv0tYmFYDy5lWqsWWqA/LLb3e3Ci8jNK59YLdtnCeMTAFdSZ6/UlGGf3lf3zek8Yf0ASymCGypEvjOAAAAAElFTkSuQmCC"};
+const NM={brewing_stand:'Varný stojan',map:'Plánek',cauldron_side:'Kotlík',bookshelf:'Knihovna',barrel_side:'Sud',glowstone_dust:'Světit. prach',
+ amethyst_shard:'Ametyst',blaze_rod:'Ohnivá tyč',blaze_powder:'Ohnivý prach',writable_book:'Kniha a brk',leather:'Kůže',string:'Provázek',
+ gold_ingot:'Zlatý ingot',armadillo_scute:'Šupina pásovce',honeycomb:'Plástev',glow_ink_sac:'Zářivý inkoust',shulker_shell:'Schránka shulkera',
+ honey_bottle:'Lahev medu',nautilus_shell:'Ulita nautila',emerald:'Smaragd',golden_apple:'Zlaté jablko',echo_shard:'Úlomek ozvěny',
+ rotten_flesh:'Shnilé maso',dragon_breath:'Dračí dech',ghast_tear:'Slza ghasta',copper_ingot:'Měděný ingot',iron_sword:'Železný meč',bundle:'Vak',smithing_table_front:'Kovářský stůl'};
+
+// ---- pixel drawing ----
+const IM={};
+const loadAll=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+function cv(){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]}
+function potion(col,kind='potion'){const[c,x]=cv();const[o,ox]=cv();ox.drawImage(IM.potion_overlay,0,0);
+ ox.globalCompositeOperation='multiply';ox.fillStyle=col;ox.fillRect(0,0,16,16);ox.globalCompositeOperation='destination-in';ox.drawImage(IM.potion_overlay,0,0);
+ x.drawImage(o,0,0);x.drawImage(IM[kind],0,0);return c}
+function tex(k){const[c,x]=cv();x.drawImage(IM[k],0,0);return c}
+function plan(k){const[c,x]=cv();x.drawImage(IM.map,0,0);x.globalAlpha=.9;x.drawImage(IM[k],0,0,16,16,4,4,8,8);x.globalAlpha=1;
+ x.fillStyle='#5b4a32';x.fillRect(3,3,10,1);x.fillRect(3,12,10,1);x.fillRect(3,3,1,10);x.fillRect(12,3,1,10);return c}
+function standOn(k){const[c,x]=cv();x.drawImage(IM[k],0,0,16,16,1,8,14,8);x.drawImage(IM.brewing_stand,0,0,16,16,2,-1,12,12);return c}
+// icon spec: 'name' | {p:color,k:kind} | {plan:name} | {on:name} ; with optional n (count) and title
+function slot(spec,small){const d=document.createElement('div');d.className='slot'+(small?' s':'');let c,t;
+ if(typeof spec==='string'){c=tex(spec);t=NM[spec]||spec}
+ else if(spec.p){c=potion(spec.p,spec.k||'potion');t=spec.t||'Lektvar'}
+ else if(spec.plan){c=plan(spec.plan);t='Plánek: '+NM[spec.plan]}
+ else if(spec.on){c=standOn(spec.on);t='Stojan na: '+NM[spec.on]}
+ if(spec.n){const n=document.createElement('span');n.className='n';n.textContent=spec.n;d.append(c,n)}else d.append(c);
+ d.title=t;return d}
+function icons(list,small){const w=document.createElement('div');w.className='icons';
+ list.forEach(s=>{if(s==='+'||s==='→'){const o=document.createElement('span');o.className='op';o.textContent=s;w.append(o)}else w.append(slot(s,small))});return w}
+
+// ---- content ----
+const S1=[
+ {v:'A',name:'Plánky',ic:[{plan:'brewing_stand'},'→','brewing_stand'],meta:'Jako u Fletching Table: plánek vložíš do stojanu a odemkne záložku.',tag:['stejné jako šípy','ok']},
+ {v:'B',name:'Bloky okolo',ic:['cauldron_side','+','brewing_stand','+','bookshelf'],meta:'Kotlík, knihovna nebo sud vedle stojanu dávají bonus.'},
+ {v:'C',name:'Alchymistický stůl',ic:[{on:'cauldron_side'}],meta:'Nový blok (stojan + kotlík) s vlastní obrazovkou a záložkami.'}];
+const S2=[
+ {v:'1',name:'Úložiště surovin',ic:['barrel_side','+','blaze_powder'],meta:'Drží suroviny a palivo, i po zavření.'},
+ {v:'2',name:'Silnější lektvary',ic:['amethyst_shard','→',{p:'#932423',n:'III',t:'Síla III'}],meta:'Úroveň III a delší trvání.'},
+ {v:'3',name:'Víc lahví',ic:[{p:'#33ebff',n:'5',t:'5 lahví'}],meta:'5 lahví místo 3.'},
+ {v:'4',name:'Rychlé vaření',ic:['blaze_rod','→','brewing_stand'],meta:'Vaří 2× rychleji, bere víc paliva.'},
+ {v:'5',name:'Míchání',ic:[{p:'#f8812a',t:'Odolnost ohni'},'+',{p:'#1f1fa1',t:'Noční vidění'},'→',{p:'#8b4f66',t:'Mix'}],meta:'Dva efekty v jedné lahvi.'},
+ {v:'6',name:'Řetěz receptu',ic:['writable_book','→',{p:'#33ebff',n:'3'}],meta:'Navaří celý postup sám (voda → … → hotovo).'}];
+const S3=[
+ {v:'Spěch',col:'#d9c043',ing:'gold_ingot'},
+ {v:'Odolnost',col:'#9146f0',ing:'armadillo_scute'},
+ {v:'Absorpce',col:'#2552a5',ing:'honeycomb'},
+ {v:'Záře',col:'#94a061',ing:'glow_ink_sac'},
+ {v:'Levitace',col:'#ceffff',ing:'shulker_shell'},
+ {v:'Sytost',col:'#f82423',ing:'honey_bottle'},
+ {v:'Delfín',col:'#88a3be',ing:'nautilus_shell'},
+ {v:'Štěstí',col:'#59c106',ing:'emerald'},
+ {v:'Zdraví navíc',col:'#f87d23',ing:'golden_apple'},
+ {v:'Tma',col:'#292721',ing:'echo_shard',neg:1},
+ {v:'Hlad',col:'#587653',ing:'rotten_flesh',neg:1}];
+const S4=[
+ {v:'a',name:'Pás na lektvary',ic:['leather','+',{p:'#f82423'},{p:'#2552a5'},{p:'#d9c043'}],meta:'Jako toulec: 6 lektvarů, pití klávesou.'},
+ {v:'b',name:'Lahev na víc doušků',ic:[{p:'#cd5cab',n:'×3',t:'3 doušky'}],meta:'3 doušky v jedné lahvi.'},
+ {v:'c',name:'Kotlík s lektvarem',ic:[{p:'#59c106'},'→','cauldron_side'],meta:'Nalij lektvary do kotlíku, naber zpět do lahví.'},
+ {v:'d',name:'Potřená zbraň',ic:[{p:'#4e9331',t:'Jed'},'→','iron_sword'],meta:'Potři zbraň lektvarem, pár zásahů dává efekt.'},
+ {v:'e',name:'Alchymistův zápisník',ic:['writable_book'],meta:'Sám si zapisuje objevené recepty.'},
+ {v:'f',name:'Dračí výpary',ic:['dragon_breath','+',{p:'#ceffff',k:'lingering_potion'}],meta:'Větší a delší oblak u lingering lektvarů.'}];
+
+const pick={s1:null,s2:new Set(),s3:new Set(),s4:new Set()};
+function card(sec,v,body,multi,small){const d=document.createElement('div');d.className='card'+(small?' small':'');d.append(...body);
+ d.onclick=()=>{if(multi){pick[sec].has(v)?pick[sec].delete(v):pick[sec].add(v);d.classList.toggle('on')}
+  else{document.querySelectorAll('#'+sec+' .card').forEach(e=>e.classList.remove('on'));pick[sec]=v;d.classList.add('on')}upd()};return d}
+function lbl(v,name,tag){const l=document.createElement('div');l.className='lbl';l.innerHTML=(v?'<b>'+v+'</b>':'')+name+(tag?'<span class="tag '+(tag[1]||'')+'">'+tag[0]+'</span>':'');return l}
+function meta(t){const m=document.createElement('div');m.className='meta';m.textContent=t;return m}
+function upd(){const p=[];if(pick.s1)p.push('Princip '+pick.s1);if(pick.s2.size)p.push('Vylepšení '+[...pick.s2].sort().join(','));
+ if(pick.s3.size)p.push('Lektvary '+[...pick.s3].join(', '));if(pick.s4.size)p.push('Věci '+[...pick.s4].sort().join(','));
+ document.getElementById('pickTxt').textContent=p.join(' · ')||'nic'}
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('pickTxt').textContent);
+
+loadAll().then(()=>{
+ S1.forEach(o=>s1.append(card('s1',o.v,[icons(o.ic),lbl(o.v,o.name,o.tag),meta(o.meta)])));
+ S2.forEach(o=>s2.append(card('s2',o.v,[icons(o.ic),lbl(o.v,o.name),meta(o.meta)],true)));
+ S3.forEach(o=>s3.append(card('s3',o.v,[icons([{p:o.col,t:o.v},'+',o.ing],true),lbl('',o.v,o.neg?['vrhací','']:null)],true,true)));
+ S4.forEach(o=>s4.append(card('s4',o.v,[icons(o.ic),lbl(o.v,o.name),meta(o.meta)],true)));
+});
+</script>
+</body>
+</html>

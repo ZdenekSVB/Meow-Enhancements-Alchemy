@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:blaze_powder",
+    "minecraft:ink_sac"
+  ],
+  "result": {
+    "id": "meow_alchemy:alchemist_notebook"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "meow_alchemy",
+  "version": "${version}",
+  "name": "Meow Enhancements — Alchemy",
+  "description": "More to do at the brewing stand: upgrades, new brews and tools made just for alchemy.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.meow.alchemy.MeowAlchemy"
+    ],
+    "client": [
+      "dev.meow.alchemy.client.MeowAlchemyClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "meow_alchemy.mixins.json"
+  ]
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Varný stojan – míchání, kolo 2</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 60px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:#9aa3b5;margin:0 0 16px}
+.card{background:#2a3142;border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.shots{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.shot{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#9aa3b5}
+canvas{image-rendering:pixelated;background:#3b4a35;border-radius:4px;max-width:100%;height:auto}
+.lbl{font-weight:600;font-size:16px;margin-bottom:8px}
+.lbl b{background:#1d2330;border-radius:4px;padding:0 8px;color:#f2c94c;margin-right:6px}
+.pm{font-size:13px;color:#c9c2b2;margin-top:8px}.pm .p{color:#8fd19e}.pm .m{color:#e08a70}
+</style>
+</head>
+<body>
+<main>
+  <h1>Varný stojan – míchání, kolo 2</h1>
+  <p class="sub">Všude stejně čisto: plánky = malé odznaky v titulku, Úložiště a Řetěz = dvě záložky vpravo (otevřou se kliknutím). Liší se jen to, kde je míchání.</p>
+  <div class="card"><div class="lbl"><b>A</b>Páry v trojúhelníku</div>
+    <div class="shots"><div class="shot"><canvas id="A1"></canvas>každá lahev má hned vedle svou míchací</div></div>
+    <div class="pm"><span class="p">+ vždy jasné, co se s čím smíchá</span> &nbsp; <span class="m">− 3 sloty navíc jsou pořád vidět (s plánkem Míchání)</span></div></div>
+  <div class="card"><div class="lbl"><b>B</b>Objeví se se slizem</div>
+    <div class="shots"><div class="shot"><canvas id="B1"></canvas>běžně: čistá vanilla</div><div class="shot"><canvas id="B2"></canvas>sliz v přísadě → nad lahvemi se otevřou 3 sloty</div></div>
+    <div class="pm"><span class="p">+ míchání nepřekáží, když nemícháš</span> &nbsp; <span class="m">− sloty se objevují a mizí</span></div></div>
+  <div class="card"><div class="lbl"><b>C</b>Přilij přímo na lahev</div>
+    <div class="shots"><div class="shot"><canvas id="C1"></canvas>klikni lektvarem na lahev ve stojanu</div><div class="shot"><canvas id="C2"></canvas>v rohu lahve je vidět, co se přimíchá</div></div>
+    <div class="pm"><span class="p">+ žádný slot navíc, obrazovka zůstane vanilla</span> &nbsp; <span class="m">− přimíchaný lektvar je jen malá ikonka</span></div></div>
+</main>
+<script>
+const T={"potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "map": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD/8NHy4sLr17LUwJ26pX+Uf12HclFzYEGV6tu7AAAAAXRSTlMAQObYZgAAAGRJREFUeNpNzVEOgDAIBFGYxcL9T2xcber88RIgYn3FbqVjuX4AMhEqSYY3QHDAVgb2KKkmokscm2hUOmfGT5Bwqvnf9PwDlHqg2PtJTkSrwIdRGlBJlaB8oadn5vJvJnbjuuMGYnsCwppIq0IAAAAASUVORK5CYII=", "slime_ball": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAD////J/s6M14J2vm1xrGNXkU9QgElHekI0Uy9iH+u5AAAAAXRSTlMAQObYZgAAAFVJREFUeNpjwAo6OqB0iGsniOYIMXYOnwBiOCobu4IYrUYqxi6VIIaxi4lrJojhbOzqDmK0hYS4pIMYHKkuYeUgxZxl6eVlIAbDzLS0mRCjZ87EajMAwtYVZJQJk8IAAAAASUVORK5CYII=", "blaze_powder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEUAAACVMwD/owD//7X//jHKjAn/4AD/ywDNVgD7jAD/2EL4owDKdgD/2UL7vzHqigD/6k3/30bIYQDSgAPnhQCoSQCoTwDNZQCrPgD//24XhfpfAAAAAXRSTlMAQObYZgAAAGZJREFUeNoFwYmBgkAAALHMroD3nx9i/42aAAAABABoBgARBOgUaAQIIUBoFED30JgBmqlXSwL9/PZqW9bZHjS+lnUuc5zGLdDcPtfz9j0u1yPQR+ft+f+3PwKk5/HYjwBQFQAAeAPPZwJwf+Cq8QAAAABJRU5ErkJggg==", "blaze_rod": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42mOgO9icLfl/dhj7f7I0r8iV/v//s+7/nZNl/k81ZvhPss3/f9SBNa+zAWom0Waw5hvr1P7vjyLdZpizgZpJt5kizTA/U+bsdTbkaD7IQHZoD5DNG6MFyAxthO2IREIOAKZriLMHAgAAbgx59s0hcWsAAAAASUVORK5CYII=", "nether_wart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC+P0qmJTBcFRpOERZfcSbMAAAAAXRSTlMAQObYZgAAADVJREFUeNpjIA4wKihDGEwKJhAGs5OBEpghZOwgDGY4GypD5JicjaFqHJSh+pVcoAwTAhYBABb7BA1hxFN1AAAAAElFTkSuQmCC", "sugar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42t2TsQnAMAwEM6SG8IqawbXr9FpC4YvAwwtEXAULBGru/l34OnzcZ2K34YhIDO7PMM9ad5qN3ILRQiU9LA3cp0iqN3MyALndJ0k0nSUM9y3MxptStWCJCERCMIAOVgm2AAVuRbz//S8PL5YmYL8b5m8AAAAASUVORK5CYII=", "redstone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD/AACqDwFyAABcBwBBBQA0BgUtAAChZ6iRAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII=", "glowstone_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD51Jz/vF7rqk60cUCOVi5+SCFaORxHN0c3AAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA/YEqCMZDWogKJKAZiRJGToDhZQUlRJAQklC5kIO4aDZIyETNxAciWKzs4uIBF2J5MUZ7C28hDXcgYwKC/HaiEA2vEMUqfTCnYAAAAASUVORK5CYII=", "gunpowder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAAnRSTlMAAHaTzTgAAABQSURBVHjanc+xDYBQEAJQF2KF6+muYBLGYGqTn1PzrYx0j9Bw/E/3y3JvdkzsVojHdswmxorFiC7MQI7FewIumywcVyP28gQosjCeCvh66gTrcxynvqTEKwAAAABJRU5ErkJggg==", "magma_cream": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEUAAAD+/v706U7G3Ffmyy+kxkrqpyeLqkHVhSDFXRhSdSm9QBi0GDphGBr7Q9AfAAAAAXRSTlMAQObYZgAAAFlJREFUeNpjwApWrYLSpaZrQTTXImXjqgsghqGQsgmIsVxRKLn7LJCx1Ei5yXsukLHY2Chjz14QQ8nMoxMkxeXs1j0bpJh3WXbnWRCD4e7JOXchRt+9i9VmAGnfHDd9ZydmAAAAAElFTkSuQmCC", "glass_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "cauldron": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAABnYWFZWFhPT09JSEg/PkI0NDgtLTIbGyGy1Y61AAAAAXRSTlMAQObYZgAAAFRJREFUeNpjwAtYXFwgtHtHO5il0tHR0Z4AZCSpd7S7FgAZboImLukghpNZaloomCFoHgpmJAsqu4aDGO7BJqHpDkBGQXlQeUEB2MgSIAUGbCg2AgAFXRNUfZjCgAAAAABJRU5ErkJggg==", "writable_book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAMFBMVEUAAABNGAc5EANdIhB1Mh5sLBm3t7eZmZnW1tZbW1t/f39sbGytra3e3t7KysoWEAWgZiSfAAAAAXRSTlMAQObYZgAAAG9JREFUeNptz0ECgzAIRFGYYNIKQ+5/26KNupHdf6xGXo8ZAuDuJIm2mT6wk2a3IDL3DCwBmgWDxBJttlnSaYdARXGKZ1TiKwW9hHQCow+R2T4lUTB6H9AlSM9KzCl/GT0deuYl8DMvWd9Hjpzvy39xWwSoIQxx3wAAAABJRU5ErkJggg==", "gold_ingot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD//////eD99V/61krpsRXclhOyZBF1KALSidGuAAAAAXRSTlMAQObYZgAAAE5JREFUeNqVz0ESgDAMQlFMSOH+J3YmrVaX/bvHDpwk/SVSH2WnJeaKBhT5FpGGGI8iBw0xY6rGWAOvqVGkoUpuGoCqhyo357LVSfbBxRs/dgKAjgB7sgAAAABJRU5ErkJggg==", "barrel_side": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWLZzyZcUCAXjZ4WDZrUzJmTShFPztVOh8wLCkoIhwpiTDPAAAAaUlEQVR42l2MwQnDMBRDRfDHV9VN6TXYNZqgZCPjScxfwds2aW7RQyBdHvi4gPECkWKlEnprzcfomNPnGajsB98Cg/DCe0OgcV3WDZYCPykC8Rmo/yg6jgE+Wu8+/O7ZC+piPAvlmpWVf7P/GOxd0BSQAAAAAElFTkSuQmCC", "gui": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEABAMAAACuXLVVAAAAFVBMVEUAAAD////GxsaLi4tVVVU3NzcAAADfJpm/AAAAAXRSTlMAQObYZgAAAhZJREFUeNrt3EFq4zAUgOGsupdCZi+lOoAscoMy+9i8fQtD73+EEZZmVDcbB6Knlv7/Joq9yAcvxgqGHA7vPXo97O7J9OjXfsCb6ZF9vQPgO/T8ez/AAgAAAACArw6YlQBSW/y2ELenuwGWVIr+U/bzaZl0ATenF6sNCKMBix0McH4wwI8FhNGAxQ4GuOGX4XhAmDUBkynZdjNaoiYgSelaj4dYAOojCNepLKx3Vh3gjLFuGvglPIlcT+0bqAKIppbXbvbevE3lk+O6KYopHpNJ0XQCbAvZsbj/gBDX15BsfqMAKCOIdQQun7e6gDqC6+RbDaA6gpLMfuQIfEjRDxzBLUCSzIojuAWcU9QdgTd2O4I0+ipwXuUqkHUEQUpzA+RURuBOH28BFz1AG4HJpX9ZLUAbQZDcEEAZfVkcUynqjqDlTMkOArSGAILUpgbYHO4OSDXbAJvDaoCLiBTARXKqgNYKSKUfBzBrGRBN7qgPsPVtfR0CkFwSkWUQoP0yAgAAAABNwNnUNoB2uDugtQG0AAD4UYBoajw9BwAAQA9AkNrlQYvpXkCqnR60sAAAAAAAAACA7wY4m9rxQQvLjggAAAAAAAAAwI6IHREAAAAAAAAAgB0Rzw0BsCsGAAAAAAAAALArZk8IwL/sBzw9v3QoA3b3pwvgnj+pfO/RgYiIiIiIiIiIiIiIiIiIiIiIiIiIiIj29heuUZLwbsySegAAAABJRU5ErkJggg==", "fuel_length": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAECAYAAACDQW/RAAAAa0lEQVR42mMAgc3Zkv83Rgv8B9ErcqVBGMQGYYQYQhyDDTZkqjHD//8HgfizLoyGsRH8H3UwcRgfhkF8sIEM62wY/t9Yp/Z/52QZEEZno/Oxis8OY4e4an8Uw38QBhmKiSFymBgiB/QR2BAAeWOk2XeOTd8AAAAASUVORK5CYII=", "bubbles": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAdCAMAAACpIX3rAAAACVBMVEXGxsb///+Li4vkYvL7AAAAQ0lEQVR42mNAB4xMSGxGCA9ThoGJbI2UWgRTCqIYoRpBFIQDlUEoQyYRtiC0wvRDjEPWim4AplMZwfrwczC9xwRmAwBZ5gCR4zNuzwAAAABJRU5ErkJggg=="};
+const IM={};const S=2;
+const loadAll=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+const P={swift:'#33ebff',fire:'#ff9900'};
+function mk(id,w,h){const c=document.getElementById(id);c.width=w*S;c.height=h*S;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.scale(S,S);return x}
+function slot(x,X,Y,hl){x.fillStyle='#373737';x.fillRect(X-1,Y-1,18,1);x.fillRect(X-1,Y-1,1,18);x.fillStyle='#fff';x.fillRect(X,Y+17,18,1);x.fillRect(X+17,Y,1,18);
+ x.fillStyle='#8b8b8b';x.fillRect(X,Y,17,17);if(hl){x.strokeStyle=hl;x.lineWidth=1;x.strokeRect(X-1.5,Y-1.5,20,20)}}
+function item(x,k,X,Y,s=16){x.drawImage(IM[k],X,Y,s,s)}
+function potion(x,cols,X,Y,s=16){const c=document.createElement('canvas');c.width=c.height=16;const o=c.getContext('2d');const n=cols.length;
+ cols.forEach((col,i)=>{const t=document.createElement('canvas');t.width=t.height=16;const tx=t.getContext('2d');tx.drawImage(IM.potion_overlay,0,0);
+  tx.globalCompositeOperation='multiply';tx.fillStyle=col;tx.fillRect(0,0,16,16);tx.globalCompositeOperation='destination-in';tx.drawImage(IM.potion_overlay,0,0);
+  const a=Math.round(i*16/n),b=Math.round((i+1)*16/n);o.drawImage(t,a,0,b-a,16,a,0,b-a,16)});o.drawImage(IM.potion,0,0);x.drawImage(c,X,Y,s,s)}
+function plan(x,k,X,Y,s){x.drawImage(IM.map,X,Y,s,s);const i=s*.6;x.drawImage(IM[k],X+(s-i)/2,Y+(s-i)/2,i,i)}
+function text(x,t,X,Y,col='#404040'){x.font='7px "Lucida Console",monospace';x.fillStyle=col;x.fillText(t,X,Y)}
+function tab(x,X,Y,k){x.fillStyle='#000';x.fillRect(X,Y,22,22);x.fillStyle='#c6c6c6';x.fillRect(X,Y+1,21,20);x.fillStyle='#fff';x.fillRect(X,Y+1,19,2);x.fillStyle='#555';x.fillRect(X+19,Y+3,2,18);item(x,k,X+2,Y+3)}
+// vanilla stand + common chrome; ox,oy origin; bottles: draw function or default
+function stand(x,ox,oy,{ing='gold_ingot',bottles=true}={}){
+ tab(x,ox+172,oy+8,'barrel_side');tab(x,ox+172,oy+32,'writable_book');
+ x.drawImage(IM.gui,0,0,176,166,ox,oy,176,166);
+ x.fillStyle='#c6c6c6';x.fillRect(ox+7,oy+4,100,9);text(x,'Varný stojan',ox+8,oy+11);
+ ['barrel_side','glowstone_dust','blaze_rod','cauldron','writable_book'].forEach((k,i)=>plan(x,k,ox+112+i*11,oy+3,10));
+ item(x,'blaze_powder',ox+17,oy+17);if(ing)item(x,ing,ox+79,oy+17);
+ x.drawImage(IM.fuel_length,0,0,18,4,ox+60,oy+44,14,4);
+ if(bottles){potion(x,[P.swift],ox+56,oy+51);potion(x,[P.swift],ox+79,oy+58);potion(x,[P.swift],ox+102,oy+51)}}
+
+function drawA(){const x=mk('A1',200,170),ox=2,oy=2;stand(x,ox,oy,{ing:'slime_ball',bottles:false});
+ // clear bottle area and draw 3 pairs (bottle | mix) in triangle
+ x.fillStyle='#c6c6c6';x.fillRect(ox+20,oy+49,150,32);
+ const pairs=[[22,51],[69,62],[116,51]];
+ pairs.forEach(([a,b])=>{slot(x,ox+a,oy+b);potion(x,[P.swift],ox+a,oy+b);text(x,'+',ox+a+19,oy+b+11,'#555');slot(x,ox+a+24,oy+b,'#f2c94c');potion(x,[P.fire],ox+a+24,oy+b)});}
+
+function drawB1(){const x=mk('B1',200,170);stand(x,2,2);}
+function drawB2(){const x=mk('B2',200,170),ox=2,oy=2;stand(x,ox,oy,{ing:'slime_ball'});
+ // mirrored triangle above bottles, replacing the tubes
+ x.fillStyle='#c6c6c6';x.fillRect(ox+52,oy+35,70,15);x.fillRect(ox+76,oy+35,22,22);
+ [[56,32],[79,39],[102,32]].forEach(([a,b])=>{slot(x,ox+a,oy+b,'#f2c94c');potion(x,[P.fire],ox+a,oy+b)});
+ [[64,50],[87,57],[110,50]].forEach(([a,b])=>text(x,'↓',ox+a-1,oy+b,'#777'));}
+
+function cursorPotion(x,X,Y){potion(x,[P.fire],X,Y);x.fillStyle='#fff';x.beginPath();x.moveTo(X-3,Y-3);x.lineTo(X+3,Y+5);x.lineTo(X+5,Y-1);x.closePath();x.fill();x.strokeStyle='#000';x.lineWidth=.6;x.stroke()}
+function drawC1(){const x=mk('C1',200,170),ox=2,oy=2;stand(x,ox,oy,{ing:'slime_ball'});
+ x.strokeStyle='#f2c94c';x.lineWidth=1;x.strokeRect(ox+55.5,oy+50.5,17,17);text(x,'+',ox+59,oy+48,'#f2c94c');cursorPotion(x,ox+64,oy+60);}
+function corner(x,X,Y){x.fillStyle='#8b8b8b';x.fillRect(X+8,Y+8,9,9);potion(x,[P.fire],X+8,Y+8,9)}
+function drawC2(){const x=mk('C2',200,170),ox=2,oy=2;stand(x,ox,oy,{ing:'slime_ball'});
+ [[56,51],[79,58],[102,51]].forEach(([a,b])=>corner(x,ox+a,oy+b));}
+
+loadAll().then(()=>{drawA();drawB1();drawB2();drawC1();drawC2()});
+</script>
+</body>
+</html>

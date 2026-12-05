@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Varný stojan – obrazovka s plánky (3 přístupy)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 60px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:#9aa3b5;margin:0 0 16px}
+.card{background:#2a3142;border-radius:8px;padding:14px 16px;margin-bottom:16px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.card canvas{image-rendering:pixelated;background:#3b4a35;border-radius:4px}
+.txt{max-width:330px}
+.lbl{font-weight:600;font-size:16px;display:flex;gap:8px;align-items:center}
+.lbl b{background:#1d2330;border-radius:4px;padding:0 8px;color:#f2c94c}
+ul{margin:8px 0 0;padding-left:18px;color:#c9c2b2;font-size:13px}
+li.p::marker{content:"+ ";color:#8fd19e}
+li.m::marker{content:"− ";color:#e08a70}
+</style>
+</head>
+<body>
+<main>
+  <h1>Varný stojan – kam s plánky</h1>
+  <p class="sub">Tři různé přístupy. Ukázka: odemčené Úložiště, Silnější a Rychlé; Míchání a Řetěz ještě ne.</p>
+  <div class="card"><canvas id="A"></canvas><div class="txt"><div class="lbl"><b>A</b>Záložky vlevo</div>
+    <ul><li class="p">stejné jako Šípařský stůl</li><li class="p">každé vylepšení má svou stránku</li><li class="m">přepínání mezi stránkami</li></ul></div></div>
+  <div class="card"><canvas id="B"></canvas><div class="txt"><div class="lbl"><b>B</b>Vše na jedné obrazovce</div>
+    <ul><li class="p">plánky vkládáš do patic vpravo</li><li class="p">úložiště a slot na míchání se objeví hned vedle</li><li class="m">širší obrazovka</li></ul></div></div>
+  <div class="card"><canvas id="C"></canvas><div class="txt"><div class="lbl"><b>C</b>Plánky na bloku</div>
+    <ul><li class="p">pravý klik plánkem na stojan, je vidět na modelu</li><li class="p">obrazovka zůstává vanilla + odznaky nahoře</li><li class="p">úložiště se vysune tlačítkem</li><li class="m">plánky nejdou vyndat v obrazovce (jen rozbitím)</li></ul></div></div>
+</main>
+<script>
+const T={"gui": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEABAMAAACuXLVVAAAAFVBMVEUAAAD////GxsaLi4tVVVU3NzcAAADfJpm/AAAAAXRSTlMAQObYZgAAAhZJREFUeNrt3EFq4zAUgOGsupdCZi+lOoAscoMy+9i8fQtD73+EEZZmVDcbB6Knlv7/Joq9yAcvxgqGHA7vPXo97O7J9OjXfsCb6ZF9vQPgO/T8ez/AAgAAAACArw6YlQBSW/y2ELenuwGWVIr+U/bzaZl0ATenF6sNCKMBix0McH4wwI8FhNGAxQ4GuOGX4XhAmDUBkynZdjNaoiYgSelaj4dYAOojCNepLKx3Vh3gjLFuGvglPIlcT+0bqAKIppbXbvbevE3lk+O6KYopHpNJ0XQCbAvZsbj/gBDX15BsfqMAKCOIdQQun7e6gDqC6+RbDaA6gpLMfuQIfEjRDxzBLUCSzIojuAWcU9QdgTd2O4I0+ipwXuUqkHUEQUpzA+RURuBOH28BFz1AG4HJpX9ZLUAbQZDcEEAZfVkcUynqjqDlTMkOArSGAILUpgbYHO4OSDXbAJvDaoCLiBTARXKqgNYKSKUfBzBrGRBN7qgPsPVtfR0CkFwSkWUQoP0yAgAAAABNwNnUNoB2uDugtQG0AAD4UYBoajw9BwAAQA9AkNrlQYvpXkCqnR60sAAAAAAAAACA7wY4m9rxQQvLjggAAAAAAAAAwI6IHREAAAAAAAAAgB0Rzw0BsCsGAAAAAAAAALArZk8IwL/sBzw9v3QoA3b3pwvgnj+pfO/RgYiIiIiIiIiIiIiIiIiIiIiIiIiIiIj29heuUZLwbsySegAAAABJRU5ErkJggg==", "bubbles": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAdCAMAAACpIX3rAAAACVBMVEXGxsb///+Li4vkYvL7AAAAQ0lEQVR42mNAB4xMSGxGCA9ThoGJbI2UWgRTCqIYoRpBFIQDlUEoQyYRtiC0wvRDjEPWim4AplMZwfrwczC9xwRmAwBZ5gCR4zNuzwAAAABJRU5ErkJggg==", "fuel_length": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAECAYAAACDQW/RAAAAa0lEQVR42mMAgc3Zkv83Rgv8B9ErcqVBGMQGYYQYQhyDDTZkqjHD//8HgfizLoyGsRH8H3UwcRgfhkF8sIEM62wY/t9Yp/Z/52QZEEZno/Oxis8OY4e4an8Uw38QBhmKiSFymBgiB/QR2BAAeWOk2XeOTd8AAAAASUVORK5CYII=", "potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "splash_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYWuBKrud/EKZI80p3VdINiO0/9H+6uRhIM+kGbD7/Bq4BZAgIk6YZwSZN85Wn3/+jGUaaZnRNMD4ZmjEDlHYG4NPYvfbCf/oYAFNEhmZMQ9AxTTIYAAi7chyFLBJRAAAAAElFTkSuQmCC", "glass_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "blaze_powder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEUAAACVMwD/owD//7X//jHKjAn/4AD/ywDNVgD7jAD/2EL4owDKdgD/2UL7vzHqigD/6k3/30bIYQDSgAPnhQCoSQCoTwDNZQCrPgD//24XhfpfAAAAAXRSTlMAQObYZgAAAGZJREFUeNoFwYmBgkAAALHMroD3nx9i/42aAAAABABoBgARBOgUaAQIIUBoFED30JgBmqlXSwL9/PZqW9bZHjS+lnUuc5zGLdDcPtfz9j0u1yPQR+ft+f+3PwKk5/HYjwBQFQAAeAPPZwJwf+Cq8QAAAABJRU5ErkJggg==", "blaze_rod": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42mOgO9icLfl/dhj7f7I0r8iV/v//s+7/nZNl/k81ZvhPss3/f9SBNa+zAWom0Waw5hvr1P7vjyLdZpizgZpJt5kizTA/U+bsdTbkaD7IQHZoD5DNG6MFyAxthO2IREIOAKZriLMHAgAAbgx59s0hcWsAAAAASUVORK5CYII=", "nether_wart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC+P0qmJTBcFRpOERZfcSbMAAAAAXRSTlMAQObYZgAAADVJREFUeNpjIA4wKihDGEwKJhAGs5OBEpghZOwgDGY4GypD5JicjaFqHJSh+pVcoAwTAhYBABb7BA1hxFN1AAAAAElFTkSuQmCC", "map": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD/8NHy4sLr17LUwJ26pX+Uf12HclFzYEGV6tu7AAAAAXRSTlMAQObYZgAAAGRJREFUeNpNzVEOgDAIBFGYxcL9T2xcber88RIgYn3FbqVjuX4AMhEqSYY3QHDAVgb2KKkmokscm2hUOmfGT5Bwqvnf9PwDlHqg2PtJTkSrwIdRGlBJlaB8oadn5vJvJnbjuuMGYnsCwppIq0IAAAAASUVORK5CYII=", "amethyst_shard": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD//dX+y+bPoPOzjvONasxvT6tUOYoaPFOGAAAAAXRSTlMAQObYZgAAAE1JREFUeNpjwA7Y0tIgjCQldYiAk6I5RMBFOBwsYOScCmakGJmmFoAEXAxT00ECqaEqYAGGspAQsABDeVlIAYSRHg4xlr00AWpTGqrFAMGSDqxEB/N+AAAAAElFTkSuQmCC", "glowstone_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD51Jz/vF7rqk60cUCOVi5+SCFaORxHN0c3AAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA/YEqCMZDWogKJKAZiRJGToDhZQUlRJAQklC5kIO4aDZIyETNxAciWKzs4uIBF2J5MUZ7C28hDXcgYwKC/HaiEA2vEMUqfTCnYAAAAASUVORK5CYII=", "redstone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD/AACqDwFyAABcBwBBBQA0BgUtAAChZ6iRAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII=", "writable_book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAMFBMVEUAAABNGAc5EANdIhB1Mh5sLBm3t7eZmZnW1tZbW1t/f39sbGytra3e3t7KysoWEAWgZiSfAAAAAXRSTlMAQObYZgAAAG9JREFUeNptz0ECgzAIRFGYYNIKQ+5/26KNupHdf6xGXo8ZAuDuJIm2mT6wk2a3IDL3DCwBmgWDxBJttlnSaYdARXGKZ1TiKwW9hHQCow+R2T4lUTB6H9AlSM9KzCl/GT0deuYl8DMvWd9Hjpzvy39xWwSoIQxx3wAAAABJRU5ErkJggg==", "gold_ingot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD//////eD99V/61krpsRXclhOyZBF1KALSidGuAAAAAXRSTlMAQObYZgAAAE5JREFUeNqVz0ESgDAMQlFMSOH+J3YmrVaX/bvHDpwk/SVSH2WnJeaKBhT5FpGGGI8iBw0xY6rGWAOvqVGkoUpuGoCqhyo357LVSfbBxRs/dgKAjgB7sgAAAABJRU5ErkJggg==", "sugar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42t2TsQnAMAwEM6SG8IqawbXr9FpC4YvAwwtEXAULBGru/l34OnzcZ2K34YhIDO7PMM9ad5qN3ILRQiU9LA3cp0iqN3MyALndJ0k0nSUM9y3MxptStWCJCERCMIAOVgm2AAVuRbz//S8PL5YmYL8b5m8AAAAASUVORK5CYII=", "gunpowder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAAnRSTlMAAHaTzTgAAABQSURBVHjanc+xDYBQEAJQF2KF6+muYBLGYGqTn1PzrYx0j9Bw/E/3y3JvdkzsVojHdswmxorFiC7MQI7FewIumywcVyP28gQosjCeCvh66gTrcxynvqTEKwAAAABJRU5ErkJggg==", "spider_eye": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZklEQVQ4y2NgGAW0A9W86v9BOJRJCYxJ1jxXTvf/g5NnwDSIr8UgQLwhIBsfrNvy/0h8NtiAVDZt0g0AaYTZTpYBMI0gDOKTZAAIgDQgY7IMQXcRWQbAwoPkcED2CtmakQ2hWYoFACSiSEOc11stAAAAAElFTkSuQmCC", "feather": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAATklEQVR42rXRsQ2AUAwD0ew/QMbJEh7oUdH9gISE24tzheu/xOtBPOLGjtGIvW82HIw+46giWk6CIDuugtUetxvn/uj9eWttbrxljA+jXU9CdVLa6TttAAAAAElFTkSuQmCC", "string": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEUAAAD39/fb29svRUeyJ3JTAAAAAXRSTlMAQObYZgAAAEVJREFUeNpjgAIOECELIpRBhBkQO/A7MDAdYHjAwM45wYSBQ/4nBwOvBX8LA/N8xhMMDD9nyzAw8P/ZAFR48wCQsIeYAwBt3gwyTtr46QAAAABJRU5ErkJggg==", "book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAADW1ta3t7eZmZlbW1tlSxdUPhNSLhBEJQoxIQQWEAXuGgy6AAAAAXRSTlMAQObYZgAAAFNJREFUeNp1zzkOwCAMRNGJiZfx/Q8cEYyAgunel1wY15E86Wo82MedUaXTVKsYgd8xS3A/0IgXIMW12KQB6Y+4DUpjVJnMxCgbZ4lileIqmdevPwDZA8LCX6b6AAAAAElFTkSuQmCC", "barrel_side": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWLZzyZcUCAXjZ4WDZrUzJmTShFPztVOh8wLCkoIhwpiTDPAAAAaUlEQVR42l2MwQnDMBRDRfDHV9VN6TXYNZqgZCPjScxfwds2aW7RQyBdHvi4gPECkWKlEnprzcfomNPnGajsB98Cg/DCe0OgcV3WDZYCPykC8Rmo/yg6jgE+Wu8+/O7ZC+piPAvlmpWVf7P/GOxd0BSQAAAAAElFTkSuQmCC", "cauldron_side": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEVPT09JSEg/PkI0NDgtLTJdXV1nYWFZWFhHwM2wAAAAYElEQVR42gXBsQ0CMAAEMV+EyP7jpuGxw2XIQxkQ0Mcgg3TIhjI6swvefSmud9eE54ivJg/CBe+up5ztehde/ZK2i3fGQmgwup5jtH6u7iuZzHaTCmyzTqvAtnaOAijnD9kjMzbORPUEAAAAAElFTkSuQmCC", "brewing_stand": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAJ1BMVEUAAADj2nbZzD/UtzqTk5PSgzPKYyp5eXlmZmZbW1tWVlZSUlIxMTGh01FYAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwAsOMArwgBlnmBTOgGju06f37NkAYm1gVuCGKJpqCVU9ORJCc7ZaTIAwysKhjNJ0CGOGW0gniF61akXXqlVYbAQAmnUSv/lYvXcAAAAASUVORK5CYII="};
+const IM={};
+const S=2;
+const loadAll=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+function mk(id,w,h){const c=document.getElementById(id);c.width=w*S;c.height=h*S;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.scale(S,S);return x}
+function panel(x,X,Y,W,H){x.fillStyle='#000';x.fillRect(X+1,Y,W-2,H);x.fillRect(X,Y+1,W,H-2);
+ x.fillStyle='#c6c6c6';x.fillRect(X+1,Y+1,W-2,H-2);x.fillStyle='#fff';x.fillRect(X+1,Y+1,W-3,2);x.fillRect(X+1,Y+1,2,H-3);
+ x.fillStyle='#555';x.fillRect(X+3,Y+H-3,W-4,2);x.fillRect(X+W-3,Y+3,2,H-4)}
+function slot(x,X,Y){x.fillStyle='#373737';x.fillRect(X-1,Y-1,18,1);x.fillRect(X-1,Y-1,1,18);x.fillStyle='#fff';x.fillRect(X,Y+17,18,1);x.fillRect(X+17,Y,1,18);
+ x.fillStyle='#8b8b8b';x.fillRect(X,Y,17,17)}
+function item(x,k,X,Y,s=16){x.drawImage(IM[k],X,Y,s,s)}
+function potion(x,col,X,Y,s=16,kind='potion'){const c=document.createElement('canvas');c.width=c.height=16;const o=c.getContext('2d');
+ o.drawImage(IM.potion_overlay,0,0);o.globalCompositeOperation='multiply';o.fillStyle=col;o.fillRect(0,0,16,16);
+ o.globalCompositeOperation='destination-in';o.drawImage(IM.potion_overlay,0,0);x.drawImage(c,X,Y,s,s);x.drawImage(IM[kind],X,Y,s,s)}
+function plan(x,k,X,Y,s=16){x.drawImage(IM.map,X,Y,s,s);const i=s*.5;x.globalAlpha=.9;x.drawImage(IM[k],X+(s-i)/2,Y+(s-i)/2,i,i);x.globalAlpha=1}
+function text(x,t,X,Y,col='#404040'){x.font='7px "Lucida Console",monospace';x.fillStyle=col;x.fillText(t,X,Y)}
+function gray(x,X,Y,W,H){x.fillStyle='rgba(60,60,60,.55)';x.fillRect(X,Y,W,H)}
+function brewing(x,ox,oy,title){x.drawImage(IM.gui,0,0,176,166,ox,oy,176,166);
+ x.fillStyle='#c6c6c6';x.fillRect(ox+7,oy+4,100,9);text(x,title,ox+8,oy+11);
+ potion(x,'#d9c043',ox+56,oy+51);potion(x,'#d9c043',ox+79,oy+58);potion(x,'#d9c043',ox+102,oy+51);
+ item(x,'gold_ingot',ox+79,oy+17);item(x,'blaze_powder',ox+17,oy+17);
+ x.drawImage(IM.fuel_length,0,0,18,4,ox+60,oy+44,14,4);}
+function badge(x,k,X,Y){x.fillStyle='#8b8b8b';x.fillRect(X,Y,11,11);x.fillStyle='#373737';x.fillRect(X,Y,11,1);x.fillRect(X,Y,1,11);x.fillStyle='#fff';x.fillRect(X,Y+10,11,1);x.fillRect(X+10,Y,1,11);item(x,k,X+1,Y+1,9)}
+
+function drawA(){const x=mk('A',214,170),ox=34,oy=2;
+ const tabs=[['brewing_stand','Vaření',1,1],['barrel_side','Úložiště',1,0],['potion','Míchání',0,0],['writable_book','Řetěz',0,0]];
+ tabs.forEach(([k,n,open,act],i)=>{const Y=oy+6+i*28;panel(x,2,Y,act?40:34,26);if(act){x.fillStyle='#c6c6c6';x.fillRect(30,Y+3,10,20)}
+  if(k==='potion')potion(x,'#8b4f66',10,Y+5);else item(x,k,10,Y+5);if(!open){gray(x,4,Y+2,28,22);plan(x,k==='potion'?'cauldron_side':k,20,Y+13,10)}});
+ brewing(x,ox,oy,'Varný stojan · Vaření');
+ badge(x,'amethyst_shard',ox+150,oy+5);badge(x,'blaze_rod',ox+138,oy+5);}
+
+function drawB(){const x=mk('B',300,170),ox=66,oy=2;
+ // storage panel left
+ panel(x,2,oy+6,62,80);text(x,'Úložiště',7,oy+16);
+ const st=['nether_wart','blaze_powder','sugar','redstone','glowstone_dust','gunpowder','spider_eye',null,null];
+ st.forEach((k,i)=>{const X=8+(i%3)*18,Y=oy+22+Math.floor(i/3)*18;slot(x,X,Y);if(k)item(x,k,X,Y)});
+ brewing(x,ox,oy,'Varný stojan');
+ // extra mix slot (locked) + chain slot (locked)
+ slot(x,ox+101,oy+17);gray(x,ox+101,oy+17,17,17);plan(x,'cauldron_side',ox+104,oy+20,10);
+ // plan sockets right
+ panel(x,ox+174,oy+6,56,104);text(x,'Plánky',ox+180,oy+16);
+ const pl=[['barrel_side',1],['amethyst_shard',1],['blaze_rod',1],['cauldron_side',0],['writable_book',0]];
+ pl.forEach(([k,on],i)=>{const X=ox+180+(i%2)*20,Y=oy+22+Math.floor(i/2)*20;slot(x,X,Y);if(on)plan(x,k,X,Y);else{x.globalAlpha=.25;plan(x,k,X,Y);x.globalAlpha=1}});}
+
+function drawC(){const x=mk('C',320,170),ox=70,oy=2;
+ // world illustration
+ x.fillStyle='#6f8f5a';x.fillRect(0,0,66,170);x.fillStyle='#7d6a4c';x.fillRect(0,110,66,60);x.fillStyle='#8f7b59';x.fillRect(0,110,66,3);
+ item(x,'brewing_stand',9,60,48);plan(x,'barrel_side',4,52,13);plan(x,'amethyst_shard',48,50,13);plan(x,'blaze_rod',50,92,13);
+ text(x,'pravý klik',8,130,'#fff');text(x,'plánkem',12,140,'#fff');
+ brewing(x,ox,oy,'Varný stojan');
+ ['barrel_side','amethyst_shard','blaze_rod'].forEach((k,i)=>badge(x,k,ox+128+i*13,oy+5));
+ // slide-out storage
+ panel(x,ox+172,oy+8,74,72);text(x,'Úložiště',ox+180,oy+18);
+ ['nether_wart','blaze_powder','sugar','redstone','glowstone_dust','gunpowder'].forEach((k,i)=>{const X=ox+180+(i%3)*18,Y=oy+24+Math.floor(i/3)*18;slot(x,X,Y);item(x,k,X,Y)});
+ x.fillStyle='#8b8b8b';x.fillRect(ox+172,oy+84,12,14);text(x,'◀',ox+174,oy+94,'#fff');}
+
+loadAll().then(()=>{drawA();drawB();drawC()});
+</script>
+</body>
+</html>

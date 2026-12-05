@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "minecraft:glowstone_dust",
+    "P": "minecraft:paper",
+    "G": "minecraft:glowstone",
+    "A": "minecraft:amethyst_shard"
+  },
+  "pattern": [
+    "DDD",
+    "PGP",
+    " A "
+  ],
+  "result": {
+    "id": "meow_alchemy:strong_plan"
+  }
+}

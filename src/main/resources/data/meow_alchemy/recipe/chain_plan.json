@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:redstone",
+    "W": "minecraft:writable_book",
+    "P": "minecraft:paper",
+    "H": "minecraft:hopper"
+  },
+  "pattern": [
+    "RWR",
+    "PHP"
+  ],
+  "result": {
+    "id": "meow_alchemy:chain_plan"
+  }
+}

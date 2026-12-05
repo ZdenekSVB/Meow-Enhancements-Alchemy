@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Řetěz – obtížnost lektvarů (3 přístupy)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:22px 24px 60px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:#9aa3b5;margin:0 0 14px}
+.rules{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rule{background:#2a3142;border-radius:8px;padding:10px 12px;width:340px;font-size:12px;color:#c9c2b2}
+.rule .lbl{font-weight:600;font-size:15px;color:#e8e2d4;margin-bottom:6px}
+.rule .lbl b{background:#1d2330;border-radius:4px;padding:0 7px;color:#f2c94c;margin-right:6px}
+.rule .ex{margin-top:6px;color:#9aa3b5}
+table{border-collapse:separate;border-spacing:0 6px;width:100%}
+th{font-size:13px;color:#f3e2b8;text-align:center;font-weight:600}
+th:first-child{text-align:left}
+td{background:#2a3142;padding:6px 10px;text-align:center}
+td:first-child{border-radius:6px 0 0 6px;text-align:left}
+td:last-child{border-radius:0 6px 6px 0}
+.pot{display:flex;align-items:center;gap:10px}
+.steps{display:flex;align-items:center;gap:2px}
+.steps canvas{width:24px;height:24px;image-rendering:pixelated}
+.steps .a{color:#6b7488;font-size:12px;margin:0 1px}
+.res canvas{width:32px;height:32px;image-rendering:pixelated}
+.nm{font-size:12px;color:#c9c2b2;min-width:150px}
+.tier{display:inline-block;min-width:74px;padding:2px 8px;border-radius:12px;font-weight:600;font-size:12px}
+.L{background:#22382a;color:#8fd19e}.S{background:#3a3420;color:#f2c94c}.T{background:#432424;color:#ef8a7a}
+.pts{display:block;font-size:10px;color:#9aa3b5;margin-top:1px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Řetěz – kolikrát uvařit ručně</h1>
+  <p class="sub">Lehký <b>5×</b> · střední <b>10×</b> · těžký <b>15×</b>. Tři různé způsoby, jak poznat obtížnost – níže stejné lektvary podle každého.</p>
+  <div class="rules">
+    <div class="rule"><div class="lbl"><b>A</b>Součet bodů</div>
+      body = vaření + vzácnost přísad (0/1/2) + síla (prodl./II +1, III +2)<br>≤ 4 lehký · 5–7 střední · ≥ 8 těžký
+      <div class="ex">všechno se sčítá, jemné rozlišení</div></div>
+    <div class="rule"><div class="lbl"><b>B</b>Nejtěžší věc rozhoduje</div>
+      vaření: ≤2 L · 3 S · 4+ T<br>přísady: běžné L · střední S · vzácná T<br>síla: základní L · prodl./II S · III T
+      <div class="ex">stačí jedna vzácná přísada a je to těžký</div></div>
+    <div class="rule"><div class="lbl"><b>C</b>Tabulka lektvarů + příplatky</div>
+      každý lektvar má pevnou obtížnost (Rychlost lehký, Levitace těžký…)<br>+1 stupeň za: prodl./II, vrhací/přetrvávající · III +2
+      <div class="ex">předvídatelné, dá se vypsat do příručky</div></div>
+  </div>
+  <table><thead><tr><th>Lektvar a postup</th><th>A · Součet</th><th>B · Nejtěžší</th><th>C · Tabulka</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script>
+const T={"potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "splash_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYWuBKrud/EKZI80p3VdINiO0/9H+6uRhIM+kGbD7/Bq4BZAgIk6YZwSZN85Wn3/+jGUaaZnRNMD4ZmjEDlHYG4NPYvfbCf/oYAFNEhmZMQ9AxTTIYAAi7chyFLBJRAAAAAElFTkSuQmCC", "lingering_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mMYBTQGV3I9/8NpcsB0c7H/V55+/w+iSda8+fyb/xh8YgHIVlyGkKkZAWL7D/2nnQH4NHavvfCfoAFQBZQZAFNEhmZMQ9AxTVIrAPGQWMET0DtTAAAAAElFTkSuQmCC", "nether_wart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC+P0qmJTBcFRpOERZfcSbMAAAAAXRSTlMAQObYZgAAADVJREFUeNpjIA4wKihDGEwKJhAGs5OBEpghZOwgDGY4GypD5JicjaFqHJSh+pVcoAwTAhYBABb7BA1hxFN1AAAAAElFTkSuQmCC", "sugar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42t2TsQnAMAwEM6SG8IqawbXr9FpC4YvAwwtEXAULBGru/l34OnzcZ2K34YhIDO7PMM9ad5qN3ILRQiU9LA3cp0iqN3MyALndJ0k0nSUM9y3MxptStWCJCERCMIAOVgm2AAVuRbz//S8PL5YmYL8b5m8AAAAASUVORK5CYII=", "glowstone_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD51Jz/vF7rqk60cUCOVi5+SCFaORxHN0c3AAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA/YEqCMZDWogKJKAZiRJGToDhZQUlRJAQklC5kIO4aDZIyETNxAciWKzs4uIBF2J5MUZ7C28hDXcgYwKC/HaiEA2vEMUqfTCnYAAAAASUVORK5CYII=", "gunpowder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAAnRSTlMAAHaTzTgAAABQSURBVHjanc+xDYBQEAJQF2KF6+muYBLGYGqTn1PzrYx0j9Bw/E/3y3JvdkzsVojHdswmxorFiC7MQI7FewIumywcVyP28gQosjCeCvh66gTrcxynvqTEKwAAAABJRU5ErkJggg==", "golden_carrot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAAD+/+bq7lfsy0XbohOyZBFxUAhXPQZTKQZUEgkwFgBLt1TOAAAAAXRSTlMAQObYZgAAAFZJREFUeNp9i0kOwDAIAwmryf8fXKEmDarUWlzGY+gr7vFqwkEeje47HsXtK0WBmNhswqw5EdgFD5Zq1sZ0DFFLnAGLak7CYuXy9MRKd176FKV7MukvF0a5Aj/F1yF7AAAAAElFTkSuQmCC", "redstone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD/AACqDwFyAABcBwBBBQA0BgUtAAChZ6iRAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII=", "fermented_spider_eye": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAADTmojEX2udHi17DSdlBitVAiJFBSE5BiAoCSIqABBqhS70AAAAAXRSTlMAQObYZgAAAENJREFUeNpjIBKwlxdAGCXG7mAWh7GQiReYYaLsDGG4mDiBGSUmoWAp9jRnV7cFIJHKmWleUIOWRUEZSxZAGVzI9gAA4IUMdq0ZhF8AAAAASUVORK5CYII=", "turtle_helmet": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAX0lEQVQ4y2NgGAVYgXS04X9smGjN9kuc/rvv90LBIDEuQ4n/RGk2KLJHMQRZDK8hIANgmkAasLGJMgBkE7LfQZpgLiJoAMg2mCZ0DJIjaADMn9gw0QGJTRHMkNFEjgkA/VV4u/43bYYAAAAASUVORK5CYII=", "gold_ingot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD//////eD99V/61krpsRXclhOyZBF1KALSidGuAAAAAXRSTlMAQObYZgAAAE5JREFUeNqVz0ESgDAMQlFMSOH+J3YmrVaX/bvHDpwk/SVSH2WnJeaKBhT5FpGGGI8iBw0xY6rGWAOvqVGkoUpuGoCqhyo357LVSfbBxRs/dgKAjgB7sgAAAABJRU5ErkJggg==", "shulker_shell": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEUAAACrhKqXaZePY4+EUolsSGtSNGBDJlB0NhDwAAAAAXRSTlMAQObYZgAAAFJJREFUeNp1zzkOADEMQlFvwP1vPJJtRZMiv+N12DOS93L3I70iAit0jwkaqIaRgRVgIVqAAxVVBJC5QEURmeKCjClQtmADsoaJaJDsgn+UXq8/J2ECTZx+ohQAAAAASUVORK5CYII=", "dragon_breath": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEUAAAD26u7U5ffu0uazz+zMr6XencXNdaTUbUldj8LFSIOpRyWsLHuXNxZfoybVAAAAAXRSTlMAQObYZgAAAEpJREFUeNpjwAo4uqEM1VAHCMN7L5TBspIByjgJZeicmQCmmUpqIHLqXmnmE8AMN2NjMMM92RDCmGYsKAZmcCYKZkK0z5w5AclmALhAD/gCXSQKAAAAAElFTkSuQmCC"};
+const IM={};
+const loadAll=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+const W={L:'lehký 5×',S:'střední 10×',T:'těžký 15×'};
+// name, colour, result kind, steps, [A points, A tier], B tier, C tier (+why)
+const ROWS=[
+ ['Rychlost','#33ebff','potion',['nether_wart','sugar'],[2,'L'],'L',['L','základ lehký']],
+ ['Rychlost II vrhací','#33ebff','splash_potion',['nether_wart','sugar','glowstone_dust','gunpowder'],[5,'S'],'T',['T','L +II +vrhací']],
+ ['Noční vidění prodl.','#c2ff66','potion',['nether_wart','golden_carrot','redstone'],[5,'S'],'S',['S','L +prodl.']],
+ ['Neviditelnost','#f6f6f6','potion',['nether_wart','golden_carrot','fermented_spider_eye'],[5,'S'],'S',['S','základ střední']],
+ ['Želví mistr II','#8a6fbf','potion',['nether_wart','turtle_helmet','glowstone_dust'],[6,'S'],'T',['T','S +II']],
+ ['Spěch III','#d9c043','potion',['nether_wart','gold_ingot','glowstone_dust','glowstone_dust'],[7,'S'],'T',['T','S +III']],
+ ['Levitace přetrvávající','#ceffff','lingering_potion',['nether_wart','shulker_shell','gunpowder','dragon_breath'],[8,'T'],'T',['T','základ těžký']]];
+
+function cv(k,col,kind){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ if(col){const o=document.createElement('canvas');o.width=o.height=16;const ox=o.getContext('2d');ox.drawImage(IM.potion_overlay,0,0);ox.globalCompositeOperation='multiply';
+  ox.fillStyle=col;ox.fillRect(0,0,16,16);ox.globalCompositeOperation='destination-in';ox.drawImage(IM.potion_overlay,0,0);x.drawImage(o,0,0);x.drawImage(IM[kind],0,0)}
+ else x.drawImage(IM[k],0,0,16,16);return c}
+function tier(t,sub){return '<span class="tier '+t+'">'+W[t]+'</span>'+(sub?'<span class="pts">'+sub+'</span>':'')}
+loadAll().then(()=>{const tb=document.getElementById('rows');
+ ROWS.forEach(([nm,col,kind,steps,a,b,c])=>{const tr=document.createElement('tr');const td=document.createElement('td');
+  const pot=document.createElement('div');pot.className='pot';const res=document.createElement('span');res.className='res';res.append(cv(null,col,kind));
+  const st=document.createElement('div');st.className='steps';steps.forEach((k,i)=>{if(i){const a=document.createElement('span');a.className='a';a.textContent='›';st.append(a)}const c=cv(k);c.title=k;st.append(c)});
+  const n=document.createElement('span');n.className='nm';n.textContent=nm;pot.append(res,n,st);td.append(pot);tr.append(td);
+  tr.insertAdjacentHTML('beforeend','<td>'+tier(a[1],a[0]+' b.')+'</td><td>'+tier(b)+'</td><td>'+tier(c[0],c[1])+'</td>');tb.append(tr)})});
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:blaze_powder",
+    "P": "minecraft:paper",
+    "R": "minecraft:blaze_rod",
+    "D": "minecraft:redstone"
+  },
+  "pattern": [
+    "BBB",
+    "PRP",
+    " D "
+  ],
+  "result": {
+    "id": "meow_alchemy:fast_plan"
+  }
+}

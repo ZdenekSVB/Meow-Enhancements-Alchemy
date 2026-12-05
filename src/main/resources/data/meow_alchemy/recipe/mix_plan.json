@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass_bottle",
+    "S": "minecraft:slime_ball",
+    "P": "minecraft:paper",
+    "C": "minecraft:cauldron"
+  },
+  "pattern": [
+    "GSG",
+    "PCP"
+  ],
+  "result": {
+    "id": "meow_alchemy:mix_plan"
+  }
+}

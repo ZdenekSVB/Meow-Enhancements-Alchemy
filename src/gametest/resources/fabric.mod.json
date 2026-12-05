@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "meow_alchemy_test",
+  "version": "1.0.0",
+  "name": "Meow Alchemy Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.meow.alchemy.BrewingTest",
+      "dev.meow.alchemy.StandUpgradeTest",
+      "dev.meow.alchemy.ChainTest"
+    ]
+  }
+}

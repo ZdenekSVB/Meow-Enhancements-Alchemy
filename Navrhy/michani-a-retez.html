@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Míchání a Řetěz – jak fungují</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 90px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:16px;margin:26px 0 10px;color:#f3e2b8}
+.sub{color:#9aa3b5;margin:0 0 6px}
+.card{background:#2a3142;border:2px solid transparent;border-radius:8px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
+.card:hover{border-color:#4a5677}
+.card.on{border-color:#f2c94c;background:#323a4f}
+.head{display:flex;gap:10px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap}
+.lbl{font-weight:600;font-size:15px}
+.lbl b{background:#1d2330;border-radius:4px;padding:0 7px;color:#f2c94c;margin-right:6px}
+.pm{font-size:12px;color:#9aa3b5}.pm .p{color:#8fd19e}.pm .m{color:#e08a70}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#c6c6c6;border-radius:3px;box-shadow:inset 2px 2px #fff,inset -2px -2px #555;padding:8px 10px;width:max-content;max-width:100%}
+.grp{display:flex;flex-direction:column;align-items:center;gap:2px}
+.grp .cap{font-size:10px;color:#333}
+.slots{display:flex}
+.sl{width:36px;height:36px;background:#8b8b8b;box-shadow:inset 2px 2px #373737,inset -2px -2px #fff;padding:2px;position:relative}
+.sl.hi{box-shadow:inset 2px 2px #373737,inset -2px -2px #fff,0 0 0 2px #f2c94c}
+.sl canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.sl .n{position:absolute;right:2px;bottom:-1px;font:700 12px Consolas,monospace;color:#fff;text-shadow:1px 1px #3f3f3f}
+.op{color:#555;font-size:20px;font-weight:700}
+.note{font-size:11px;color:#333;max-width:150px;line-height:1.25}
+#pick{position:fixed;left:0;right:0;bottom:0;background:#141922;border-top:1px solid #3a4560;padding:10px 24px;display:flex;gap:14px;align-items:center}
+#pick code{background:#2a3142;padding:3px 8px;border-radius:4px;color:#f2c94c;font:13px Consolas,monospace}
+#pick button{background:#3a4560;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer;font:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Míchání a Řetěz – jak budou fungovat</h1>
+  <p class="sub">Žlutý rámeček = slot, který přidá plánek. Najeď na políčko = název.</p>
+  <h2>1 · Míchání (dva efekty v jedné lahvi)</h2>
+  <div id="mix"></div>
+  <h2>2 · Řetěz (stojan navaří celý postup sám)</h2>
+  <div id="chain"></div>
+</main>
+<div id="pick"><span>Výběr:</span><code id="pickTxt">nic</code><button id="copy">Zkopírovat</button></div>
+<script>
+const T={"potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "splash_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYWuBKrud/EKZI80p3VdINiO0/9H+6uRhIM+kGbD7/Bq4BZAgIk6YZwSZN85Wn3/+jGUaaZnRNMD4ZmjEDlHYG4NPYvfbCf/oYAFNEhmZMQ9AxTTIYAAi7chyFLBJRAAAAAElFTkSuQmCC", "glass_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "slime_ball": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAD////J/s6M14J2vm1xrGNXkU9QgElHekI0Uy9iH+u5AAAAAXRSTlMAQObYZgAAAFVJREFUeNpjwAo6OqB0iGsniOYIMXYOnwBiOCobu4IYrUYqxi6VIIaxi4lrJojhbOzqDmK0hYS4pIMYHKkuYeUgxZxl6eVlIAbDzLS0mRCjZ87EajMAwtYVZJQJk8IAAAAASUVORK5CYII=", "nether_wart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC+P0qmJTBcFRpOERZfcSbMAAAAAXRSTlMAQObYZgAAADVJREFUeNpjIA4wKihDGEwKJhAGs5OBEpghZOwgDGY4GypD5JicjaFqHJSh+pVcoAwTAhYBABb7BA1hxFN1AAAAAElFTkSuQmCC", "sugar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42t2TsQnAMAwEM6SG8IqawbXr9FpC4YvAwwtEXAULBGru/l34OnzcZ2K34YhIDO7PMM9ad5qN3ILRQiU9LA3cp0iqN3MyALndJ0k0nSUM9y3MxptStWCJCERCMIAOVgm2AAVuRbz//S8PL5YmYL8b5m8AAAAASUVORK5CYII=", "redstone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD/AACqDwFyAABcBwBBBQA0BgUtAAChZ6iRAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII=", "gunpowder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAAnRSTlMAAHaTzTgAAABQSURBVHjanc+xDYBQEAJQF2KF6+muYBLGYGqTn1PzrYx0j9Bw/E/3y3JvdkzsVojHdswmxorFiC7MQI7FewIumywcVyP28gQosjCeCvh66gTrcxynvqTEKwAAAABJRU5ErkJggg==", "glowstone_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD51Jz/vF7rqk60cUCOVi5+SCFaORxHN0c3AAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA/YEqCMZDWogKJKAZiRJGToDhZQUlRJAQklC5kIO4aDZIyETNxAciWKzs4uIBF2J5MUZ7C28hDXcgYwKC/HaiEA2vEMUqfTCnYAAAAASUVORK5CYII=", "writable_book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAMFBMVEUAAABNGAc5EANdIhB1Mh5sLBm3t7eZmZnW1tZbW1t/f39sbGytra3e3t7KysoWEAWgZiSfAAAAAXRSTlMAQObYZgAAAG9JREFUeNptz0ECgzAIRFGYYNIKQ+5/26KNupHdf6xGXo8ZAuDuJIm2mT6wk2a3IDL3DCwBmgWDxBJttlnSaYdARXGKZ1TiKwW9hHQCow+R2T4lUTB6H9AlSM9KzCl/GT0deuYl8DMvWd9Hjpzvy39xWwSoIQxx3wAAAABJRU5ErkJggg==", "gold_ingot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD//////eD99V/61krpsRXclhOyZBF1KALSidGuAAAAAXRSTlMAQObYZgAAAE5JREFUeNqVz0ESgDAMQlFMSOH+J3YmrVaX/bvHDpwk/SVSH2WnJeaKBhT5FpGGGI8iBw0xY6rGWAOvqVGkoUpuGoCqhyo357LVSfbBxRs/dgKAjgB7sgAAAABJRU5ErkJggg==", "blaze_powder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEUAAACVMwD/owD//7X//jHKjAn/4AD/ywDNVgD7jAD/2EL4owDKdgD/2UL7vzHqigD/6k3/30bIYQDSgAPnhQCoSQCoTwDNZQCrPgD//24XhfpfAAAAAXRSTlMAQObYZgAAAGZJREFUeNoFwYmBgkAAALHMroD3nx9i/42aAAAABABoBgARBOgUaAQIIUBoFED30JgBmqlXSwL9/PZqW9bZHjS+lnUuc5zGLdDcPtfz9j0u1yPQR+ft+f+3PwKk5/HYjwBQFQAAeAPPZwJwf+Cq8QAAAABJRU5ErkJggg==", "magma_cream": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEUAAAD+/v706U7G3Ffmyy+kxkrqpyeLqkHVhSDFXRhSdSm9QBi0GDphGBr7Q9AfAAAAAXRSTlMAQObYZgAAAFlJREFUeNpjwApWrYLSpaZrQTTXImXjqgsghqGQsgmIsVxRKLn7LJCx1Ei5yXsukLHY2Chjz14QQ8nMoxMkxeXs1j0bpJh3WXbnWRCD4e7JOXchRt+9i9VmAGnfHDd9ZydmAAAAAElFTkSuQmCC", "golden_carrot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAAD+/+bq7lfsy0XbohOyZBFxUAhXPQZTKQZUEgkwFgBLt1TOAAAAAXRSTlMAQObYZgAAAFZJREFUeNp9i0kOwDAIAwmryf8fXKEmDarUWlzGY+gr7vFqwkEeje47HsXtK0WBmNhswqw5EdgFD5Zq1sZ0DFFLnAGLak7CYuXy9MRKd176FKV7MukvF0a5Aj/F1yF7AAAAAElFTkSuQmCC", "book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAADW1ta3t7eZmZlbW1tlSxdUPhNSLhBEJQoxIQQWEAXuGgy6AAAAAXRSTlMAQObYZgAAAFNJREFUeNp1zzkOwCAMRNGJiZfx/Q8cEYyAgunel1wY15E86Wo82MedUaXTVKsYgd8xS3A/0IgXIMW12KQB6Y+4DUpjVJnMxCgbZ4lileIqmdevPwDZA8LCX6b6AAAAAElFTkSuQmCC", "barrel_side": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWLZzyZcUCAXjZ4WDZrUzJmTShFPztVOh8wLCkoIhwpiTDPAAAAaUlEQVR42l2MwQnDMBRDRfDHV9VN6TXYNZqgZCPjScxfwds2aW7RQyBdHvi4gPECkWKlEnprzcfomNPnGajsB98Cg/DCe0OgcV3WDZYCPykC8Rmo/yg6jgE+Wu8+/O7ZC+piPAvlmpWVf7P/GOxd0BSQAAAAAElFTkSuQmCC"};
+const NM={slime_ball:'Sliz',nether_wart:'Netherská bradavice',sugar:'Cukr',redstone:'Redstone',gunpowder:'Střelný prach',glowstone_dust:'Světit. prach',
+ writable_book:'Kniha a brk',barrel_side:'Úložiště',gold_ingot:'Zlatý ingot',blaze_powder:'Ohnivý prach',magma_cream:'Magmový krém',
+ golden_carrot:'Zlatá mrkev',glass_bottle:'Prázdná lahev',book:'Zapsaný postup'};
+const C={swift:'#33ebff',fire:'#ff9900',haste:'#d9c043',night:'#c2ff66',water:'#385dc6',awk:'#385dc6'};
+const PN={swift:'Rychlost',fire:'Odolnost ohni',haste:'Spěch',night:'Noční vidění',water:'Voda',awk:'Divný lektvar'};
+const IM={};
+const loadAll=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+function cv(){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]}
+// potion with 1..3 colours split vertically
+function potion(cols,kind='potion'){const[c,x]=cv();const n=cols.length;
+ cols.forEach((col,i)=>{const[o,ox]=cv();ox.drawImage(IM.potion_overlay,0,0);ox.globalCompositeOperation='multiply';ox.fillStyle=col;ox.fillRect(0,0,16,16);
+  ox.globalCompositeOperation='destination-in';ox.drawImage(IM.potion_overlay,0,0);
+  const x0=Math.round(i*16/n),x1=Math.round((i+1)*16/n);x.drawImage(o,x0,0,x1-x0,16,x0,0,x1-x0,16)});
+ x.drawImage(IM[kind],0,0);return c}
+function tex(k){const[c,x]=cv();x.drawImage(IM[k],0,0,16,16);return c}
+// spec: 'item' | {p:['swift'],k,n,hi} | {t:'item',n,hi}
+function sl(s){const d=document.createElement('div');d.className='sl';if(!s)return d;
+ if(typeof s==='string')s={t:s};
+ if(s.p){d.append(potion(s.p.map(k=>C[k]),s.k));d.title=s.p.map(k=>PN[k]).join(' + ')+(s.k==='splash_potion'?' (vrhací)':'')}
+ else if(s.t){d.append(tex(s.t));d.title=NM[s.t]||s.t}
+ if(s.n){const n=document.createElement('span');n.className='n';n.textContent=s.n;d.append(n)}
+ if(s.hi)d.classList.add('hi');return d}
+function grp(cap,list){const g=document.createElement('div');g.className='grp';const r=document.createElement('div');r.className='slots';list.forEach(s=>r.append(sl(s)));
+ g.append(r);if(cap){const c=document.createElement('div');c.className='cap';c.textContent=cap;g.append(c)}return g}
+function op(t){const s=document.createElement('span');s.className='op';s.textContent=t;return s}
+function note(t){const s=document.createElement('div');s.className='note';s.textContent=t;return s}
+function flow(parts){const f=document.createElement('div');f.className='flow';parts.forEach(p=>f.append(p));return f}
+
+const MIX=[
+ {v:'A',name:'Přilij hotový lektvar',pm:['<span class="p">+ míchá cokoli, i silné a dlouhé</span>','<span class="p">+ 1 lahev obohatí 3</span>','<span class="m">− efekty mají poloviční délku</span>'],
+  f:()=>[grp('slot Míchání',[{p:['fire'],hi:1}]),op('+'),grp('přísada',['slime_ball']),op('+'),grp('3 lahve',[{p:['swift']},{p:['swift']},{p:['swift']}]),op('→'),
+   grp('',[{p:['swift','fire']},{p:['swift','fire']},{p:['swift','fire']}]),note('Rychlost + Odolnost ohni, obě ½ délky')]},
+ {v:'B',name:'Dvě přísady naráz',pm:['<span class="p">+ plná délka obou efektů</span>','<span class="p">+ jednoduché: druhá přísada vedle první</span>','<span class="m">− jen základní lektvary z divného</span>'],
+  f:()=>[grp('divný lektvar',[{p:['awk']},{p:['awk']},{p:['awk']}]),op('+'),grp('přísada · 2. přísada',['sugar',{t:'magma_cream',hi:1}]),op('→'),
+   grp('',[{p:['swift','fire']},{p:['swift','fire']},{p:['swift','fire']}]),note('obě přísady se spotřebují')]},
+ {v:'C',name:'Slij tři lahve do jedné',pm:['<span class="p">+ až 3 efekty v jedné lahvi</span>','<span class="p">+ vidíš přesně, co se slévá</span>','<span class="m">− ze 3 lahví zbyde 1, kratší délky</span>'],
+  f:()=>[grp('3 různé lahve',[{p:['swift']},{p:['fire']},{p:['haste']}]),op('+'),grp('slot Míchání',[{t:'slime_ball',hi:1}]),op('→'),
+   grp('',[{p:['swift','fire','haste']},'glass_bottle','glass_bottle']),note('1 lahev se 3 efekty (⅓ délky) + 2 prázdné')]}];
+
+const CHAIN=[
+ {v:'A',name:'Fronta přísad',pm:['<span class="p">+ srozumitelné: přísady za sebou</span>','<span class="p">+ funguje i bez Úložiště</span>','<span class="m">− frontu skládáš ručně</span>'],
+  f:()=>[grp('3× voda',[{p:['water']},{p:['water']},{p:['water']}]),op('+'),grp('fronta (4 sloty)',[{t:'nether_wart',hi:1},{t:'sugar',hi:1},{t:'redstone',hi:1},{t:'gunpowder',hi:1}]),op('→'),
+   grp('',[{p:['swift'],k:'splash_potion'},{p:['swift'],k:'splash_potion'},{p:['swift'],k:'splash_potion'}]),note('stojan bere přísady zleva doprava po každém vaření')]},
+ {v:'B',name:'Zapamatuj a opakuj',pm:['<span class="p">+ jednou uvaříš ručně, pak to jede samo</span>','<span class="p">+ přísady bere z Úložiště</span>','<span class="m">− potřebuje i plánek Úložiště</span>'],
+  f:()=>[grp('1. uvař ručně',['nether_wart','sugar','redstone']),op('→'),grp('zapíše se',[{t:'book',hi:1}]),op('→'),
+   grp('2. opakuje z Úložiště',['barrel_side']),op('→'),grp('',[{p:['swift'],n:'∞'}]),note('dokud v Úložišti jsou přísady a lahve')]},
+ {v:'C',name:'Vyber cíl',pm:['<span class="p">+ nejpohodlnější: klikneš na lektvar</span>','<span class="p">+ cestu najde stojan sám</span>','<span class="m">− potřebuje Úložiště, méně „ruční“ alchymie</span>'],
+  f:()=>[grp('klikni na cíl',[{p:['swift'],hi:1},{p:['night']},{p:['fire']},{p:['haste']}]),op('→'),grp('stojan bere z Úložiště',['nether_wart','sugar','barrel_side']),op('→'),
+   grp('',[{p:['swift']},{p:['swift']},{p:['swift']}]),note('nabídka ukáže jen lektvary, na které máš přísady')]}];
+
+const pick={mix:null,chain:null};
+function build(id,list){const box=document.getElementById(id);list.forEach(o=>{const d=document.createElement('div');d.className='card';
+ const h=document.createElement('div');h.className='head';h.innerHTML='<span class="lbl"><b>'+o.v+'</b>'+o.name+'</span><span class="pm">'+o.pm.join(' &nbsp; ')+'</span>';
+ d.append(h,flow(o.f()));d.onclick=()=>{box.querySelectorAll('.card').forEach(e=>e.classList.remove('on'));d.classList.add('on');pick[id]=o.v;
+  const p=[];if(pick.mix)p.push('Míchání '+pick.mix);if(pick.chain)p.push('Řetěz '+pick.chain);document.getElementById('pickTxt').textContent=p.join(' · ')};box.append(d)})}
+loadAll().then(()=>{build('mix',MIX);build('chain',CHAIN)});
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('pickTxt').textContent);
+</script>
+</body>
+</html>

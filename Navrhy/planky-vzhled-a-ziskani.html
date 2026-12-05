@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Plánky varného stojanu – vzhled a získání</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:22px 24px 90px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:16px;margin:26px 0 10px;color:#f3e2b8}
+.sub{color:#9aa3b5;margin:0 0 6px}
+.card{background:#2a3142;border:2px solid transparent;border-radius:8px;padding:12px 14px;margin-bottom:12px;cursor:pointer}
+.card:hover{border-color:#4a5677}
+.card.on{border-color:#f2c94c;background:#323a4f}
+.head{display:flex;gap:10px;align-items:baseline;margin-bottom:10px;flex-wrap:wrap}
+.lbl{font-weight:600;font-size:15px}
+.lbl b{background:#1d2330;border-radius:4px;padding:0 7px;color:#f2c94c;margin-right:6px}
+.pm{font-size:12px;color:#9aa3b5}
+.pm .p{color:#8fd19e}.pm .m{color:#e08a70}
+.looks{display:flex;gap:18px;flex-wrap:wrap}
+.looks .one{text-align:center;font-size:11px;color:#c9c2b2}
+.big{width:64px;height:64px;background:#8b8b8b;box-shadow:inset 2px 2px #373737,inset -2px -2px #fff;padding:8px;margin:0 auto 4px}
+.big canvas,.sl canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.recs{display:flex;gap:10px;flex-wrap:wrap}
+.rec{background:#c6c6c6;border-radius:3px;box-shadow:inset 2px 2px #fff,inset -2px -2px #555;padding:6px 7px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:200px}
+.rec .row{display:flex;align-items:center;gap:6px}
+.rec .nm{font-size:11px;color:#333;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,28px);grid-template-rows:repeat(3,28px)}
+.flat{display:flex;gap:0}
+.sl{width:28px;height:28px;background:#8b8b8b;box-shadow:inset 1px 1px #373737,inset -1px -1px #fff;padding:2px;position:relative}
+.sl.res{width:40px;height:40px;padding:3px}
+.sl .n{position:absolute;right:1px;bottom:-2px;font:700 11px Consolas,monospace;color:#fff;text-shadow:1px 1px #3f3f3f}
+.arr{color:#6b6b6b;font-size:20px;font-weight:700}
+.lvl{font-size:10px;color:#333}
+.face{width:28px;height:28px}
+#pick{position:fixed;left:0;right:0;bottom:0;background:#141922;border-top:1px solid #3a4560;padding:10px 24px;display:flex;gap:14px;align-items:center}
+#pick code{background:#2a3142;padding:3px 8px;border-radius:4px;color:#f2c94c;font:13px Consolas,monospace}
+#pick button{background:#3a4560;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer;font:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Plánky varného stojanu</h1>
+  <p class="sub">5 plánků: Úložiště · Silnější · Rychlé · Míchání · Řetěz. Vyber vzhled a způsob získání (platí pro všech 5). Najeď na políčko = název.</p>
+  <h2>1 · Jak plánek vypadá</h2>
+  <div id="looks"></div>
+  <h2>2 · Jak se plánek získá</h2>
+  <div id="ways"></div>
+</main>
+<div id="pick"><span>Výběr:</span><code id="pickTxt">nic</code><button id="copy">Zkopírovat</button></div>
+<script>
+const T={"map": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD/8NHy4sLr17LUwJ26pX+Uf12HclFzYEGV6tu7AAAAAXRSTlMAQObYZgAAAGRJREFUeNpNzVEOgDAIBFGYxcL9T2xcber88RIgYn3FbqVjuX4AMhEqSYY3QHDAVgb2KKkmokscm2hUOmfGT5Bwqvnf9PwDlHqg2PtJTkSrwIdRGlBJlaB8oadn5vJvJnbjuuMGYnsCwppIq0IAAAAASUVORK5CYII=", "paper": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEUAAACurq7W1tbp6uv8/PLBwcGHh4cmBvGHAAAAAXRSTlMAQObYZgAAAEZJREFUeNqVjzkSgDAMA3U4+v+TGQJMHCrYTrtujB+Qr21xy6oyW64TZeULZm65bsRsuzwv8hgrQDNOgGU8gkU0EnSS7z8eqkoBXX1zFmAAAAAASUVORK5CYII=", "string": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAgMAAABinRfyAAAADFBMVEUAAAD39/fb29svRUeyJ3JTAAAAAXRSTlMAQObYZgAAAEVJREFUeNpjgAIOECELIpRBhBkQO/A7MDAdYHjAwM45wYSBQ/4nBwOvBX8LA/N8xhMMDD9nyzAw8P/ZAFR48wCQsIeYAwBt3gwyTtr46QAAAABJRU5ErkJggg==", "glass_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "glowstone_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD51Jz/vF7rqk60cUCOVi5+SCFaORxHN0c3AAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA/YEqCMZDWogKJKAZiRJGToDhZQUlRJAQklC5kIO4aDZIyETNxAciWKzs4uIBF2J5MUZ7C28hDXcgYwKC/HaiEA2vEMUqfTCnYAAAAASUVORK5CYII=", "amethyst_shard": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD//dX+y+bPoPOzjvONasxvT6tUOYoaPFOGAAAAAXRSTlMAQObYZgAAAE1JREFUeNpjwA7Y0tIgjCQldYiAk6I5RMBFOBwsYOScCmakGJmmFoAEXAxT00ECqaEqYAGGspAQsABDeVlIAYSRHg4xlr00AWpTGqrFAMGSDqxEB/N+AAAAAElFTkSuQmCC", "blaze_powder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEUAAACVMwD/owD//7X//jHKjAn/4AD/ywDNVgD7jAD/2EL4owDKdgD/2UL7vzHqigD/6k3/30bIYQDSgAPnhQCoSQCoTwDNZQCrPgD//24XhfpfAAAAAXRSTlMAQObYZgAAAGZJREFUeNoFwYmBgkAAALHMroD3nx9i/42aAAAABABoBgARBOgUaAQIIUBoFED30JgBmqlXSwL9/PZqW9bZHjS+lnUuc5zGLdDcPtfz9j0u1yPQR+ft+f+3PwKk5/HYjwBQFQAAeAPPZwJwf+Cq8QAAAABJRU5ErkJggg==", "blaze_rod": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42mOgO9icLfl/dhj7f7I0r8iV/v//s+7/nZNl/k81ZvhPss3/f9SBNa+zAWom0Waw5hvr1P7vjyLdZpizgZpJt5kizTA/U+bsdTbkaD7IQHZoD5DNG6MFyAxthO2IREIOAKZriLMHAgAAbgx59s0hcWsAAAAASUVORK5CYII=", "redstone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEUAAAD/AACqDwFyAABcBwBBBQA0BgUtAAChZ6iRAAAAAXRSTlMAQObYZgAAAElJREFUeNpjwA9YHKAMZxWogKJqAZjhJGQYDhZQUlR1BQk5C5kKB6WDZIyETENAcqWKykGhIBH2IFPXMLC28tSwcgYwKC/HaiEAtf4MFvnbFVwAAAAASUVORK5CYII=", "slime_ball": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEUAAAD////J/s6M14J2vm1xrGNXkU9QgElHekI0Uy9iH+u5AAAAAXRSTlMAQObYZgAAAFVJREFUeNpjwAo6OqB0iGsniOYIMXYOnwBiOCobu4IYrUYqxi6VIIaxi4lrJojhbOzqDmK0hYS4pIMYHKkuYeUgxZxl6eVlIAbDzLS0mRCjZ87EajMAwtYVZJQJk8IAAAAASUVORK5CYII=", "cauldron": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAABnYWFZWFhPT09JSEg/PkI0NDgtLTIbGyGy1Y61AAAAAXRSTlMAQObYZgAAAFRJREFUeNpjwAtYXFwgtHtHO5il0tHR0Z4AZCSpd7S7FgAZboImLukghpNZaloomCFoHgpmJAsqu4aDGO7BJqHpDkBGQXlQeUEB2MgSIAUGbCg2AgAFXRNUfZjCgAAAAABJRU5ErkJggg==", "writable_book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAMFBMVEUAAABNGAc5EANdIhB1Mh5sLBm3t7eZmZnW1tZbW1t/f39sbGytra3e3t7KysoWEAWgZiSfAAAAAXRSTlMAQObYZgAAAG9JREFUeNptz0ECgzAIRFGYYNIKQ+5/26KNupHdf6xGXo8ZAuDuJIm2mT6wk2a3IDL3DCwBmgWDxBJttlnSaYdARXGKZ1TiKwW9hHQCow+R2T4lUTB6H9AlSM9KzCl/GT0deuYl8DMvWd9Hjpzvy39xWwSoIQxx3wAAAABJRU5ErkJggg==", "hopper": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAGFBMVEUAAABiYWJSVVJKTEpBREE+Pj44ODgwMDAGhTNBAAAAAXRSTlMAQObYZgAAAFVJREFUeNqNj0sKwFAIA2M05v43LpXXz1sUOrsZJCD+kYulyl5kjbPbQzcNQCLHi5QwpeKEZV0jGsq4Z8msxyFGRL4CFME0sJ2U8S6Rm0MsYy/+evQAGRYBzooBnPsAAAAASUVORK5CYII=", "sugar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbklEQVR42t2TsQnAMAwEM6SG8IqawbXr9FpC4YvAwwtEXAULBGru/l34OnzcZ2K34YhIDO7PMM9ad5qN3ILRQiU9LA3cp0iqN3MyALndJ0k0nSUM9y3MxptStWCJCERCMIAOVgm2AAVuRbz//S8PL5YmYL8b5m8AAAAASUVORK5CYII=", "book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAIVBMVEUAAADW1ta3t7eZmZlbW1tlSxdUPhNSLhBEJQoxIQQWEAXuGgy6AAAAAXRSTlMAQObYZgAAAFNJREFUeNp1zzkOwCAMRNGJiZfx/Q8cEYyAgunel1wY15E86Wo82MedUaXTVKsYgd8xS3A/0IgXIMW12KQB6Y+4DUpjVJnMxCgbZ4lileIqmdevPwDZA8LCX6b6AAAAAElFTkSuQmCC", "emerald": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAIVBMVEUAAADb/+uv/c2C9q1B84QX3WIAqiwAlSkAexgAUwAALQC5+lfcAAAAAXRSTlMAQObYZgAAAENJREFUeNpjwApmzoTQnCKuE8CMiSpuUWABIRW31AUghmqQWhmUYdaGxgg2a4UyPEpBDIZpFe1WEAPTgTJgsGoVVpsBDRwS6h42ddsAAAAASUVORK5CYII=", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "barrel_side": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAHlBMVEWLZzyZcUCAXjZ4WDZrUzJmTShFPztVOh8wLCkoIhwpiTDPAAAAaUlEQVR42l2MwQnDMBRDRfDHV9VN6TXYNZqgZCPjScxfwds2aW7RQyBdHvi4gPECkWKlEnprzcfomNPnGajsB98Cg/DCe0OgcV3WDZYCPykC8Rmo/yg6jgE+Wu8+/O7ZC+piPAvlmpWVf7P/GOxd0BSQAAAAAElFTkSuQmCC", "glowstone": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGFBMVEX/////8Nr72nTMhlSIaDmFUClzTiZvRSL4eflzAAAAhElEQVR42gVAMQ6CMBR9eAL9HVzFL7qKseksCKwkBboaU+0BWn6vT8AushnVBDJ/m2oysGkWHzhhaNl9rvkNuR9MqTxhLal66NcOIZ6N8/aGS7CSqi6CptWPJCcoTc9apQY68hwrGZC7VA7m18Oz7DmRQ1McG/0tDFrSkjst6HmhJWS/AZj7Ijq1nAKuAAAAAElFTkSuQmCC", "villager": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAASFBMVEUAAAC+iGy3gnKze2Kja021e2d1Ry8jIyMjGBR3QjUzJBH///8AlhFcQjp/e3dISElMODM9LSmUj4mBfXlUU1NvbWpjYmCQXkMJy9PIAAAAAXRSTlMAQObYZgAAAiJJREFUeNrtlO1u2zAMRXPvtbuPdm5iW9L7v+loioKLLZut5s8G5MCAZMU8IqlAlwZAASQqulxeXkq5nAcUARDF6RdQglO+GEVbeJciEnhEAEOfF8AT4KMCYG9iJ0BDTtfOO1SMaJxqHvegKERsojOpx+fas2hQJwWxdQxCgzgnIEAS8KFKOnoAh/zuVE9z8oRAiua9vklvr9FKiXJ4LIjOFxeptGNoHAsIikDRN0MF/soOgUSKKHIKKFI7l/+VNI7kOKacc0p5o1sAg8nijUNBMr4aH1YIcMQdATYIHAnwpwwI51hAAOPdDOjuI8E4ErzXRAICuAtyjl0aKS0pp5HAaIJUGYyU4JCUBCME+y6bZ7VhWeIYbWYr61q3WAnCCIFYBdM0LUtel2WpAjfMaTTSvOQtflvbJoJcQVEE5YIpZf/IgqdpnqfNYi+zZV3j/XGSAAgStwdQlDBIIjV4DebyOpLlM882S8krcEiAoGionYSkKE1OVJw9PqXWg2UxE4QNOu3GrvUgHip6tlofltXj3999xSbgx8tOVQCBvhaDn8ga8REeTVixIUQCIWh7y38S7fN3CwpiGvztVq4ekdfg9uN6u/7CXYFIoEHw1rjefuO+wACEOpJW6k4OkpMvjwJCBc4Ao1tAchjirzx8TqAiVArAbgGAJlAB1bm7AQwCQCOyQJcAgIZdMHQLKHrtISgD1J0BC4Dm0pbBkydPnvwz/ATPpTJ+4GERxQAAAABJRU5ErkJggg==", "cleric": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAJ1BMVEUAAAC9nTq8nTmdjDidizicizicizeGTmpxXjx5PFtrNlFTLD9LKDlwkPY6AAAAAXRSTlMAQObYZgAAAQ5JREFUeNrt0cGOwyAMhGGHtnjGk/d/3jWQSJX20JCeVsunWAoHfiVgy7L8G2hedbPD9nphqNtWAfsklIJ8WPcgQ1Io2IV9olAiYR1INXEG1h0ty7L8Aloi7gdkSfcDT1ri8+vAnzyDR9m2CtEShWfZSgVFihM5UJbOPZBIaSYggcS5B+wmAhHqIqyhxDZ2GUchgkeA7pwKMDryWHriRMBHgWdAcpdmAhKT5GeA/CrAnuDMLex7H46AK/m1QE1l6C81YQRw/xdcpJwzgZ1pPwKiN7LLgmxnQMYIyPtjlyGkaANr6M42EwEEU1QcPU8Buw413KPgXIkUYFMFqcAOKFKFTUEpeF9V2CTA3lz+/h/JRw7NW+QLLAAAAABJRU5ErkJggg=="};
+const NM={paper:'Papír',string:'Provázek',barrel_side:'Sud',glass_bottle:'Skleněná lahev',glowstone_dust:'Světit. prach',glowstone:'Světlit',
+ amethyst_shard:'Úlomek ametystu',blaze_powder:'Ohnivý prach',blaze_rod:'Ohnivá tyč',redstone:'Redstone',slime_ball:'Sliz',cauldron:'Kotlík',
+ writable_book:'Kniha a brk',hopper:'Násypka',sugar:'Cukr',book:'Kniha',emerald:'Smaragd'};
+const UP=[
+ {k:'storage',name:'Úložiště',icon:'barrel_side',col:'#8a5a2e'},
+ {k:'strong',name:'Silnější',icon:'glowstone_dust',col:'#e8c040'},
+ {k:'fast',name:'Rychlé',icon:'blaze_rod',col:'#e07020'},
+ {k:'mix',name:'Míchání',icon:'cauldron',col:'#9b4fa6'},
+ {k:'chain',name:'Řetěz',icon:'writable_book',col:'#b02020'}];
+const _=null;
+const WAYS=[
+ {v:'A',name:'Tematický recept',pm:['<span class="p">+ jako Šípařský stůl</span>','<span class="p">+ recept „vypráví“, co plánek dělá</span>','<span class="m">− víc surovin</span>'],
+  rec:{storage:['string','string','string','paper','barrel_side','paper','glass_bottle','glass_bottle','glass_bottle'],
+   strong:['glowstone_dust','glowstone_dust','glowstone_dust','paper','glowstone','paper',_,'amethyst_shard',_],
+   fast:['blaze_powder','blaze_powder','blaze_powder','paper','blaze_rod','paper',_,'redstone',_],
+   mix:['glass_bottle','slime_ball','glass_bottle','paper','cauldron','paper',_,_,_],
+   chain:['redstone','writable_book','redstone','paper','hopper','paper',_,_,_]}},
+ {v:'B',name:'Levný recept',pm:['<span class="p">+ 3 věci v libovolném pořadí</span>','<span class="p">+ hned na začátku hry</span>','<span class="m">− málo zábavy navíc</span>'],
+  sl:{storage:['paper','barrel_side','string'],strong:['paper','glowstone_dust','amethyst_shard'],fast:['paper','blaze_rod','sugar'],
+   mix:['paper','cauldron','slime_ball'],chain:['paper','book','redstone']}},
+ {v:'C',name:'Obchod s klerikem',pm:['<span class="p">+ nic se nevyrábí, kupuje se</span>','<span class="p">+ silnější plánky až u zkušenějšího klerika</span>','<span class="m">− bez vesnice ani ránu</span>'],
+  trade:{storage:[6,'Učeň'],fast:[10,'Tovaryš'],strong:[16,'Expert'],chain:[16,'Expert'],mix:[24,'Mistr']}}];
+
+const IM={};
+const loadAll=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+function cv(){const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return[c,x]}
+function tex(k){const[c,x]=cv();x.drawImage(IM[k],0,0,16,16);return c}
+// plan looks
+function lookA(u){const[c,x]=cv();x.drawImage(IM.map,0,0);x.drawImage(IM[u.icon],0,0,16,16,4,4,8,8);
+ x.fillStyle='#5b4a32';x.fillRect(3,3,10,1);x.fillRect(3,12,10,1);x.fillRect(3,3,1,10);x.fillRect(12,3,1,10);return c}
+function lookB(u){const[c,x]=cv();
+ const ol='#3b2a1a',pa='#efe0b8',sh='#cbb68a',rl='#d9c49a',rd='#a88c5c';
+ x.fillStyle=ol;x.fillRect(2,1,12,3);x.fillRect(3,4,10,9);x.fillRect(2,12,12,3);
+ x.fillStyle=rl;x.fillRect(3,2,10,1);x.fillRect(3,13,10,1);x.fillStyle=rd;x.fillRect(12,2,1,1);x.fillRect(12,13,1,1);
+ x.fillStyle=pa;x.fillRect(4,4,8,8);x.fillStyle=sh;x.fillRect(11,4,1,8);
+ x.fillStyle='#8a7a5c';[5,7,9].forEach(y=>x.fillRect(5,y,5,1));
+ x.fillStyle=ol;x.fillRect(9,9,5,5);x.fillStyle=u.col;x.fillRect(10,10,3,3);x.fillStyle='rgba(255,255,255,.45)';x.fillRect(10,10,1,1);
+ x.drawImage(IM[u.icon],0,0,16,16,4,3,6,6);return c}
+function lookC(u){const[c,x]=cv();const[o,ox]=cv();ox.drawImage(IM.potion_overlay,0,0);ox.globalCompositeOperation='multiply';ox.fillStyle=u.col;ox.fillRect(0,0,16,16);
+ ox.globalCompositeOperation='destination-in';ox.drawImage(IM.potion_overlay,0,0);x.drawImage(o,0,0);x.drawImage(IM.glass_bottle,0,0);
+ x.drawImage(IM[u.icon],0,0,16,16,8,0,8,8);return c}
+const LOOKS=[
+ {v:'A',name:'Plánek',f:lookA,pm:['<span class="p">+ stejné jako Šípařský stůl</span>','<span class="p">+ hned poznáš, ke kterému bloku patří</span>']},
+ {v:'B',name:'Svitek s pečetí',f:lookB,pm:['<span class="p">+ alchymistická receptura</span>','<span class="p">+ barva pečeti = druh vylepšení</span>','<span class="m">− jiné než u šípů</span>']},
+ {v:'C',name:'Esence v lahvičce',f:lookC,pm:['<span class="p">+ „vylepšení se vaří“, čistě alchymie</span>','<span class="m">− podobné lektvaru</span>']}];
+
+function slotEl(k,res,n){const d=document.createElement('div');d.className='sl'+(res?' res':'');
+ if(k){d.append(typeof k==='string'?tex(k):k);d.title=typeof k==='string'?(NM[k]||k):''}
+ if(n){const s=document.createElement('span');s.className='n';s.textContent=n;d.append(s)}return d}
+function face(){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ x.drawImage(IM.villager,8,8,8,8,0,0,8,8);x.drawImage(IM.cleric,8,8,8,8,0,0,8,8);c.className='face';c.style.imageRendering='pixelated';c.title='Klerik';return c}
+
+let pick={look:null,way:null};
+function select(sec,v,el){document.querySelectorAll('#'+sec+' .card').forEach(e=>e.classList.remove('on'));el.classList.add('on');pick[sec==='looks'?'look':'way']=v;
+ const p=[];if(pick.look)p.push('Vzhled '+pick.look);if(pick.way)p.push('Získání '+pick.way);document.getElementById('pickTxt').textContent=p.join(' · ')||'nic'}
+function cardHead(v,name,pm){const h=document.createElement('div');h.className='head';h.innerHTML='<span class="lbl"><b>'+v+'</b>'+name+'</span><span class="pm">'+pm.join(' &nbsp; ')+'</span>';return h}
+
+loadAll().then(()=>{
+ const looks=document.getElementById('looks'),ways=document.getElementById('ways');
+ LOOKS.forEach(L=>{const d=document.createElement('div');d.className='card';d.append(cardHead(L.v,L.name,L.pm));
+  const w=document.createElement('div');w.className='looks';
+  UP.forEach(u=>{const o=document.createElement('div');o.className='one';const b=document.createElement('div');b.className='big';b.append(L.f(u));o.append(b,u.name);w.append(o)});
+  d.append(w);d.onclick=()=>select('looks',L.v,d);looks.append(d)});
+ WAYS.forEach(W=>{const d=document.createElement('div');d.className='card';d.append(cardHead(W.v,W.name,W.pm));
+  const w=document.createElement('div');w.className='recs';
+  UP.forEach(u=>{const r=document.createElement('div');r.className='rec';const row=document.createElement('div');row.className='row';
+   if(W.rec){const g=document.createElement('div');g.className='grid';W.rec[u.k].forEach(k=>g.append(slotEl(k)));row.append(g)}
+   else if(W.sl){const g=document.createElement('div');g.className='flat';W.sl[u.k].forEach(k=>g.append(slotEl(k)));row.append(g)}
+   else{const[n,lvl]=W.trade[u.k];row.append(face());const g=document.createElement('div');g.className='flat';g.append(slotEl('emerald',0,n),slotEl('paper'));row.append(g);
+    const l=document.createElement('div');l.className='lvl';l.textContent=lvl;r.append(l)}
+   const a=document.createElement('span');a.className='arr';a.textContent='→';row.append(a,slotEl(lookA(u),true));
+   const nm=document.createElement('div');nm.className='nm';nm.textContent=u.name;r.prepend(nm);r.append(row);w.append(r)});
+  d.append(w);d.onclick=()=>select('ways',W.v,d);ways.append(d)});
+});
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('pickTxt').textContent);
+</script>
+</body>
+</html>

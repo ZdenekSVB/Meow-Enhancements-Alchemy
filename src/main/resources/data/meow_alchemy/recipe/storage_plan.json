@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "minecraft:string",
+    "P": "minecraft:paper",
+    "B": "minecraft:barrel",
+    "G": "minecraft:glass_bottle"
+  },
+  "pattern": [
+    "SSS",
+    "PBP",
+    "GGG"
+  ],
+  "result": {
+    "id": "meow_alchemy:storage_plan"
+  }
+}
