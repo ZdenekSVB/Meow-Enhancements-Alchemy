@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "meow_alchemy:self_drinking_plan",
+  "base": "meow_alchemy:gold_potion_pouch",
+  "addition": "minecraft:redstone",
+  "result": {
+    "id": "meow_alchemy:gold_potion_pouch",
+    "components": {
+      "meow_alchemy:self_drinking": {}
+    }
+  }
+}

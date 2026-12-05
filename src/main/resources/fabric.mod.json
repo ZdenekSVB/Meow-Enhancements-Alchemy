@@ -21,6 +21,10 @@
     "fabric-api": "*"
   },
   "mixins": [
-    "meow_alchemy.mixins.json"
+    "meow_alchemy.mixins.json",
+    {
+      "config": "meow_alchemy.client.mixins.json",
+      "environment": "client"
+    }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:redstone",
+    "C": "minecraft:clock",
+    "P": "minecraft:paper",
+    "B": "minecraft:glass_bottle"
+  },
+  "pattern": [
+    "RCR",
+    "PBP"
+  ],
+  "result": {
+    "id": "meow_alchemy:self_drinking_plan"
+  }
+}

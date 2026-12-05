@@ -16,7 +16,8 @@ public class GenPlanTextures {
         "strong_plan", "item/glowstone_dust",
         "fast_plan", "item/blaze_rod",
         "mix_plan", "item/cauldron",
-        "chain_plan", "item/writable_book");
+        "chain_plan", "item/writable_book",
+        "self_drinking_plan", "item/clock_00");
     static final int FRAME = 0xFF5B4A32;
 
     public static void main(String[] args) throws Exception {

@@ -1,5 +1,6 @@
 package dev.meow.alchemy;
 
+import dev.meow.alchemy.pouch.PotionPouch;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -22,9 +23,16 @@ public final class MeowAlchemy implements ModInitializer {
         AlchemyNotebook.init();
         StandUpgrades.init();
         AlchemyStandMenu.init();
+        PotionPouch.init();
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             for (var plan : StandPlan.values()) entries.accept(plan.item());
+            entries.accept(PotionPouch.PLAN);
             entries.accept(AlchemyNotebook.ITEM);
+        });
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
+            entries.accept(PotionPouch.LEATHER);
+            entries.accept(PotionPouch.IRON);
+            entries.accept(PotionPouch.GOLD);
         });
         LOGGER.info("Meow Alchemy loaded");
     }

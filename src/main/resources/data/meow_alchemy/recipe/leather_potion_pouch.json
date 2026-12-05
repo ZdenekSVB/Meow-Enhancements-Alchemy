@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:leather",
+    "B": "minecraft:glass_bottle"
+  },
+  "pattern": [
+    " S ",
+    "L L",
+    "LBL"
+  ],
+  "result": {
+    "id": "meow_alchemy:leather_potion_pouch"
+  }
+}
