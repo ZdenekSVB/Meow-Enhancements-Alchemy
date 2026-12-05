@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Alchemy – d · Potřená zbraň</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:22px 24px 110px}h1{font-size:20px;margin:0 0 4px}.sub{color:#9aa3b5;margin:0 0 10px}
+h2{font-size:17px;margin:26px 0 8px;display:flex;align-items:center;gap:10px}h2 .k{background:#2a3142;border-radius:4px;padding:0 8px;color:#f2c94c}
+h2 .q{font-size:13px;font-weight:400;color:#9aa3b5}
+.row{display:flex;gap:14px;flex-wrap:wrap}.card{background:#2a3142;border:2px solid transparent;border-radius:8px;padding:12px;width:336px;cursor:pointer}
+.card:hover{border-color:#4a5677}.card.on{border-color:#f2c94c;background:#323a4f}.lbl{font-weight:600;font-size:15px;margin-bottom:8px}.lbl b{background:#1d2330;border-radius:4px;padding:0 8px;color:#f2c94c;margin-right:6px}
+canvas{image-rendering:pixelated;display:block;border-radius:4px}.pm{font-size:12px;margin-top:8px;color:#c9c2b2}.p{color:#8fd19e}.m{color:#e08a70}
+.note{font-size:12px;color:#9aa3b5;margin:6px 0 0}.fixed{background:#232a3a;border-radius:8px;padding:10px 14px;margin-top:22px;font-size:13px;color:#c9c2b2}.fixed b{color:#f3e2b8}
+#pick{position:fixed;left:0;right:0;bottom:0;background:#141922;border-top:1px solid #3a4560;padding:10px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#pick code{background:#2a3142;padding:3px 8px;border-radius:4px;color:#f2c94c;font:13px Consolas,monospace}#pick button{background:#3a4560;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer}
+</style></head>
+<body><main>
+<h1>d · Potřená zbraň (A + B)</h1>
+<p class="sub">Vybral sis obojí: klik lahví na zbraň dá méně zásahů, ponoření do kotlíku s lektvarem asi 2× víc. Tady vybereme, na které zbraně a lektvary to jde, kolik zásahů, jak silný je jeden zásah, jak potřenou zbraň poznáš a co udělá další lektvar. V každém řádku klikni na jednu variantu.</p>
+<div id="sections"></div>
+<div class="fixed"><b>Platí u všech variant (tvůj výběr A + B):</b> <b>klik</b> = lektvar na kurzoru klikneš na zbraň v inventáři, dostaneš prázdnou lahev · <b>ponoření</b> = klikneš zbraní na kotlík s lektvarem, ubyde 1 úroveň (u velkého kotle 1 dávka) · jde obyčejný, vrhací i přetrvávající lektvar s efektem, voda a podivný ne · každý zásah živé bytosti ubere 1, povlak drží, dokud zásahy nedojdou · okamžité efekty (zranění, léčení) působí celé jako u šípů · při zásahu odletí částice v barvě lektvaru.</div>
+</main>
+<div id="pick"><span>Výběr:</span><code id="pickTxt"></code><button id="copy">Zkopírovat</button></div>
+<script>
+const T={"potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "splash_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYWuBKrud/EKZI80p3VdINiO0/9H+6uRhIM+kGbD7/Bq4BZAgIk6YZwSZN85Wn3/+jGUaaZnRNMD4ZmjEDlHYG4NPYvfbCf/oYAFNEhmZMQ9AxTTIYAAi7chyFLBJRAAAAAElFTkSuQmCC", "glass_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "cauldron": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAABnYWFZWFhPT09JSEg/PkI0NDgtLTIbGyGy1Y61AAAAAXRSTlMAQObYZgAAAFRJREFUeNpjwAtYXFwgtHtHO5il0tHR0Z4AZCSpd7S7FgAZboImLukghpNZaloomCFoHgpmJAsqu4aDGO7BJqHpDkBGQXlQeUEB2MgSIAUGbCg2AgAFXRNUfZjCgAAAAABJRU5ErkJggg==", "iron_sword": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJFBMVEUAAABERET///9ra2soHgtoTh5JNhWJZyeWlpa+vr7Y2NgYGBikrEiaAAAAAXRSTlMAQObYZgAAAExJREFUeNp9zVEOgDAIA1DKNkV6//uaGSP2Y+OHvBLApACo3am+nHvnws9lZM3RIDZDMGO6gmiva0l8DAL8+exGfgkw+uyspzQpUoMb9sgB/CdGlcMAAAAASUVORK5CYII=", "iron_axe": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeUlEQVQ4y2NgoAdwcXH5D8Jka4YBkg2BaT548OD/GzdukGYAsmYY9jQT/Z/hJ0ecIRISEmADQDaDNE+bNg1Ma8hxE+8KkCEgDLIZ2RCQGNGGwJwNshnmFaINAGnuTFeHOxvmIpJtJjnuKdaM7OwhYjMIgDSSrZkSAABx5YE7nrv/FQAAAABJRU5ErkJggg==", "iron_spear": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAM1BMVEUAAABERERJNhWFhYVnKQtBGAWjSyJoTh66XzSxsbHY2Nj///9ra2tUV1iJZycoHgsYGBiCCeb1AAAAAXRSTlMAQObYZgAAAEdJREFUeNqFy0sSgDAIA9DQ+gPEcv/TOq5KujG7l0xAERGmeVaq+Z2T3bQY0r896kPZaB5Ri3aOJD8DyCTP/Htbfe3sg43VL5J9AqCUooXYAAAAAElFTkSuQmCC", "mace": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJ1BMVEUAAABCR1IuMztVXGmZoa6/zud8hJG1pcp6gsQjQmlQY5BmbHoeIimfHQpmAAAAAXRSTlMAQObYZgAAAE9JREFUeNpdi0EOwCAMw2poOxj9/3unHYbIfLOj2AZMwAPrHN49qtXhLT1OJz3oX2FlZoAUh2rsUy31e1RDfJrs13xf4gd/h6E7q0yo0vAALKYCQcUVkjkAAAAASUVORK5CYII=", "trident": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbUlEQVQ4y2NgoAeYNm3afxCgSPONGzfABoBoog3DpRkkTrQBZGsGgezs7P96cQH/0TUT7Q2Q5oi5fWBD0DWDDCfKAIfKTDBGdglRmsXcLcEaQTQIgzTBMNE2gzSSHO8wf480zWQHGCy6yNYMBACktqum4kbbjgAAAABJRU5ErkJggg==", "zombie_spawn_egg": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAM1BMVEUAAAB9oWhyk14Ar69ph1YAf39KaS0iWo04UiZBN5kAW1sxRyIwKHIAR0cnOBomIVscGyaVAnXMAAAAAXRSTlMAQObYZgAAAGZJREFUeNp1j1sOgCAMBG3ZLdYHev/TKoVoSHT+Zro/nX4oN4PPZnMZPcrrUMVbCkQUCuthNREB8EzWGEDV+mSBSnWY7S2kpKiQLRxMAbmcLXhmeN5qiOJO0r16cG7ume3eS/D99wXbkwPSNxALPgAAAABJRU5ErkJggg=="};
+const IM={};
+const load=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+const W=128,H=72,S=2.4;
+function bgGui(x){x.fillStyle='#c6c6c6';x.fillRect(0,0,W,H)}
+function bgWorld(x){x.fillStyle='#9cc3f0';x.fillRect(0,0,W,H);x.fillStyle='#6a9a3a';x.fillRect(0,H-10,W,4);x.fillStyle='#7a5434';x.fillRect(0,H-6,W,6)}
+function slot(x,X,Y,s=16){x.fillStyle='#373737';x.fillRect(X-1,Y-1,s+2,1);x.fillRect(X-1,Y-1,1,s+2);x.fillStyle='#fff';x.fillRect(X,Y+s,s+1,1);x.fillRect(X+s,Y,1,s+1);x.fillStyle='#8b8b8b';x.fillRect(X,Y,s,s)}
+function it(x,k,X,Y,s=16){x.drawImage(IM[k],0,0,16,16,X,Y,s,s)}
+function tint(x,mask,col,X,Y,s=16){const c=document.createElement('canvas');c.width=c.height=16;const o=c.getContext('2d');o.drawImage(IM[mask],0,0,16,16,0,0,16,16);o.globalCompositeOperation='multiply';o.fillStyle=col;o.fillRect(0,0,16,16);o.globalCompositeOperation='destination-in';o.drawImage(IM[mask],0,0,16,16,0,0,16,16);x.drawImage(c,X,Y,s,s)}
+function pot(x,col,X,Y,s=16){tint(x,'potion_overlay',col,X,Y,s);it(x,'potion',X,Y,s)}
+function tx(x,t,X,Y,c='#404040',sz=7){x.font=sz+'px "Lucida Console",monospace';x.fillStyle=c;x.fillText(t,X,Y)}
+function hl(x,X,Y,s=16,c='#f2c94c'){x.strokeStyle=c;x.lineWidth=1;x.strokeRect(X-1.5,Y-1.5,s+3,s+3)}
+function bar(x,X,Y,w,f,col='#55ff55'){x.fillStyle='#000';x.fillRect(X,Y,w,2);x.fillStyle=col;x.fillRect(X,Y,Math.round(w*f),1)}
+function tip(x,X,Y,lines){const w=Math.max(...lines.map(l=>l[0].length))*4.2+8,h=lines.length*9+5;x.fillStyle='#100010';x.fillRect(X,Y,w,h);x.strokeStyle='#5000ff';x.strokeRect(X+1.5,Y+1.5,w-3,h-3);lines.forEach((l,i)=>tx(x,l[0],X+4,Y+10+i*9,l[1]||'#fff',6))}
+function cursor(x,X,Y){x.fillStyle='#fff';for(let i=0;i<7;i++)x.fillRect(X,Y+i,Math.min(i+1,4),1);x.fillStyle='#000';x.fillRect(X-1,Y,1,7)}
+function cross(x,X,Y){x.strokeStyle='#d02020';x.lineWidth=2;x.beginPath();x.moveTo(X,Y);x.lineTo(X+10,Y+10);x.moveTo(X+10,Y);x.lineTo(X,Y+10);x.stroke();x.lineWidth=1}
+function cauldron(x,col,X,Y,s){it(x,'cauldron',X,Y,s);x.fillStyle=col;x.fillRect(X+Math.round(s*3/16),Y+Math.round(s*3/16),Math.round(s*10/16),Math.max(2,Math.round(s*2/16)))}
+function timeline(x,Y,label,w,col,txt){tx(x,label,4,Y+6,'#404040',6);x.fillStyle='#555';x.fillRect(40,Y,84,7);x.fillStyle=col;x.fillRect(41,Y+1,w,5);tx(x,txt,44,Y+6,'#000',6)}
+
+const C={poison:'#87a363',weak:'#484d48',slow:'#8bafe0',regen:'#cd5cab',harm:'#a9656a',heal:'#f82423',strength:'#ffc700',speed:'#33ebff'};
+const WEAP=['iron_sword','iron_axe','iron_spear','mace','trident'];
+function coatBar(x,X,Y,f,col){x.fillStyle='#000';x.fillRect(X+2,Y+11,13,2);x.fillStyle=col;x.fillRect(X+2,Y+11,Math.max(1,Math.round(13*f)),1)}
+function drop(x,X,Y,col){x.fillStyle='#000';x.fillRect(X+10,Y,5,6);x.fillStyle=col;x.fillRect(X+11,Y+1,3,4);x.fillRect(X+12,Y,1,1);x.fillStyle='rgba(255,255,255,.6)';x.fillRect(X+11,Y+2,1,1)}
+function ok(x,X,Y){x.strokeStyle='#2a9a2a';x.lineWidth=2;x.beginPath();x.moveTo(X,Y+5);x.lineTo(X+3,Y+8);x.lineTo(X+9,Y);x.stroke();x.lineWidth=1}
+function weapons(x,okSet,cap){bgGui(x);WEAP.forEach((k,i)=>{const X=8+i*24;slot(x,X,14);it(x,k,X,14);if(okSet.includes(i))hl(x,X,14,16,'#2a9a2a');else{x.fillStyle='rgba(139,139,139,.65)';x.fillRect(X,14,16,16);cross(x,X+3,36)}
+ if(okSet.includes(i))ok(x,X+4,36)});tx(x,'meč sekera kopí palcát trojz.',4,56,'#404040',5.5);tx(x,cap,4,68,'#404040',6)}
+function zombie(x,X,Y,s=18){it(x,'zombie_spawn_egg',X,Y,s)}
+function pScene(x,a,b){bgGui(x);slot(x,8,10);pot(x,C.poison,8,10);tx(x,'klik',28,16,'#404040',6);tx(x,'→',28,24,'#404040',8);slot(x,44,10);it(x,'iron_sword',44,10);coatBar(x,44,10,.5,C.poison);
+ tx(x,a+' zásahů',66,22,'#203040',8);
+ cauldron(x,C.poison,8,38,16);tx(x,'ponoř',28,44,'#404040',6);tx(x,'→',28,52,'#404040',8);slot(x,44,38);it(x,'iron_sword',44,38);coatBar(x,44,38,1,C.poison);
+ tx(x,b+' zásahů',66,50,'#203040',8);tx(x,'stojí 1 lahev / 1 úroveň kotlíku',4,68,'#404040',6)}
+function eScene(x,part,txt,cap){bgGui(x);pot(x,C.poison,4,4,14);tx(x,'Jed · 45 s',22,14,'#404040',6);
+ tx(x,'lektvar',4,30,'#404040',6);x.fillStyle='#555';x.fillRect(40,24,84,7);x.fillStyle=C.poison;x.fillRect(41,25,82,5);tx(x,'45 s',44,30,'#000',6);
+ it(x,'iron_sword',4,36,12);tx(x,'zásah',18,46,'#404040',6);x.fillStyle='#555';x.fillRect(40,40,84,7);x.fillStyle=C.poison;part(x);tx(x,txt,44,46,'#000',6);
+ tx(x,cap,4,68,'#404040',6)}
+const D={
+ ZA(x){weapons(x,[0,1],'jen meče a sekery')},
+ ZB(x){weapons(x,[0,1,2,3,4],'všechno na blízko')},
+ ZC(x){weapons(x,[0],'jen meče')},
+ LA(x){bgWorld(x);[C.poison,C.weak,C.regen].forEach((c,i)=>{pot(x,c,8+i*20,8,14);ok(x,10+i*20,26)});it(x,'iron_sword',72,8,16);zombie(x,96,28,22);
+  tx(x,'+ regenerace',72,58,'#203040',6);tx(x,'každý lektvar → cíl',4,68,'#203040',6)},
+ LB(x){bgWorld(x);[C.poison,C.weak,C.slow].forEach((c,i)=>{pot(x,c,8+i*20,8,14);ok(x,10+i*20,26)});[C.regen,C.speed].forEach((c,i)=>{pot(x,c,8+i*20,38,14);cross(x,10+i*20,52)});
+  it(x,'iron_sword',72,8,16);zombie(x,96,28,22);tx(x,'jen škodlivé → cíl',4,68,'#203040',6)},
+ LC(x){bgWorld(x);pot(x,C.poison,6,6,14);tx(x,'→',22,16,'#203040',8);zombie(x,32,4,16);tx(x,'cíl',52,15,'#203040',6);
+  pot(x,C.regen,6,30,14);tx(x,'→',22,40,'#203040',8);x.fillStyle='#c9a37a';x.fillRect(34,30,12,12);x.fillStyle='#3a2a1a';x.fillRect(34,30,12,4);x.fillStyle='#fff';x.fillRect(36,36,2,2);x.fillRect(42,36,2,2);tx(x,'ty',52,40,'#203040',6);
+  it(x,'iron_sword',86,18,22);tx(x,'škodlivé cíli, dobré tobě',4,68,'#203040',6)},
+ PA(x){pScene(x,8,16)}, PB(x){pScene(x,5,10)}, PC(x){pScene(x,12,24)},
+ EA(x){eScene(x,x=>x.fillRect(41,41,10,5),'5,6 s','⅛ délky, jako šíp s hrotem')},
+ EB(x){eScene(x,x=>x.fillRect(41,41,21,5),'11 s','¼ délky lektvaru')},
+ EC(x){eScene(x,x=>{for(let i=0;i<4;i++)x.fillRect(41+i*7,41,6,5)},'3 s × zásahy','3 s za zásah, sčítá se do 45 s')},
+ VA(x){bgGui(x);slot(x,10,10,24);it(x,'iron_sword',10,10,24);x.fillStyle='#000';x.fillRect(13,29,19,3);x.fillStyle=C.poison;x.fillRect(13,29,12,1.5);
+  tip(x,44,8,[['Železný meč','#fff'],['Jed · 10 zásahů','#55ff55']]);tx(x,'proužek zásahů v barvě',4,68,'#404040',6)},
+ VB(x){bgGui(x);slot(x,10,10,24);it(x,'iron_sword',10,10,24);x.fillStyle='#000';x.fillRect(25,10,9,10);x.fillStyle=C.poison;x.fillRect(26,12,7,7);x.fillRect(28,10,3,2);x.fillStyle='rgba(255,255,255,.6)';x.fillRect(27,13,2,2);
+  tip(x,44,8,[['Železný meč','#fff'],['Jed · 10 zásahů','#55ff55']]);tx(x,'kapka v rohu ikony',4,68,'#404040',6)},
+ VC(x){bgGui(x);slot(x,10,10,24);it(x,'iron_sword',10,10,24);
+  tip(x,44,8,[['Železný meč','#fff'],['Jed · 10 zásahů','#55ff55']]);tx(x,'jen popisek, ikona beze změny',4,68,'#404040',6)},
+ KA(x){bgGui(x);slot(x,8,14);it(x,'iron_sword',8,14);coatBar(x,8,14,.4,C.poison);tx(x,'+',30,26,'#404040',9);pot(x,C.weak,40,14);tx(x,'→',62,26,'#404040',9);
+  slot(x,76,14);it(x,'iron_sword',76,14);coatBar(x,76,14,1,C.weak);tx(x,'jed zmizí',72,46,'#404040',6);tx(x,'nový přepíše starý',4,68,'#404040',6)},
+ KB(x){bgGui(x);slot(x,8,6);it(x,'iron_sword',8,6);coatBar(x,8,6,.4,C.poison);tx(x,'+',30,18,'#404040',9);pot(x,C.poison,40,6);tx(x,'→',62,18,'#404040',9);
+  slot(x,76,6);it(x,'iron_sword',76,6);coatBar(x,76,6,.9,C.poison);tx(x,'doplní',98,17,'#404040',6);
+  slot(x,8,36);it(x,'iron_sword',8,36);coatBar(x,8,36,.4,C.poison);tx(x,'+',30,48,'#404040',9);pot(x,C.weak,40,36);cross(x,66,39);tx(x,'nejde',82,47,'#404040',6);
+  tx(x,'stejný doplní, jiný nejde',4,68,'#404040',6)},
+ KC(x){bgGui(x);slot(x,8,14);it(x,'iron_sword',8,14);coatBar(x,8,14,.6,C.poison);tx(x,'+',30,26,'#404040',9);pot(x,C.weak,40,14);tx(x,'→',62,26,'#404040',9);
+  slot(x,76,14);it(x,'iron_sword',76,14);x.fillStyle='#000';x.fillRect(78,24,13,4);x.fillStyle=C.poison;x.fillRect(78,24,8,1);x.fillStyle=C.weak;x.fillRect(78,26,13,1);
+  tx(x,'jed + slabost',70,46,'#404040',6);tx(x,'dva povlaky naráz (max 2)',4,68,'#404040',6)}};
+const SECTIONS=[
+ ['Z','Které zbraně',[['A','Meče a sekery','povlak jde jen na meče a sekery ze všech materiálů',['+ jasné, jako ve hrách s jedem na čepeli','− kopí a palcát bez povlaku']],
+  ['B','Všechno na blízko','meč, sekera, kopí, palcát i trojzubec (jen úder, ne hod)',['+ každá zbraň na blízko','− palcát s jedem z pádu je hodně silný']],
+  ['C','Jen meče','povlak jde jen na meče',['+ nejjednodušší','− kdo bojuje sekerou, má smůlu']]]],
+ ['L','Které lektvary',[['A','Všechny','jakýkoli lektvar s efektem; i dobré efekty (regenerace) dostane zasažený',['+ nic není zakázané','− dobrý lektvar na zbrani pomůže nepříteli']],
+  ['B','Jen škodlivé','jen efekty, které hra bere jako škodlivé: jed, slabost, pomalost, zranění, tma, hlad…',['+ jen to, co dává smysl','− méně volnosti']],
+  ['C','Škodlivé cíli, dobré tobě','škodlivé dostane zasažený; dobré (léčení, regenerace, síla) dostaneš při zásahu ty',['+ nový styl boje, „upíří“ meč','− silné, dobré efekty z každého úderu']]]],
+ ['P','Počet zásahů (lahev klikem / ponoření)',[['A','8 / 16','klik lahví na zbraň = 8 zásahů, ponoření do kotlíku = 16',['+ odpovídá tvému „2× víc“, jako 8 šípů z lahve','− na boj s hordou málo']],
+  ['B','5 / 10','méně zásahů, povlak je vzácnější',['+ nepřebije šípy s hrotem','− rychle dojde']],
+  ['C','12 / 24','víc zásahů, povlak vydrží celý boj',['+ pohodlné','− levné proti šípům']]]],
+ ['E','Efekt jednoho zásahu',[['A','⅛ délky, jako šíp','každý zásah dá efekt na ⅛ délky lektvaru (jed 45 s → 5,6 s), jako šíp s hrotem',['+ vanilla pravidlo, sedí k šípům','− krátké efekty']],
+  ['B','¼ délky','každý zásah dá efekt na ¼ délky lektvaru (jed 45 s → 11 s)',['+ citelný účinek','− silnější než šípy']],
+  ['C','Sčítá se','každý zásah přidá 3 s, sčítá se až do plné délky lektvaru',['+ odměna za víc zásahů do jednoho cíle','− nové pravidlo, hůř se odhaduje']]]],
+ ['V','Jak poznáš potřenou zbraň',[['A','Proužek zásahů','pod ikonou proužek v barvě lektvaru, ubývá se zásahy; v popisku efekt a počet',['+ hned vidíš, kolik zbývá','− dva proužky u poškozené zbraně']],
+  ['B','Kapka v rohu','v rohu ikony kapka v barvě lektvaru; počet zásahů v popisku',['+ nenápadné, barva je vidět','− počet jen v popisku']],
+  ['C','Jen popisek','ikona beze změny, efekt a počet zásahů v popisku',['+ nejmenší zásah do hry','− v hotbaru nepoznáš, co je potřené']]]],
+ ['K','Nový lektvar na potřenou zbraň',[['A','Přepíše','nový povlak nahradí starý, zbylé zásahy starého zmizí',['+ jednoduché, rychle změníš jed za slabost','− omylem přijdeš o zásahy']],
+  ['B','Stejný doplní, jiný nejde','stejný lektvar přidá zásahy (nejvýš jako ponoření), jiný nejde, dokud starý nedojde',['+ nic neztratíš, jako u kotlíku','− nejde rychle přepnout']],
+  ['C','Dva povlaky','druhý jiný lektvar se přidá, každý zásah dá oba efekty a ubere z obou',['+ kombinace jako míchání ve stojanu','− nejsilnější, složitější']]]]];
+
+const pick={};
+function update(){document.getElementById('pickTxt').textContent='Zbraň '+SECTIONS.map(([k])=>k+'-'+(pick[k]||'?')).join(' ')}
+function scene(fn){const c=document.createElement('canvas');c.width=W;c.height=H;c.style.width=W*S+'px';c.style.height=H*S+'px';const x=c.getContext('2d');x.imageSmoothingEnabled=false;D[fn](x);return c}
+load().then(()=>{const root=document.getElementById('sections');
+ SECTIONS.forEach(([k,title,vars])=>{const h=document.createElement('h2');h.innerHTML='<span class="k">'+k+'</span>'+title;root.append(h);
+  const row=document.createElement('div');row.className='row';root.append(row);
+  vars.forEach(([v,name,desc,pm])=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="lbl"><b>'+v+'</b>'+name+'</div>';d.append(scene(k+v));
+   d.insertAdjacentHTML('beforeend','<div class="pm">'+desc+'<br><span class="p">'+pm[0]+'</span><br><span class="m">'+pm[1]+'</span></div>');
+   d.onclick=()=>{row.querySelectorAll('.card').forEach(e=>e.classList.remove('on'));d.classList.add('on');pick[k]=v;update()};row.append(d)})});
+ update()});
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('pickTxt').textContent);
+</script></body></html>
