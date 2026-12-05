@@ -2,6 +2,10 @@
 
 Víc možností u alchymie: vylepšení varného stojanu (podobně jako rozšíření Fletching Table), nové lektvary a věci čistě pro alchymii.
 
+## Standard Meow Enhancements
+
+Společná pravidla celé série jsou v repu standardu: `../Meow Enhancements - Standard/README.md` (GitHub `ZdenekSVB/meow-enhancements-standard`). Patří sem priority, technický základ, hratelnost, stavba GUI, texty, návrhy, testy, vydávání a git. Vzorem je Fletching Table. Tento soubor obsahuje jen pravidla navíc pro tento mod. Když se se standardem rozchází, platí standard, pokud tu výjimka není výslovně uvedená. Nové obecné pravidlo patří do standardu, ne sem.
+
 ## Kompatibilita s ostatními Meow mody (vždy dodržet)
 
 Všechny mody ve složce `Meow Enhancements` musí jít nainstalovat a hrát spolu v jedné instanci.
