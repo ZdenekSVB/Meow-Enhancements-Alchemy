@@ -1,5 +1,6 @@
 package dev.meow.alchemy.client.pouch;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.meow.alchemy.pouch.PotionPouch;
 import dev.meow.alchemy.pouch.PouchAutomation;
 import dev.meow.alchemy.pouch.PouchMenu;
@@ -238,7 +239,7 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             for (int tab = 0; tab < tabCount(); tab++) {
                 if (!inside(mx, my, leftPos + tabX(tab), topPos + TAB_Y, tabW(tab), TAB_H)) continue;
                 if (tab == 0 || menu.upgraded()) mode = tabMode(tab);
@@ -249,7 +250,7 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
         }
         capturing = -1;
         if (mode != BOTTLES && hoveredSlot != null && hoveredSlot.index < menu.bottleSlots()) {
-            if (event.button() == 0) press(PouchMenu.FIRST_TOGGLE + mode * 16 + hoveredSlot.index);
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) press(PouchMenu.FIRST_TOGGLE + mode * 16 + hoveredSlot.index);
             return true;
         }
         return super.mouseClicked(event, doubleClick);

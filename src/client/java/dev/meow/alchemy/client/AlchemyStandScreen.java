@@ -1,5 +1,6 @@
 package dev.meow.alchemy.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.meow.alchemy.AlchemyChain;
 import dev.meow.alchemy.AlchemyNotebook;
 import dev.meow.alchemy.AlchemyStandMenu;
@@ -298,7 +299,7 @@ public class AlchemyStandScreen extends BrewingStandScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             for (var plan : StandPlan.values()) {
                 if (inBadge(plan.ordinal(), event.x(), event.y())) {
                     press(plan.ordinal());
