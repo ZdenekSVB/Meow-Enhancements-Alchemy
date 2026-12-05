@@ -25,6 +25,7 @@ public final class MeowAlchemy implements ModInitializer {
         AlchemyStandMenu.init();
         PotionPouch.init();
         dev.meow.alchemy.flask.AlchemyFlask.init();
+        dev.meow.alchemy.cauldron.PotionCauldron.init();
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             for (var plan : StandPlan.values()) entries.accept(plan.item());
             entries.accept(PotionPouch.PLAN);

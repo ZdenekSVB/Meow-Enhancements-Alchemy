@@ -10,7 +10,8 @@
       "dev.meow.alchemy.StandUpgradeTest",
       "dev.meow.alchemy.ChainTest",
       "dev.meow.alchemy.PouchTest",
-      "dev.meow.alchemy.FlaskTest"
+      "dev.meow.alchemy.FlaskTest",
+      "dev.meow.alchemy.CauldronTest"
     ]
   }
 }

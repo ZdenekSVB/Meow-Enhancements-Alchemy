@@ -58,6 +58,8 @@
   "item.meow_alchemy.chain_plan.hint": "Vaří lektvary ze zápisníku po várkách",
   "item.meow_alchemy.fast_plan": "Plánek: Rychlé vaření",
   "item.meow_alchemy.fast_plan.hint": "Vaří 2× rychleji, spálí 2× víc paliva",
+  "block.meow_alchemy.potion_cauldron": "Kotlík s lektvarem",
+  "block.meow_alchemy.potion_cauldron.other": "V kotlíku je jiný lektvar",
   "item.meow_alchemy.flask": "Baňka",
   "item.meow_alchemy.flask.doses": "Doušky: %s/%s",
   "item.meow_alchemy.flask.filled": "Baňka: %s",

@@ -18,6 +18,7 @@ public final class MeowAlchemyClient implements ClientModInitializer {
         MenuScreens.<BrewingStandMenu, AlchemyStandScreen>register(AlchemyStandMenu.TYPE,
             (menu, inventory, title) -> new AlchemyStandScreen((AlchemyStandMenu) menu, inventory, title));
         dev.meow.alchemy.client.pouch.PouchClient.init();
+        dev.meow.alchemy.client.cauldron.PotionCauldronClient.init();
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             var plan = StandPlan.of(stack);
             if (plan != null)

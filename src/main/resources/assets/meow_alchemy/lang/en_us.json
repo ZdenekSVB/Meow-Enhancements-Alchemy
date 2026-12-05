@@ -58,6 +58,8 @@
   "item.meow_alchemy.chain_plan.hint": "Brews potions from the notebook in batches",
   "item.meow_alchemy.fast_plan": "Quick Brew Plan",
   "item.meow_alchemy.fast_plan.hint": "Brews twice as fast, uses twice the fuel",
+  "block.meow_alchemy.potion_cauldron": "Potion Cauldron",
+  "block.meow_alchemy.potion_cauldron.other": "The cauldron holds a different potion",
   "item.meow_alchemy.flask": "Flask",
   "item.meow_alchemy.flask.doses": "Doses: %s/%s",
   "item.meow_alchemy.flask.filled": "Flask: %s",
