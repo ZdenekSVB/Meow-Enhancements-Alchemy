@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "Meow Enhancements — Alchemy",
   "description": "More to do at the brewing stand: upgrades, new brews and tools made just for alchemy.",
+  "icon": "assets/meow_alchemy/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
