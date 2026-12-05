@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "level=0,part=nw": {
+      "model": "meow_alchemy:block/great_kettle_level0"
+    },
+    "level=1,part=nw": {
+      "model": "meow_alchemy:block/great_kettle_level1"
+    },
+    "level=2,part=nw": {
+      "model": "meow_alchemy:block/great_kettle_level2"
+    },
+    "level=3,part=nw": {
+      "model": "meow_alchemy:block/great_kettle_level3"
+    },
+    "level=0,part=ne": {
+      "model": "meow_alchemy:block/great_kettle_level0",
+      "y": 90
+    },
+    "level=1,part=ne": {
+      "model": "meow_alchemy:block/great_kettle_level1",
+      "y": 90
+    },
+    "level=2,part=ne": {
+      "model": "meow_alchemy:block/great_kettle_level2",
+      "y": 90
+    },
+    "level=3,part=ne": {
+      "model": "meow_alchemy:block/great_kettle_level3",
+      "y": 90
+    },
+    "level=0,part=se": {
+      "model": "meow_alchemy:block/great_kettle_level0",
+      "y": 180
+    },
+    "level=1,part=se": {
+      "model": "meow_alchemy:block/great_kettle_level1",
+      "y": 180
+    },
+    "level=2,part=se": {
+      "model": "meow_alchemy:block/great_kettle_level2",
+      "y": 180
+    },
+    "level=3,part=se": {
+      "model": "meow_alchemy:block/great_kettle_level3",
+      "y": 180
+    },
+    "level=0,part=sw": {
+      "model": "meow_alchemy:block/great_kettle_level0",
+      "y": 270
+    },
+    "level=1,part=sw": {
+      "model": "meow_alchemy:block/great_kettle_level1",
+      "y": 270
+    },
+    "level=2,part=sw": {
+      "model": "meow_alchemy:block/great_kettle_level2",
+      "y": 270
+    },
+    "level=3,part=sw": {
+      "model": "meow_alchemy:block/great_kettle_level3",
+      "y": 270
+    }
+  }
+}

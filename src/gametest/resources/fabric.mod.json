@@ -11,7 +11,8 @@
       "dev.meow.alchemy.ChainTest",
       "dev.meow.alchemy.PouchTest",
       "dev.meow.alchemy.FlaskTest",
-      "dev.meow.alchemy.CauldronTest"
+      "dev.meow.alchemy.CauldronTest",
+      "dev.meow.alchemy.KettleTest"
     ]
   }
 }

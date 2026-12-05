@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Alchemy – c · Velký kotel 2×2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:22px 24px 110px}h1{font-size:20px;margin:0 0 4px}.sub{color:#9aa3b5;margin:0 0 10px}
+h2{font-size:17px;margin:26px 0 8px;display:flex;align-items:center;gap:10px}h2 .k{background:#2a3142;border-radius:4px;padding:0 8px;color:#f2c94c}
+h2 .q{font-size:13px;font-weight:400;color:#9aa3b5}
+.row{display:flex;gap:14px;flex-wrap:wrap}.card{background:#2a3142;border:2px solid transparent;border-radius:8px;padding:12px;width:336px;cursor:pointer}
+.card:hover{border-color:#4a5677}.card.on{border-color:#f2c94c;background:#323a4f}.lbl{font-weight:600;font-size:15px;margin-bottom:8px}.lbl b{background:#1d2330;border-radius:4px;padding:0 8px;color:#f2c94c;margin-right:6px}
+canvas{image-rendering:pixelated;display:block;border-radius:4px}.pm{font-size:12px;margin-top:8px;color:#c9c2b2}.p{color:#8fd19e}.m{color:#e08a70}
+.note{font-size:12px;color:#9aa3b5;margin:6px 0 0}.fixed{background:#232a3a;border-radius:8px;padding:10px 14px;margin-top:22px;font-size:13px;color:#c9c2b2}.fixed b{color:#f3e2b8}
+#pick{position:fixed;left:0;right:0;bottom:0;background:#141922;border-top:1px solid #3a4560;padding:10px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#pick code{background:#2a3142;padding:3px 8px;border-radius:4px;color:#f2c94c;font:13px Consolas,monospace}#pick button{background:#3a4560;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer}
+</style></head>
+<body><main>
+<h1>c · Velký kotel 2×2 (K-B)</h1>
+<p class="sub">Kotlík s lektvarem je hotový. Velký kotel je nový blok, tak tady vybereme jeho vzhled, jak se postaví, jak se v něm vaří, čím se topí a co uvaří. V každém řádku klikni na jednu variantu.</p>
+<div id="sections"></div>
+<div class="fixed"><b>Platí u všech variant (tvůj výběr K-B):</b> kotel zabírá 2×2 bloky a stojí nad hořícími táboráky · vaří 9 lahví naráz za 60 s podle receptů stojanu · hotový lektvar v něm zůstane a nabírá se lahvemi (9 lahví) · po rozebrání vrátí, z čeho vznikl · vodní kotlík ani praní toulce z Fletching Table se nemění.</div>
+</main>
+<div id="pick"><span>Výběr:</span><code id="pickTxt"></code><button id="copy">Zkopírovat</button></div>
+<script>
+const T={"potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "glass_bottle": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "cauldron": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAG1BMVEUAAABnYWFZWFhPT09JSEg/PkI0NDgtLTIbGyGy1Y61AAAAAXRSTlMAQObYZgAAAFRJREFUeNpjwAtYXFwgtHtHO5il0tHR0Z4AZCSpd7S7FgAZboImLukghpNZaloomCFoHgpmJAsqu4aDGO7BJqHpDkBGQXlQeUEB2MgSIAUGbCg2AgAFXRNUfZjCgAAAAABJRU5ErkJggg==", "campfire": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAM1BMVEUAAAD+/vv566vvzVbfohvCnWK4lF+fhE2YeEnJbAOWdEGRcUJ0WjaxPwBfSitMPSY2Kxv8xuXJAAAAAXRSTlMAQObYZgAAAGJJREFUeNp1j0sOgDAIBe1XsbzS+5/WQjSRGtlMZvI2bL+H1bEUIvh99gWUM8F5Su+iHmd5XEA5hkSQ20stFAJNDHMpe0WImBhapNd6duamsMBdhFszWDgO5qldVxqGu+/XF9Q9BR3Tq8mHAAAAAElFTkSuQmCC", "soul_campfire": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAANlBMVEUAAAAIj5ITp6slxs1b4+h88vXU/v////+fhE24lF/CnWJMPSaWdEGYeEmRcUJ0WjZfSis2Kxv7HNQWAAAAAXRSTlMAQObYZgAAAGRJREFUeNoFwUEKQjEUBLDM+9UuCoL3P6RrURwTAAAABgAwE2AASYABEQkYkEsEDESSCAxkIpnA4LRNtAfhtHkv393sl3Foq9V6WtzeuR7VT67G0D1tmz0ti5+lCUtZ7gACAAD+fIohj18l5hQAAAAASUVORK5CYII=", "nether_wart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAD1BMVEUAAAC+P0qmJTBcFRpOERZfcSbMAAAAAXRSTlMAQObYZgAAADVJREFUeNpjIA4wKihDGEwKJhAGs5OBEpghZOwgDGY4GypD5JicjaFqHJSh+pVcoAwTAhYBABb7BA1hxFN1AAAAAElFTkSuQmCC", "clock_00": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAJ1BMVEUAAAD797f99V///wD61krMzADpsRXclhOyZBFJaNg6U6x1KAIYFhaXvgRuAAAAAXRSTlMAQObYZgAAAGtJREFUeNpFykEOxDAIQ9GGcYmh3P+84walscTiP3H1qF1npBlwiG6e6XB+nXnfmVuo/mmReLo9Y0G4pB8i3o5swAvD8gCrylBVXPAYxjC46RqmQXMNU7BEpOwWcIoMkxRsUXW3iJTdm3b+AXJGBLvumfVeAAAAAElFTkSuQmCC", "water_bucket": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAKlBMVEUAAAD////Y2NioqKiYmJiWlpZagvN4eHhycnJEb+k0X9ouWNMjT8w1NTVOyVFYAAAAAXRSTlMAQObYZgAAAFtJREFUeNptz0sOwCAIBNBWqvzvf90aKKkxzo4XhoTrHI8sI+IzU+RoyiKqhp5gPAbLEDavAybMYnXGG3iEesEMQKcF7gT4AHaggKxUJyDn7DToAb/Ewv7c+fEXrL0ElZIZxT0AAAAASUVORK5CYII=", "blaze_powder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEUAAACVMwD/owD//7X//jHKjAn/4AD/ywDNVgD7jAD/2EL4owDKdgD/2UL7vzHqigD/6k3/30bIYQDSgAPnhQCoSQCoTwDNZQCrPgD//24XhfpfAAAAAXRSTlMAQObYZgAAAGZJREFUeNoFwYmBgkAAALHMroD3nx9i/42aAAAABABoBgARBOgUaAQIIUBoFED30JgBmqlXSwL9/PZqW9bZHjS+lnUuc5zGLdDcPtfz9j0u1yPQR+ft+f+3PwKk5/HYjwBQFQAAeAPPZwJwf+Cq8QAAAABJRU5ErkJggg==", "copper_ingot": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAG1BMVEUAAAD7w7b8mYLnfFbBWjacTjGcRSmKQSltNCFALkIDAAAAAXRSTlMAQObYZgAAAFdJREFUeNqVzzESxDAIBEGOnQX+/+IryVaVHZqsJ2Ljy1W9VdAPCRv1LXRZdEQlOs5URyklQJmJPVEitSRw72B+ib3c7OBjz0RE4dyezVUsc+v8NfNh4h887AJ1Fj5g/wAAAABJRU5ErkJggg==", "paper": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEUAAACurq7W1tbp6uv8/PLBwcGHh4cmBvGHAAAAAXRSTlMAQObYZgAAAEZJREFUeNqVjzkSgDAMA3U4+v+TGQJMHCrYTrtujB+Qr21xy6oyW64TZeULZm65bsRsuzwv8hgrQDNOgGU8gkU0EnSS7z8eqkoBXX1zFmAAAAAASUVORK5CYII="};
+const IM={};
+const load=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+const W=128,H=72,S=2.4;
+const C={speed:'#33ebff',fire:'#ff9900',heal:'#f82423',water:'#385dc6',regen:'#cd5cab',strength:'#ffc700',poison:'#87a363',awk:'#385dc6',slow:'#8bafe0'};
+function bgGui(x){x.fillStyle='#c6c6c6';x.fillRect(0,0,W,H)}
+function bgWorld(x){x.fillStyle='#9cc3f0';x.fillRect(0,0,W,H);x.fillStyle='#6a9a3a';x.fillRect(0,H-10,W,4);x.fillStyle='#7a5434';x.fillRect(0,H-6,W,6)}
+function slot(x,X,Y,s=16){x.fillStyle='#373737';x.fillRect(X-1,Y-1,s+2,1);x.fillRect(X-1,Y-1,1,s+2);x.fillStyle='#fff';x.fillRect(X,Y+s,s+1,1);x.fillRect(X+s,Y,1,s+1);x.fillStyle='#8b8b8b';x.fillRect(X,Y,s,s)}
+function it(x,k,X,Y,s=16){x.drawImage(IM[k],0,0,16,16,X,Y,s,s)}
+function tint(x,mask,col,X,Y,s=16){const c=document.createElement('canvas');c.width=c.height=16;const o=c.getContext('2d');o.drawImage(IM[mask],0,0,16,16,0,0,16,16);o.globalCompositeOperation='multiply';o.fillStyle=col;o.fillRect(0,0,16,16);o.globalCompositeOperation='destination-in';o.drawImage(IM[mask],0,0,16,16,0,0,16,16);x.drawImage(c,X,Y,s,s)}
+function pot(x,col,X,Y,s=16){tint(x,'potion_overlay',col,X,Y,s);it(x,'potion',X,Y,s)}
+function tx(x,t,X,Y,c='#404040',sz=7){x.font=sz+'px "Lucida Console",monospace';x.fillStyle=c;x.fillText(t,X,Y)}
+function hl(x,X,Y,s=16,c='#f2c94c'){x.strokeStyle=c;x.lineWidth=1;x.strokeRect(X-1.5,Y-1.5,s+3,s+3)}
+function bar(x,X,Y,w,f,col='#55ff55'){x.fillStyle='#000';x.fillRect(X,Y,w,2);x.fillStyle=col;x.fillRect(X,Y,Math.round(w*f),1)}
+function tip(x,X,Y,lines){const w=Math.max(...lines.map(l=>l[0].length))*4.2+8,h=lines.length*9+5;x.fillStyle='#100010';x.fillRect(X,Y,w,h);x.strokeStyle='#5000ff';x.strokeRect(X+1.5,Y+1.5,w-3,h-3);lines.forEach((l,i)=>tx(x,l[0],X+4,Y+10+i*9,l[1]||'#fff',6))}
+function cursor(x,X,Y){x.fillStyle='#fff';for(let i=0;i<7;i++)x.fillRect(X,Y+i,Math.min(i+1,4),1);x.fillStyle='#000';x.fillRect(X-1,Y,1,7)}
+function cross(x,X,Y){x.strokeStyle='#d02020';x.lineWidth=2;x.beginPath();x.moveTo(X,Y);x.lineTo(X+10,Y+10);x.moveTo(X+10,Y);x.lineTo(X,Y+10);x.stroke();x.lineWidth=1}
+function cauldron(x,col,X,Y,s){it(x,'cauldron',X,Y,s);x.fillStyle=col;x.fillRect(X+Math.round(s*3/16),Y+Math.round(s*3/16),Math.round(s*10/16),Math.max(2,Math.round(s*2/16)))}
+function timeline(x,Y,label,w,col,txt){tx(x,label,4,Y+6,'#404040',6);x.fillStyle='#555';x.fillRect(40,Y,84,7);x.fillStyle=col;x.fillRect(41,Y+1,w,5);tx(x,txt,44,Y+6,'#000',6)}
+
+function cloud(x,cx,cy,rx,ry,col,n=70,seed=7){let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;x.fillStyle=col;for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r());x.globalAlpha=.45+r()*.55;x.fillRect(Math.round(cx+Math.cos(a)*rx*d),Math.round(cy+Math.sin(a)*ry*d),2,2)}x.globalAlpha=1}
+function kettle(x,col,X,Y,s,level=3){it(x,'cauldron',X,Y,s);if(!level)return;const p=s/16;x.fillStyle=col;x.fillRect(X+2*p,Y+(9-level*2)*p,12*p,Math.max(2,2*p));x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+3*p,Y+(9-level*2)*p,3*p,Math.max(1,p))}
+function tipped(x,col,X,Y,s=16){it(x,'tipped_arrow_base',X,Y,s);tint(x,'tipped_arrow_head',col,X,Y,s)}
+function lv(x,X,Y,n,col){for(let i=0;i<3;i++){x.fillStyle=i<n?col:'#555';x.fillRect(X+i*7,Y,6,4)}}
+function fires(x,X,Y,n,s=15,soul=false){for(let i=0;i<n;i++)it(x,soul?'soul_campfire':'campfire',X+i*s,Y,s)}
+function vIron(x,col,X,Y,w,h){x.fillStyle='#2e2e2e';x.fillRect(X,Y,w,h);x.fillStyle='#4e4e4e';x.fillRect(X+2,Y+4,w-4,h-6);x.fillStyle='#626262';x.fillRect(X+2,Y+4,w-4,2);
+ x.fillStyle=col;x.fillRect(X+3,Y+1,w-6,3);x.fillStyle='rgba(255,255,255,.4)';x.fillRect(X+6,Y+1,9,1);
+ x.fillStyle='#2e2e2e';[X,X+w/2-3,X+w-5].forEach(l=>x.fillRect(l,Y+h,5,3));x.fillStyle='rgba(0,0,0,.18)';x.fillRect(X+w/2,Y+6,1,h-8)}
+function vCopper(x,col,X,Y,w,h){x.fillStyle='#7a3e2a';x.fillRect(X,Y,w,h);x.fillStyle='#b4684d';x.fillRect(X+2,Y+2,w-4,h-4);x.fillStyle='#e0855a';x.fillRect(X+2,Y+3,w-4,2);x.fillRect(X+2,Y+h-9,w-4,2);
+ x.fillStyle='#5a2a1a';for(let i=X+5;i<X+w-4;i+=7){x.fillRect(i,Y+7,1,1);x.fillRect(i,Y+h-5,1,1)}
+ x.fillStyle=col;x.fillRect(X+3,Y,w-6,2);x.fillStyle='#7a3e2a';x.fillRect(X-4,Y+7,4,2);x.fillRect(X-4,Y+7,2,8);x.fillRect(X+w,Y+7,4,2);x.fillRect(X+w+2,Y+7,2,8)}
+function vPot(x,col,X,Y,w,h){x.fillStyle='#1f1f1f';x.beginPath();x.ellipse(X+w/2,Y+h/2+1,w/2,h/2,0,0,6.283);x.fill();
+ x.fillStyle='#363636';x.beginPath();x.ellipse(X+w/2-w/6,Y+h/2-2,w/6,h/6,0,0,6.283);x.fill();
+ x.fillStyle='#2c2c2c';x.fillRect(X+4,Y-1,w-8,4);x.fillStyle=col;x.fillRect(X+6,Y,w-12,2);
+ x.fillStyle='#1f1f1f';[X+7,X+w/2-1,X+w-10].forEach(l=>x.fillRect(l,Y+h-1,3,5));
+ x.strokeStyle='#8a5a2b';x.lineWidth=2;x.beginPath();x.moveTo(X+w-14,Y+1);x.lineTo(X+w,Y-13);x.stroke();x.lineWidth=1}
+function topGrid(x,col,X,Y,s,seams){x.fillStyle='#2e2e2e';x.fillRect(X,Y,s,s);x.fillStyle=col;x.fillRect(X+2,Y+2,s-4,s-4);
+ if(seams){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X+s/2,Y+2,1,s-4);x.fillRect(X+2,Y+s/2,s-4,1)}x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+4,Y+4,5,1)}
+function arrowR(x,X,Y){tx(x,'→',X,Y,'#203040',9)}
+function bubbles(x,X,Y,col){x.fillStyle=col;[[0,0],[5,-4],[10,-1],[3,-8],[12,-7]].forEach(([a,b])=>{x.globalAlpha=.8;x.fillRect(X+a,Y+b,2,2)});x.globalAlpha=1}
+const D={
+ VA(x){bgWorld(x);vIron(x,C.regen,10,16,60,28);fires(x,10,47,4);topGrid(x,C.regen,90,14,26,true);tx(x,'shora',94,48,'#203040',6);tx(x,'4 kotlíky splynou v jeden',4,68,'#203040',6)},
+ VB(x){bgWorld(x);vCopper(x,C.regen,12,14,58,30);fires(x,12,47,4);it(x,'copper_ingot',92,18,18);tx(x,'měď',94,46,'#203040',6);tx(x,'měděný kotel, nový model',4,68,'#203040',6)},
+ VC(x){bgWorld(x);vPot(x,C.regen,16,16,52,30);fires(x,14,48,4);tx(x,'naběračka',82,12,'#203040',6);tx(x,'kulatý litinový kotel',4,68,'#203040',6)},
+ SA(x){bgWorld(x);it(x,'cauldron',6,18,20);it(x,'cauldron',26,18,20);fires(x,6,40,3,14);cursor(x,22,10);tx(x,'Shift+klik',30,10,'#203040',6);
+  arrowR(x,52,34);vIron(x,C.water,66,20,46,22);fires(x,66,46,3,15);tx(x,'poskládáš, klikneš',4,68,'#203040',6)},
+ SB(x){bgGui(x);[0,1].forEach(r=>[0,1].forEach(c=>{slot(x,8+c*18,10+r*18);it(x,'cauldron',8+c*18,10+r*18)}));tx(x,'→',48,32,'#404040',9);
+  slot(x,62,22,20);vIron(x,C.water,64,28,16,10);tx(x,'předmět',58,54,'#404040',6);tx(x,'→ položíš',88,30,'#404040',6);tx(x,'na 4',92,40,'#404040',6);tx(x,'táboráky',90,49,'#404040',6);tx(x,'4 kotlíky v ponku',4,68,'#404040',6)},
+ SC(x){bgWorld(x);it(x,'cauldron',6,18,20);it(x,'cauldron',26,18,20);fires(x,6,40,3,14);tx(x,'✦',30,14,'#f2c94c',9);tx(x,'✦',8,16,'#f2c94c',7);
+  arrowR(x,52,34);vIron(x,C.water,66,20,46,22);fires(x,66,46,3,15);tx(x,'spojí se samo, když hoří',4,68,'#203040',6)},
+ OA(x){bgWorld(x);[0,1,2].forEach(i=>it(x,'water_bucket',4+i*12,6,12));it(x,'nether_wart',8,24,14);cursor(x,20,32);tx(x,'klik',24,30,'#203040',6);
+  vIron(x,C.awk,40,20,42,22);fires(x,40,46,3,14);it(x,'clock_00',58,4,12);tx(x,'60 s',72,13,'#203040',6);arrowR(x,86,36);
+  for(let i=0;i<9;i++)pot(x,C.awk,96+(i%3)*10,18+Math.floor(i/3)*11,10);tx(x,'voda, přísada klikem',4,68,'#203040',6)},
+ OB(x){bgGui(x);for(let i=0;i<9;i++)slot(x,8+(i%3)*18,6+Math.floor(i/3)*18);for(let i=0;i<9;i++)pot(x,C.water,8+(i%3)*18,6+Math.floor(i/3)*18);
+  slot(x,76,6);it(x,'nether_wart',76,6);slot(x,76,42);it(x,'blaze_powder',76,42);x.fillStyle='#fff';x.fillRect(80,26,8,10);x.fillStyle='#e8a020';x.fillRect(80,26,8,5);
+  tx(x,'9 lahví',98,14,'#404040',6);tx(x,'přísada',98,24,'#404040',6);tx(x,'jako velký',98,40,'#404040',6);tx(x,'stojan',98,49,'#404040',6);tx(x,'klik otevře obrazovku',4,68,'#404040',6)},
+ OC(x){bgWorld(x);it(x,'nether_wart',30,0,12);tx(x,'↓ hodíš',44,8,'#203040',6);vIron(x,C.awk,22,24,50,22);bubbles(x,40,22,C.awk);fires(x,22,50,4,13);
+  arrowR(x,78,38);it(x,'glass_bottle',92,26,14);tx(x,'nabereš',90,50,'#203040',6);tx(x,'vhazuješ přísady, bublá',4,68,'#203040',6)},
+ PA(x){bgWorld(x);vIron(x,C.regen,20,14,60,28);fires(x,20,46,4);tx(x,'jen musí',88,22,'#203040',6);tx(x,'hořet',88,31,'#203040',6);tx(x,'zdarma',88,44,'#2a7a2a',7);tx(x,'stačí táboráky',4,68,'#203040',6)},
+ PB(x){bgWorld(x);vIron(x,C.regen,20,14,60,28);fires(x,20,46,4);it(x,'blaze_powder',90,16,16);tx(x,'1 na',90,42,'#203040',6);tx(x,'várku',90,50,'#203040',6);tx(x,'táboráky + ohnivý prach',4,68,'#203040',6)},
+ PC(x){bgWorld(x);it(x,'campfire',8,30,20);tx(x,'60 s',10,26,'#203040',6);it(x,'soul_campfire',44,30,20);tx(x,'40 s',46,26,'#203040',6);
+  vIron(x,C.regen,76,16,44,22);fires(x,76,42,3,15,true);tx(x,'duší táboráky rychleji',4,68,'#203040',6)},
+ RA(x){bgWorld(x);it(x,'nether_wart',6,8,12);it(x,'blaze_powder',20,8,12);it(x,'clock_00',34,8,12);tx(x,'+ další',48,17,'#203040',6);
+  vIron(x,C.strength,18,28,48,20);fires(x,18,50,3,16);arrowR(x,72,42);for(let i=0;i<3;i++)pot(x,[C.strength,C.speed,C.poison][i],86+i*12,32,11);tx(x,'všechny recepty stojanu',4,68,'#203040',6)},
+ RB(x){bgWorld(x);it(x,'paper',8,8,14);tx(x,'plánky',24,17,'#203040',6);tx(x,'silnější,',8,30,'#203040',6);tx(x,'rychlé…',8,39,'#203040',6);
+  vIron(x,C.strength,72,22,46,22);fires(x,72,46,3,15);tx(x,'+',56,36,'#203040',9);tx(x,'recepty i vylepšení stojanu',4,68,'#203040',6)},
+ RC(x){bgWorld(x);pot(x,C.water,6,14,14);arrowR(x,22,26);pot(x,C.awk,34,14,14);arrowR(x,50,26);pot(x,C.speed,62,14,14);tx(x,'kotel',36,40,'#203040',6);
+  arrowR(x,78,26);tx(x,'II, déle',92,22,'#203040',6);tx(x,'stojan',94,32,'#203040',6);tx(x,'jen základ, zbytek ve stojanu',4,68,'#203040',6)}};
+const SECTIONS=[
+ ['V','Vzhled',[['A','Srostlé kotlíky','4 vanilla kotlíky splynou v jeden velký železný kotel se společnou hladinou, mezi nimi zmizí stěny',['+ hned jasné, z čeho je','− vypadá skoro jako 4 kotlíky']],
+  ['B','Měděný kotel','nový model: široký měděný kotel s nýty a ušima, sedí na 4 táborácích',['+ výrazný, „alchymistický“','− nový model a textury']],
+  ['C','Kulatý litinový kotel','čarodějnický kulatý kotel na nožkách s naběračkou',['+ nejvíc atmosféry','− kulatý tvar v kostkách je nejtěžší']]]],
+ ['S','Stavba',[['A','Poskládáš a klikneš','4 kotlíky 2×2 na 4 táborácích, Shift + klik prázdnou rukou je spojí',['+ hráč ví, co dělá','− musí se to dozvědět (tip v knize)']],
+  ['B','Vyrobíš ho','4 kotlíky v ponku = předmět „velký kotel“, položíš ho na 4 táboráky',['+ jasný předmět s receptem','− předmět 2×2 se pokládá hůř']],
+  ['C','Spojí se samo','jakmile stojí 4 kotlíky 2×2 nad hořícími táboráky, spojí se samy',['+ nic se neučí','− spojí se, i když hráč nechce']]]],
+ ['O','Vaření',[['A','Klik jako u kotlíku','naleješ vodu (3 vědra nebo 9 lahví), klikneš přísadou, za 60 s je 9 lahví v kotli',['+ bez obrazovky, jednoduché','− nevidíš, co se vaří, jen barvu']],
+  ['B','Vlastní obrazovka','klik otevře obrazovku: 9 lahví, přísada a palivo, jako velký stojan',['+ přehledné, známé','− je to „jen větší stojan“']],
+  ['C','Vhazuješ přísady','hodíš přísadu do kotle (vyhozený předmět), bublá a mění barvu, pak nabereš lahvemi',['+ nejvíc „kotlíkové“, hezké','− přísada může skončit vedle']]]],
+ ['P','Teplo',[['A','Stačí táboráky','vaří, dokud táboráky hoří, nic dalšího nepotřebuje',['+ levné, hodí se brzy ve hře','− laciné proti stojanu']],
+  ['B','Táboráky + ohnivý prach','každá várka spotřebuje 1 ohnivý prach jako stojan',['+ férové proti stojanu','− potřebuješ Nether']],
+  ['C','Duší táboráky rychleji','obyčejné táboráky 60 s, duší táboráky 40 s',['+ důvod stavět duší táboráky','− další pravidlo navíc']]]],
+ ['R','Co uvaří',[['A','Všechny recepty stojanu','vše, co uvaří stojan: první efekt, prodloužení, II, vrhací…; 1 přísada na celou várku',['+ jednoduché, opravdu užitečné','− stojan pak hlavně kvůli plánkům']],
+  ['B','Recepty i plánky','i plánky stojanu (silnější, rychlé, míchání) jdou vložit do kotle',['+ kotel = vylepšený stojan','− nejvíc práce, dvojí ovládání']],
+  ['C','Jen základ','kotel uvaří jen vodu → podivný → první efekt, prodloužení a II až ve stojanu',['+ stojan zůstane důležitý','− na pozdní hru málo']]]]];
+
+const pick={};
+function update(){document.getElementById('pickTxt').textContent='Kotel '+SECTIONS.map(([k])=>k+'-'+(pick[k]||'?')).join(' ')}
+function scene(fn){const c=document.createElement('canvas');c.width=W;c.height=H;c.style.width=W*S+'px';c.style.height=H*S+'px';const x=c.getContext('2d');x.imageSmoothingEnabled=false;D[fn](x);return c}
+load().then(()=>{const root=document.getElementById('sections');
+ SECTIONS.forEach(([k,title,vars])=>{const h=document.createElement('h2');h.innerHTML='<span class="k">'+k+'</span>'+title;root.append(h);
+  const row=document.createElement('div');row.className='row';root.append(row);
+  vars.forEach(([v,name,desc,pm])=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="lbl"><b>'+v+'</b>'+name+'</div>';d.append(scene(k+v));
+   d.insertAdjacentHTML('beforeend','<div class="pm">'+desc+'<br><span class="p">'+pm[0]+'</span><br><span class="m">'+pm[1]+'</span></div>');
+   d.onclick=()=>{row.querySelectorAll('.card').forEach(e=>e.classList.remove('on'));d.classList.add('on');pick[k]=v;update()};row.append(d)})});
+ update()});
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('pickTxt').textContent);
+</script></body></html>
