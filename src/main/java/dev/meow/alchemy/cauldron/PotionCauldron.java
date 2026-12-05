@@ -1,6 +1,7 @@
 package dev.meow.alchemy.cauldron;
 
 import dev.meow.alchemy.MeowAlchemy;
+import dev.meow.alchemy.coating.WeaponCoating;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
@@ -135,6 +136,20 @@ public final class PotionCauldron {
             level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.6F, 1.4F);
             level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
             LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+            return InteractionResult.SUCCESS;
+        }
+        if (WeaponCoating.coatable(stack)) {
+            // Item d: a weapon dipped in takes 16 hits of the potion for one level.
+            var coated = stack.copy();
+            var result = WeaponCoating.apply(coated, contents, WeaponCoating.DIP_HITS);
+            if (result == WeaponCoating.Result.OTHER) WeaponCoating.tellOther(player);
+            if (result != WeaponCoating.Result.APPLIED) return result == WeaponCoating.Result.NO ? InteractionResult.TRY_WITH_EMPTY_HAND : InteractionResult.FAIL;
+            if (level.isClientSide()) return InteractionResult.SUCCESS;
+            player.setItemInHand(hand, coated);
+            level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.6F, 1.2F);
+            level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+            LayeredCauldronBlock.lowerFillLevel(state, level, pos);
+            player.awardStat(Stats.USE_CAULDRON);
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.TRY_WITH_EMPTY_HAND;

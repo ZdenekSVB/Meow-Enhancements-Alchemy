@@ -126,5 +126,7 @@
   "item.minecraft.tipped_arrow.effect.meow_alchemy.mixed": "Arrow of Mixed Effects",
   "item.minecraft.tipped_arrow.effect.meow_alchemy.resistance": "Arrow of Resistance",
   "item.minecraft.tipped_arrow.effect.meow_alchemy.saturation": "Arrow of Saturation",
-  "key.meow_alchemy.battle_mode": "Pouch battle mode"
+  "key.meow_alchemy.battle_mode": "Pouch battle mode",
+  "item.meow_alchemy.coating": "Coating: %s (%s/%s)",
+  "item.meow_alchemy.coating.other": "The weapon has a different coating – wash it off with a water bottle or milk"
 }

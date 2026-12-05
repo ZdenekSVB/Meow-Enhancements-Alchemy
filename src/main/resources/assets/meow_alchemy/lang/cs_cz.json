@@ -126,5 +126,7 @@
   "item.minecraft.tipped_arrow.effect.meow_alchemy.mixed": "Šíp smíchaných efektů",
   "item.minecraft.tipped_arrow.effect.meow_alchemy.resistance": "Šíp odolnosti",
   "item.minecraft.tipped_arrow.effect.meow_alchemy.saturation": "Šíp sytosti",
-  "key.meow_alchemy.battle_mode": "Bojový režim pouzdra"
+  "key.meow_alchemy.battle_mode": "Bojový režim pouzdra",
+  "item.meow_alchemy.coating": "Povlak: %s (%s/%s)",
+  "item.meow_alchemy.coating.other": "Na zbrani je jiný povlak – smyj ho lahví vody nebo mlékem"
 }

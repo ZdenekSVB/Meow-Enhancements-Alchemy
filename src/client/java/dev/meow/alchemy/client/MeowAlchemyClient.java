@@ -24,7 +24,24 @@ public final class MeowAlchemyClient implements ClientModInitializer {
             if (plan != null)
                 lines.add(Component.translatable(plan.item().getDescriptionId() + ".hint").withStyle(ChatFormatting.GRAY));
             if (stack.is(AlchemyNotebook.ITEM)) notebookLines(stack, lines);
+            coatingLine(stack, lines);
         });
+    }
+
+    /** A coated weapon names the potion's effects and the hits left, in the potion's colour. */
+    private static void coatingLine(ItemStack stack, List<Component> lines) {
+        var coating = dev.meow.alchemy.coating.WeaponCoating.coating(stack);
+        if (coating == null) return;
+        var names = Component.empty();
+        boolean first = true;
+        for (var effect : coating.potion().getAllEffects()) {
+            if (!first) names.append(", ");
+            first = false;
+            names.append(effect.getEffect().value().getDisplayName());
+            if (effect.getAmplifier() > 0) names.append(" ").append(Component.translatable("potion.potency." + effect.getAmplifier()));
+        }
+        lines.add(Component.translatable("item.meow_alchemy.coating", names, coating.hits(), dev.meow.alchemy.coating.WeaponCoating.MAX_HITS)
+            .withColor(coating.potion().getColor()));
     }
 
     /** The notebook lists each potion with how many bottles were brewed and how many it needs. */

@@ -2,6 +2,7 @@ package dev.meow.alchemy.cauldron;
 
 import dev.meow.alchemy.AlchemyBrewing;
 import dev.meow.alchemy.MeowAlchemy;
+import dev.meow.alchemy.coating.WeaponCoating;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
@@ -140,13 +141,28 @@ public final class GreatKettle {
         var kettle = kettle(level, pos);
         if (kettle == null) return InteractionResult.TRY_WITH_EMPTY_HAND;
         boolean bucket = stack.is(Items.WATER_BUCKET), bottle = stack.is(Items.GLASS_BOTTLE), potion = isPotion(stack);
-        if (!bucket && !bottle && !potion) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        int doses = kettle.doses();
+        var liquid = kettle.liquid();
+        boolean weapon = WeaponCoating.coatable(stack) && doses > 0 && WeaponCoating.coatsWith(liquid.get(DataComponents.POTION_CONTENTS));
+        if (!bucket && !bottle && !potion && !weapon) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (kettle.brewing()) {
             tell(player, "block.meow_alchemy.great_kettle.brewing");
             return InteractionResult.FAIL;
         }
-        int doses = kettle.doses();
-        var liquid = kettle.liquid();
+        if (weapon) {
+            // Item d: a weapon dipped in takes 16 hits of the potion for one dose.
+            var coated = stack.copy();
+            var result = WeaponCoating.apply(coated, liquid.get(DataComponents.POTION_CONTENTS), WeaponCoating.DIP_HITS);
+            if (result == WeaponCoating.Result.OTHER) WeaponCoating.tellOther(player);
+            if (result != WeaponCoating.Result.APPLIED) return InteractionResult.FAIL;
+            if (level.isClientSide()) return InteractionResult.SUCCESS;
+            player.setItemInHand(hand, coated);
+            kettle.set(liquid, doses - 1);
+            level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.6F, 1.2F);
+            level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+            player.awardStat(Stats.USE_CAULDRON);
+            return InteractionResult.SUCCESS;
+        }
         if (bucket) {
             if (doses > 0 && !isWater(liquid) || doses > MAX_DOSES - 3) return InteractionResult.FAIL;
             if (level.isClientSide()) return InteractionResult.SUCCESS;
