@@ -21,6 +21,7 @@ public final class MeowAlchemy implements ModInitializer {
         AlchemyPotions.init();
         StandPlan.register();
         AlchemyNotebook.init();
+        dev.meow.alchemy.book.RecipeBook.init();
         StandUpgrades.init();
         AlchemyStandMenu.init();
         PotionPouch.init();

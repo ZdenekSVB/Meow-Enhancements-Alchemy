@@ -21,7 +21,7 @@ fabricApi {
         createSourceSet = true
         modId = 'meow_alchemy_test'
         enableGameTests = true
-        enableClientGameTests = false
+        enableClientGameTests = true
     }
 }
 
@@ -33,6 +33,12 @@ dependencies {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+// Klientský test běží ve skrytém okně (HiddenWindowMixin) a bez zvuku.
+tasks.named('runClientGameTest') {
+    environment 'ALSOFT_DRIVERS', 'null'
+    environment 'SDL_AUDIO_DRIVER', 'dummy'
 }
 
 tasks.withType(JavaCompile).configureEach {

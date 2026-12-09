@@ -13,7 +13,14 @@
       "dev.meow.alchemy.FlaskTest",
       "dev.meow.alchemy.CauldronTest",
       "dev.meow.alchemy.KettleTest",
-      "dev.meow.alchemy.CoatingTest"
+      "dev.meow.alchemy.CoatingTest",
+      "dev.meow.alchemy.BookTest"
+    ],
+    "fabric-client-gametest": [
+      "dev.meow.alchemy.AlchemyClientTest"
     ]
-  }
+  },
+  "mixins": [
+    {"config": "meow_alchemy_test.mixins.json", "environment": "client"}
+  ]
 }

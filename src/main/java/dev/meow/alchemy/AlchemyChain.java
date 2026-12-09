@@ -36,7 +36,8 @@ public final class AlchemyChain {
 
     public static ItemStack water() { return PotionContents.createItemStack(Items.POTION, Potions.WATER); }
 
-    private static List<Item> reagents(ServerLevel level) {
+    /** Every item some brewing recipe takes as its ingredient, in registry order. */
+    public static List<Item> reagents(ServerLevel level) {
         var set = level.recipeAccess().propertySet(RecipePropertySet.BREWING_REAGENTS);
         if (set != cachedSet) {
             var list = new ArrayList<Item>();

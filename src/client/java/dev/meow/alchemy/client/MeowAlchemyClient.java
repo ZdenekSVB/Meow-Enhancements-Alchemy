@@ -4,6 +4,7 @@ import dev.meow.alchemy.AlchemyNotebook;
 import dev.meow.alchemy.AlchemyStandMenu;
 import dev.meow.alchemy.StandPlan;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -19,6 +20,8 @@ public final class MeowAlchemyClient implements ClientModInitializer {
             (menu, inventory, title) -> new AlchemyStandScreen((AlchemyStandMenu) menu, inventory, title));
         dev.meow.alchemy.client.pouch.PouchClient.init();
         dev.meow.alchemy.client.cauldron.PotionCauldronClient.init();
+        ClientPlayNetworking.registerGlobalReceiver(dev.meow.alchemy.book.RecipeBook.Open.TYPE, (packet, context) ->
+            context.client().gui.setScreen(new dev.meow.alchemy.client.book.AlchemyBookScreen(packet.interactionHand(), packet.steps())));
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             var plan = StandPlan.of(stack);
             if (plan != null)
@@ -47,6 +50,7 @@ public final class MeowAlchemyClient implements ClientModInitializer {
     /** The notebook lists each potion with how many bottles were brewed and how many it needs. */
     private static void notebookLines(ItemStack notebook, List<Component> lines) {
         lines.add(Component.translatable("item.meow_alchemy.alchemist_notebook.hint").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.meow_alchemy.alchemist_notebook.open").withStyle(ChatFormatting.GRAY));
         var entries = AlchemyNotebook.log(notebook).entries();
         if (entries.isEmpty()) {
             lines.add(Component.translatable("gui.meow_alchemy.notebook.empty").withStyle(ChatFormatting.DARK_GRAY));

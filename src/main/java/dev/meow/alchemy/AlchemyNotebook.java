@@ -14,10 +14,15 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 
 /**
  * The Alchemist's Notebook: it sits in the slot the Chain plan opens and counts every brewed
@@ -53,9 +58,16 @@ public final class AlchemyNotebook {
         MeowAlchemy.id("brew_log"), DataComponentType.<BrewLog>builder().persistent(BrewLog.CODEC)
             .networkSynchronized(BrewLog.STREAM_CODEC).build());
 
+    /** A right click opens the notebook as the recipe book (item e, "K-A"). */
     public static final Item ITEM = Registry.register(BuiltInRegistries.ITEM, MeowAlchemy.id("alchemist_notebook"),
         new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, MeowAlchemy.id("alchemist_notebook")))
-            .stacksTo(1).component(BREW_LOG, BrewLog.EMPTY)));
+            .stacksTo(1).component(BREW_LOG, BrewLog.EMPTY)) {
+            @Override
+            public InteractionResult use(Level level, Player player, InteractionHand hand) {
+                if (player instanceof ServerPlayer server) dev.meow.alchemy.book.RecipeBook.open(server, hand);
+                return InteractionResult.SUCCESS;
+            }
+        });
 
     /** Base difficulty (0 easy, 1 medium, 2 hard) by potion name; anything not listed is medium. */
     private static final Set<String> EASY = Set.of("water", "mundane", "thick", "awkward", "swiftness", "night_vision",
