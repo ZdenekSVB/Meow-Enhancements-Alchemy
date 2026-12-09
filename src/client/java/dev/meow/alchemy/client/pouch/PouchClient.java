@@ -33,7 +33,8 @@ public final class PouchClient {
     public static final KeyMapping BATTLE_KEY = new KeyMapping("key.meow_alchemy.battle_mode",
         InputConstants.KEY_B, KeyMapping.Category.GAMEPLAY);
     private static final Identifier EARLY = MeowAlchemy.id("pouch_in_hand"), LATE = MeowAlchemy.id("pouch_in_inventory");
-    private static final ItemStack SWORD = new ItemStack(Items.IRON_SWORD);
+    /** Made on first use: item components are not bound yet when the client entrypoint runs. */
+    private static ItemStack sword;
     public static final int PREVIEW_TICKS = 45;
     private static int previewTicks;
 
@@ -105,7 +106,8 @@ public final class PouchClient {
             int x = center - 91 - 22 - (client.player.getOffhandItem().isEmpty() ? 0 : 29), y = g.guiHeight() - 21;
             g.fill(x, y, x + 20, y + 20, 0xA0000000);
             g.outline(x, y, 20, 20, 0xFFE08020);
-            g.item(SWORD, x + 2, y + 2);
+            if (sword == null) sword = new ItemStack(Items.IRON_SWORD);
+            g.item(sword, x + 2, y + 2);
         }
         if (previewTicks == 0) return;
         var pouch = PotionPouch.find(client.player);
