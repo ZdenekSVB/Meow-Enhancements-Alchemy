@@ -20,6 +20,7 @@ public final class MeowAlchemyClient implements ClientModInitializer {
             (menu, inventory, title) -> new AlchemyStandScreen((AlchemyStandMenu) menu, inventory, title));
         dev.meow.alchemy.client.pouch.PouchClient.init();
         dev.meow.alchemy.client.cauldron.PotionCauldronClient.init();
+        dev.meow.alchemy.client.censer.CenserClient.init();
         ClientPlayNetworking.registerGlobalReceiver(dev.meow.alchemy.book.RecipeBook.Open.TYPE, (packet, context) ->
             context.client().gui.setScreen(new dev.meow.alchemy.client.book.AlchemyBookScreen(packet.interactionHand(), packet.steps())));
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {

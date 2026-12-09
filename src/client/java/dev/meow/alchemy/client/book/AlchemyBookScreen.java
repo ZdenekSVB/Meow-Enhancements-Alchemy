@@ -58,6 +58,7 @@ public final class AlchemyBookScreen extends Screen {
             new Tool("kettle", new ItemStack(Items.CAMPFIRE)),
             new Tool("coating", new ItemStack(Items.IRON_SWORD)),
             new Tool("potent", new ItemStack(Items.DRAGON_BREATH)),
+            new Tool("censer", new ItemStack(dev.meow.alchemy.censer.Censer.ITEM)),
             new Tool("plans", new ItemStack(StandPlan.STORAGE.item())),
             new Tool("notebook", new ItemStack(AlchemyNotebook.ITEM)));
     }

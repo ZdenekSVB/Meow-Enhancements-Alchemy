@@ -43,6 +43,7 @@ public final class AlchemyClientTest implements FabricClientGameTest {
             context.runOnClient(client -> client.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN));
             world.getConnection().waitForChunksRender();
             book(context, world);
+            censer(context, world);
         }
     }
 
@@ -84,6 +85,67 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         context.takeScreenshot("book-kettle");
         click(context, 8 + 40, 27 + 5 * 18 + 9);
         context.takeScreenshot("book-plans");
+        context.setScreen(() -> null);
+    }
+
+    private static net.minecraft.core.BlockPos censerAt;
+
+    /** A censer with a lingering potion in front of the player, then its screen; the range 6 button clicked. */
+    private static void censer(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            var stand = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, player.blockPosition());
+            // A small stone floor with air above, whatever the world looks like there.
+            for (int dx = -4; dx <= 4; dx++) for (int dz = -6; dz <= 2; dz++) {
+                level.setBlock(stand.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE.defaultBlockState(), 3);
+                for (int dy = 0; dy < 5; dy++) level.setBlock(stand.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+            var at = stand.north(1);
+            level.setBlock(at, dev.meow.alchemy.censer.Censer.BLOCK.defaultBlockState(), 3);
+            censerAt = at;
+            var censer = (dev.meow.alchemy.censer.CenserBlockEntity) level.getBlockEntity(at);
+            censer.setRange(0);
+            censer.setItem(0, PotionContents.createItemStack(Items.LINGERING_POTION, Potions.REGENERATION));
+            censer.setItem(1, PotionContents.createItemStack(Items.LINGERING_POTION, Potions.REGENERATION));
+            censer.setItem(dev.meow.alchemy.censer.Censer.FUEL_SLOT, new ItemStack(Items.BLAZE_POWDER, 4));
+            player.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, java.util.Set.of(), 180f, 55f, false);
+        });
+        context.waitTicks(40);
+        world.getConnection().waitForChunksRender();
+        context.takeScreenshot("censer-world");
+        context.runOnClient(client -> {
+            var data = client.level.getBlockEntity(censerAt) == null ? "no block entity" : client.level.getBlockEntityRenderData(censerAt);
+            int expected = PotionContents.createItemStack(Items.LINGERING_POTION, Potions.REGENERATION)
+                .get(net.minecraft.core.component.DataComponents.POTION_CONTENTS).getColor() & 0xFFFFFF;
+            if (!(data instanceof Integer color) || color != expected)
+                throw new AssertionError("The client sees colour " + data + ", expected " + Integer.toHexString(expected));
+        });
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            var at = censerAt;
+            if (!(level.getBlockEntity(at) instanceof dev.meow.alchemy.censer.CenserBlockEntity censer))
+                throw new AssertionError("No censer at " + at);
+            player.openMenu(censer);
+        });
+        context.waitForScreen(dev.meow.alchemy.client.censer.CenserScreen.class);
+        context.waitTicks(5);
+        context.takeScreenshot("censer-screen");
+        // The third range button (6 blocks): panel at x 86, buttons 26 wide with 2 between, row at y 28.
+        context.runOnClient(client -> {
+            var screen = (dev.meow.alchemy.client.censer.CenserScreen) client.gui.screen();
+            int left = (screen.width - 176) / 2, top = (screen.height - (dev.meow.alchemy.censer.CenserMenu.INVENTORY_Y + 82)) / 2;
+            var event = new MouseButtonEvent(left + 86 + 2 * 28 + 10, top + 28 + 5,
+                new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
+            if (!screen.mouseClicked(event, false)) throw new AssertionError("The range button did not take the click");
+        });
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            var menu = ((dev.meow.alchemy.client.censer.CenserScreen) client.gui.screen()).getMenu();
+            if (menu.range() != 2) throw new AssertionError("Range is " + menu.range() + ", expected 6 blocks");
+        });
+        context.takeScreenshot("censer-screen-range6");
         context.setScreen(() -> null);
     }
 

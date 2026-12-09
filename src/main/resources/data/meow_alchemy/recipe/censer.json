@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "B": "minecraft:polished_blackstone",
+    "P": "minecraft:blaze_powder"
+  },
+  "pattern": [
+    "A A",
+    "BPB",
+    "B B"
+  ],
+  "result": {
+    "id": "meow_alchemy:censer"
+  }
+}

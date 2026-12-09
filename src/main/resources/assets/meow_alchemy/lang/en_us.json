@@ -193,5 +193,20 @@
   "item.meow_alchemy.potent_lingering.effect.water_breathing": "Potent Lingering Potion of Water Breathing",
   "item.meow_alchemy.potent_lingering.effect.weakness": "Potent Lingering Potion of Weakness",
   "item.meow_alchemy.potent_lingering.effect.weaving": "Potent Lingering Potion of Weaving",
-  "item.meow_alchemy.potent_lingering.effect.wind_charged": "Potent Lingering Potion of Wind Charging"
+  "item.meow_alchemy.potent_lingering.effect.wind_charged": "Potent Lingering Potion of Wind Charging",
+  "block.meow_alchemy.censer": "Censer",
+  "block.meow_alchemy.censer.hint": "Smokes around you in your off hand",
+  "gui.meow_alchemy.censer.range": "Range (blocks)",
+  "gui.meow_alchemy.censer.lasts": "A bottle lasts %s s",
+  "gui.meow_alchemy.censer.targets": "Works on",
+  "gui.meow_alchemy.censer.targets.potion": "By potion",
+  "gui.meow_alchemy.censer.targets.potion.desc": "Good effects on players and tamed animals, bad ones only on monsters",
+  "gui.meow_alchemy.censer.targets.everyone": "Everyone",
+  "gui.meow_alchemy.censer.targets.everyone.desc": "On everyone in range, you too",
+  "gui.meow_alchemy.censer.status.smoking": "Smoking",
+  "gui.meow_alchemy.censer.status.stopped": "Stopped by redstone",
+  "gui.meow_alchemy.censer.status.no_potion": "Put in a potion",
+  "gui.meow_alchemy.censer.status.no_fuel": "Needs blaze powder",
+  "gui.meow_alchemy.book.tool.censer": "Censer",
+  "gui.meow_alchemy.book.tool.censer.text": "An urn of polished blackstone with amethysts. Click it to open: put in up to 3 bottles of one potion and blaze powder as fuel (1 = 4 minutes).\nA drinkable potion makes a column of smoke above the urn, a splash potion splashes around now and then, a lingering potion keeps a steady cloud around it. Range 2, 4 or 6 blocks sets the column height (3, 5, 8) and the size of the splash and the cloud; a bigger range burns a bottle faster (2 min, 1 min, 30 s).\nWorks on: by potion (good effects on players and tamed animals, bad ones on monsters), or everyone. A redstone signal stops it.\nBroken, it keeps its bottles, fuel and settings. In your off hand it then smokes around you, 2 blocks."
 }

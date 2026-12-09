@@ -194,5 +194,20 @@
   "item.meow_alchemy.potent_lingering.effect.water_breathing": "Mohutný doznívající lektvar dýchání pod vodou",
   "item.meow_alchemy.potent_lingering.effect.weakness": "Mohutný doznívající lektvar oslabení",
   "item.meow_alchemy.potent_lingering.effect.weaving": "Mohutný doznívající lektvar snování",
-  "item.meow_alchemy.potent_lingering.effect.wind_charged": "Mohutný doznívající lektvar nabití větrem"
+  "item.meow_alchemy.potent_lingering.effect.wind_charged": "Mohutný doznívající lektvar nabití větrem",
+  "block.meow_alchemy.censer": "Kadidelnice",
+  "block.meow_alchemy.censer.hint": "V druhé ruce kouří kolem tebe",
+  "gui.meow_alchemy.censer.range": "Dosah (bloky)",
+  "gui.meow_alchemy.censer.lasts": "Lahev vydrží %s s",
+  "gui.meow_alchemy.censer.targets": "Na koho",
+  "gui.meow_alchemy.censer.targets.potion": "Podle lektvaru",
+  "gui.meow_alchemy.censer.targets.potion.desc": "Dobré účinky hráčům a ochočeným zvířatům, špatné jen nepřátelům",
+  "gui.meow_alchemy.censer.targets.everyone": "Na všechny",
+  "gui.meow_alchemy.censer.targets.everyone.desc": "Na každého v dosahu, i na tebe",
+  "gui.meow_alchemy.censer.status.smoking": "Kouří",
+  "gui.meow_alchemy.censer.status.stopped": "Vypnuto redstonem",
+  "gui.meow_alchemy.censer.status.no_potion": "Vlož lektvar",
+  "gui.meow_alchemy.censer.status.no_fuel": "Chybí ohnivý prach",
+  "gui.meow_alchemy.book.tool.censer": "Kadidelnice",
+  "gui.meow_alchemy.book.tool.censer.text": "Urna z leštěného černokamene s ametysty. Kliknutím ji otevřeš: vlož až 3 lahve jednoho lektvaru a ohnivý prach jako palivo (1 kus = 4 minuty).\nPitný lektvar dělá nad urnou sloup dýmu, vrhací co chvíli šplíchne kolem a doznívající drží kolem urny stálý mrak. Dosah 2, 4 nebo 6 bloků mění výšku sloupu (3, 5, 8), velikost šplíchnutí i mraku; větší dosah spálí lahev rychleji (2 min, 1 min, 30 s).\nNa koho: podle lektvaru (dobré účinky hráčům a ochočeným zvířatům, špatné nepřátelům), nebo na všechny. Redstonový signál ji vypne.\nRozbitá si nechá lahve, palivo i nastavení. V druhé ruce pak kouří kolem tebe, 2 bloky."
 }
