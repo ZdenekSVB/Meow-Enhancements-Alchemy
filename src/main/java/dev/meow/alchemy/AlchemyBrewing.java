@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import dev.meow.alchemy.flask.AlchemyFlask;
+import dev.meow.alchemy.vapors.PotentVapors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,6 +30,8 @@ public final class AlchemyBrewing {
         var ingredient = stand.getItem(INGREDIENT);
         for (int bottle = 0; bottle < 3; bottle++)
             if (flaskResult(level, upgrades, stand.getItem(bottle), ingredient) != null) return true;
+        for (int bottle = 0; bottle < 3; bottle++)
+            if (PotentVapors.canStrengthen(stand.getItem(bottle), ingredient)) return true;
         if (upgrades == null) return false;
         for (int bottle = 0; bottle < 3; bottle++) {
             var potion = stand.getItem(bottle);
@@ -59,17 +63,27 @@ public final class AlchemyBrewing {
             var result = result(level, upgrades, potion, ingredient);
             if (result != null) stand.setItem(bottle, result);
         }
+        // Like vanilla: dragon's breath leaves its bottle in the slot, or drops it when more breath is left.
+        var remainder = ingredient.getItem().getCraftingRemainder();
         ingredient.shrink(1);
+        if (remainder != null) {
+            if (ingredient.isEmpty()) ingredient = remainder.create();
+            else Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder.create());
+        }
         stand.setItem(INGREDIENT, ingredient);
         level.levelEvent(1035, pos, 0);
         return true;
     }
 
-    /** What one round makes of a bottle (vanilla recipe, else Potency), or null when nothing happens. Mixing is left out. */
+    /**
+     * What one round makes of a bottle (vanilla recipe, else potent vapors, else Potency), or null when nothing
+     * happens. Mixing is left out.
+     */
     public static ItemStack result(ServerLevel level, StandUpgrades upgrades, ItemStack potion, ItemStack ingredient) {
         var input = new BrewingInput(potion, ingredient);
         var recipe = level.recipeAccess().getRecipeFor(RecipeType.BREWING, input, level);
         if (recipe.isPresent()) return recipe.get().value().assemble(input);
+        if (PotentVapors.canStrengthen(potion, ingredient)) return PotentVapors.strengthen(potion);
         if (ingredient.is(Items.GLOWSTONE_DUST) && upgrades != null && upgrades.has(StandPlan.STRONG) && canAmplify(potion))
             return amplify(potion);
         return null;

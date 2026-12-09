@@ -57,6 +57,7 @@ public final class AlchemyBookScreen extends Screen {
             new Tool("cauldron", new ItemStack(Items.CAULDRON)),
             new Tool("kettle", new ItemStack(Items.CAMPFIRE)),
             new Tool("coating", new ItemStack(Items.IRON_SWORD)),
+            new Tool("potent", new ItemStack(Items.DRAGON_BREATH)),
             new Tool("plans", new ItemStack(StandPlan.STORAGE.item())),
             new Tool("notebook", new ItemStack(AlchemyNotebook.ITEM)));
     }

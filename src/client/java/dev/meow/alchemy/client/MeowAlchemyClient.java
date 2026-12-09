@@ -28,6 +28,8 @@ public final class MeowAlchemyClient implements ClientModInitializer {
                 lines.add(Component.translatable(plan.item().getDescriptionId() + ".hint").withStyle(ChatFormatting.GRAY));
             if (stack.is(AlchemyNotebook.ITEM)) notebookLines(stack, lines);
             coatingLine(stack, lines);
+            if (dev.meow.alchemy.vapors.PotentVapors.isPotent(stack))
+                lines.add(Component.translatable("item.meow_alchemy.potent_lingering.hint").withStyle(ChatFormatting.GRAY));
         });
     }
 

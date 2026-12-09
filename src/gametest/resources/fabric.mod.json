@@ -14,7 +14,8 @@
       "dev.meow.alchemy.CauldronTest",
       "dev.meow.alchemy.KettleTest",
       "dev.meow.alchemy.CoatingTest",
-      "dev.meow.alchemy.BookTest"
+      "dev.meow.alchemy.BookTest",
+      "dev.meow.alchemy.VaporsTest"
     ],
     "fabric-client-gametest": [
       "dev.meow.alchemy.AlchemyClientTest"
