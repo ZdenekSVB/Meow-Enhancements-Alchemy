@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Alchemy – f · Dračí výpary</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:22px 24px 110px}h1{font-size:20px;margin:0 0 4px}.sub{color:#9aa3b5;margin:0 0 10px}
+h2{font-size:17px;margin:26px 0 8px;display:flex;align-items:center;gap:10px}h2 .k{background:#2a3142;border-radius:4px;padding:0 8px;color:#f2c94c}
+h2 .q{font-size:13px;font-weight:400;color:#9aa3b5}
+.row{display:flex;gap:14px;flex-wrap:wrap}.card{background:#2a3142;border:2px solid transparent;border-radius:8px;padding:12px;width:336px;cursor:pointer}
+.card:hover{border-color:#4a5677}.card.on{border-color:#f2c94c;background:#323a4f}.lbl{font-weight:600;font-size:15px;margin-bottom:8px}.lbl b{background:#1d2330;border-radius:4px;padding:0 8px;color:#f2c94c;margin-right:6px}
+canvas{image-rendering:pixelated;display:block;border-radius:4px}.pm{font-size:12px;margin-top:8px;color:#c9c2b2}.p{color:#8fd19e}.m{color:#e08a70}
+.note{font-size:12px;color:#9aa3b5;margin:6px 0 0}.fixed{background:#232a3a;border-radius:8px;padding:10px 14px;margin-top:22px;font-size:13px;color:#c9c2b2}.fixed b{color:#f3e2b8}
+#pick{position:fixed;left:0;right:0;bottom:0;background:#141922;border-top:1px solid #3a4560;padding:10px 24px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#pick code{background:#2a3142;padding:3px 8px;border-radius:4px;color:#f2c94c;font:13px Consolas,monospace}#pick button{background:#3a4560;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer}
+</style></head>
+<body><main>
+<h1>f · Dračí výpary (A i B)</h1>
+<p class="sub">Vybral sis obojí, abys to vyzkoušel a pak rozhodl: <b>A</b> silnější doznívající lektvar (vanilla říká „doznívající“, dřív jsme psali „přetrvávající“) a <b>B</b> kadidelnici. Řádky V a M jsou pro A, řádky K až R pro kadidelnici. V každém řádku klikni na jednu variantu.</p>
+<div id="sections"></div>
+<div class="fixed"><b>Platí u všech variant:</b> A – doznívající lektvar + dračí dech znovu ve stojanu udělá silnější lektvar, funguje i ve velkém kotli · B – kadidelnice je nový blok s receptem podle zvoleného vzhledu · obojí bere jakýkoli lektvar s efektem, i z tohoto modu a jiných modů · běžné doznívající lektvary ani vanilla kotlík se nemění · kniha receptů dostane stránky o obojím.</div>
+</main>
+<div id="pick"><span>Výběr:</span><code id="pickTxt"></code><button id="copy">Zkopírovat</button></div>
+<script>
+const T={"potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAbElEQVQ4y2NgGNTgSq7nfxBe6a76n3TNT7//P7N+KRxvPv+GNENAGkA2g/B0czHSDYAZAqJj+w/9JysMKDIAFAbIfJIMgWlG9zdRhuDSTLQhFBuAS2P32gvEBSguBUQbgE0RSZqRDUHHNMlwADOSe7Rn5KNOAAAAAElFTkSuQmCC", "potion_overlay": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAAQ0lEQVR42mMYBZjg/38Ghln/Z/1P/o9VGigMVHIUCHEomQVWsAqiBKsCsNQUIGZgWPYfqxUgJcvAunG6YhZUmppeBwDP9zRJHKSp/AAAAABJRU5ErkJggg==", "splash_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYWuBKrud/EKZI80p3VdINiO0/9H+6uRhIM+kGbD7/Bq4BZAgIk6YZwSZN85Wn3/+jGUaaZnRNMD4ZmjEDlHYG4NPYvfbCf/oYAFNEhmZMQ9AxTTIYAAi7chyFLBJRAAAAAElFTkSuQmCC", "lingering_potion": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUUlEQVR42mMYBTQGV3I9/8NpcsB0c7H/V55+/w+iSda8+fyb/xh8YgHIVlyGkKkZAWL7D/2nnQH4NHavvfCfoAFQBZQZAFNEhmZMQ9AxTVIrAPGQWMET0DtTAAAAAElFTkSuQmCC", "dragon_breath": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAKlBMVEUAAAD26u7U5ffu0uazz+zMr6XencXNdaTUbUldj8LFSIOpRyWsLHuXNxZfoybVAAAAAXRSTlMAQObYZgAAAEpJREFUeNpjwAo4uqEM1VAHCMN7L5TBspIByjgJZeicmQCmmUpqIHLqXmnmE8AMN2NjMMM92RDCmGYsKAZmcCYKZkK0z5w5AclmALhAD/gCXSQKAAAAAElFTkSuQmCC", "blaze_powder": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAATlBMVEUAAACVMwD/owD//7X//jHKjAn/4AD/ywDNVgD7jAD/2EL4owDKdgD/2UL7vzHqigD/6k3/30bIYQDSgAPnhQCoSQCoTwDNZQCrPgD//24XhfpfAAAAAXRSTlMAQObYZgAAAGZJREFUeNoFwYmBgkAAALHMroD3nx9i/42aAAAABABoBgARBOgUaAQIIUBoFED30JgBmqlXSwL9/PZqW9bZHjS+lnUuc5zGLdDcPtfz9j0u1yPQR+ft+f+3PwKk5/HYjwBQFQAAeAPPZwJwf+Cq8QAAAABJRU5ErkJggg==", "b_grass_block_top": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAA8UlEQVR42gUAWW+CMPj7yXuZ0ylHOWwpR6EFC0ERh8gh+ELGEl9mwh8zEC9iv2eaVxwodpoPHxKvlJmeGVp3E4uHXah8xXJIGMbndsRf+gwrm8ooU7hm+pK5jQI/5mgODzI8P/XmrhIfsnR9Q4ckxwkx1ySIQT3WITepZuHfIWokA4ZPbri7WnLEiJVaB00+9wMaj1NvcFsUKkjjz/fSXscR74KJIcgLWRtzIF6bxmREMrDGfSUt7kjubSdNofCUiGaR/U0jqpzrjQTUrriSoeUi2rwk7QOqy2s73WOhJgnuTu4G7ANxrmksgv9dZ4WkeAPz+JNw8txdwAAAAABJRU5ErkJggg==", "b_stone_bricks": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAFVBMVEV/f394dnhqbWpaWVpjY2OcmZyLiYujkba6AAAAYklEQVR42lXOUQrEQAgE0Sob+/5HXjLDEvJQ8M+i+2obltIHj4Yt5WiFsEiLFNGwjlJQHEIdUD2XYb4yM/qsc8geTffC25At97pjFmtvDzhZESgPMVWKouOMuWnI+/9D/iE/bMYCbu05nvoAAAAASUVORK5CYII=", "b_iron_chain": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQUlEQVQ4y2NgQAKqOrb/kWmigGdA6n87l2AwBmkEYRCbaANgikmyFd3ZMFuRXUOWYVRxzRANRKrFAjIejYWhlJQBuqNf+GpHnDIAAAAASUVORK5CYII=", "b_redstone_torch": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR42mMYBTQEfxkY/iNjsgz4X17+/7+fHwUGbNjw///16+QbAMLrYV4gB0wtdfsf6qr3n+yAnF8f8N/JVIkiA+AuGBgv5Iab/bc1kKXMC9Z60pS5wFxLHK8BAFVXP1qI6bjtAAAAAElFTkSuQmCC"};
+const IM={};
+const load=()=>Promise.all(Object.keys(T).map(k=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=T[k]})));
+const W=128,H=72,S=2.4;
+function bgGui(x){x.fillStyle='#c6c6c6';x.fillRect(0,0,W,H)}
+function bgWorld(x){x.fillStyle='#9cc3f0';x.fillRect(0,0,W,H);x.fillStyle='#6a9a3a';x.fillRect(0,H-10,W,4);x.fillStyle='#7a5434';x.fillRect(0,H-6,W,6)}
+function slot(x,X,Y,s=16){x.fillStyle='#373737';x.fillRect(X-1,Y-1,s+2,1);x.fillRect(X-1,Y-1,1,s+2);x.fillStyle='#fff';x.fillRect(X,Y+s,s+1,1);x.fillRect(X+s,Y,1,s+1);x.fillStyle='#8b8b8b';x.fillRect(X,Y,s,s)}
+function it(x,k,X,Y,s=16){x.drawImage(IM[k],0,0,16,16,X,Y,s,s)}
+function tint(x,mask,col,X,Y,s=16){const c=document.createElement('canvas');c.width=c.height=16;const o=c.getContext('2d');o.drawImage(IM[mask],0,0,16,16,0,0,16,16);o.globalCompositeOperation='multiply';o.fillStyle=col;o.fillRect(0,0,16,16);o.globalCompositeOperation='destination-in';o.drawImage(IM[mask],0,0,16,16,0,0,16,16);x.drawImage(c,X,Y,s,s)}
+function pot(x,col,X,Y,s=16){tint(x,'potion_overlay',col,X,Y,s);it(x,'potion',X,Y,s)}
+function tx(x,t,X,Y,c='#404040',sz=7){x.font=sz+'px "Lucida Console",monospace';x.fillStyle=c;x.fillText(t,X,Y)}
+function hl(x,X,Y,s=16,c='#f2c94c'){x.strokeStyle=c;x.lineWidth=1;x.strokeRect(X-1.5,Y-1.5,s+3,s+3)}
+function bar(x,X,Y,w,f,col='#55ff55'){x.fillStyle='#000';x.fillRect(X,Y,w,2);x.fillStyle=col;x.fillRect(X,Y,Math.round(w*f),1)}
+function tip(x,X,Y,lines){const w=Math.max(...lines.map(l=>l[0].length))*4.2+8,h=lines.length*9+5;x.fillStyle='#100010';x.fillRect(X,Y,w,h);x.strokeStyle='#5000ff';x.strokeRect(X+1.5,Y+1.5,w-3,h-3);lines.forEach((l,i)=>tx(x,l[0],X+4,Y+10+i*9,l[1]||'#fff',6))}
+function cursor(x,X,Y){x.fillStyle='#fff';for(let i=0;i<7;i++)x.fillRect(X,Y+i,Math.min(i+1,4),1);x.fillStyle='#000';x.fillRect(X-1,Y,1,7)}
+function cross(x,X,Y){x.strokeStyle='#d02020';x.lineWidth=2;x.beginPath();x.moveTo(X,Y);x.lineTo(X+10,Y+10);x.moveTo(X+10,Y);x.lineTo(X,Y+10);x.stroke();x.lineWidth=1}
+function cauldron(x,col,X,Y,s){it(x,'cauldron',X,Y,s);x.fillStyle=col;x.fillRect(X+Math.round(s*3/16),Y+Math.round(s*3/16),Math.round(s*10/16),Math.max(2,Math.round(s*2/16)))}
+function timeline(x,Y,label,w,col,txt){tx(x,label,4,Y+6,'#404040',6);x.fillStyle='#555';x.fillRect(40,Y,84,7);x.fillStyle=col;x.fillRect(41,Y+1,w,5);tx(x,txt,44,Y+6,'#000',6)}
+
+function cloud(x,cx,cy,rx,ry,col,n=70,seed=7){let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;x.fillStyle=col;for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r());x.globalAlpha=.45+r()*.55;x.fillRect(Math.round(cx+Math.cos(a)*rx*d),Math.round(cy+Math.sin(a)*ry*d),2,2)}x.globalAlpha=1}
+function kettle(x,col,X,Y,s,level=3){it(x,'cauldron',X,Y,s);if(!level)return;const p=s/16;x.fillStyle=col;x.fillRect(X+2*p,Y+(9-level*2)*p,12*p,Math.max(2,2*p));x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+3*p,Y+(9-level*2)*p,3*p,Math.max(1,p))}
+function tipped(x,col,X,Y,s=16){it(x,'tipped_arrow_base',X,Y,s);tint(x,'tipped_arrow_head',col,X,Y,s)}
+function lv(x,X,Y,n,col){for(let i=0;i<3;i++){x.fillStyle=i<n?col:'#555';x.fillRect(X+i*7,Y,6,4)}}
+function fires(x,X,Y,n,s=15,soul=false){for(let i=0;i<n;i++)it(x,soul?'soul_campfire':'campfire',X+i*s,Y,s)}
+function vIron(x,col,X,Y,w,h){x.fillStyle='#2e2e2e';x.fillRect(X,Y,w,h);x.fillStyle='#4e4e4e';x.fillRect(X+2,Y+4,w-4,h-6);x.fillStyle='#626262';x.fillRect(X+2,Y+4,w-4,2);
+ x.fillStyle=col;x.fillRect(X+3,Y+1,w-6,3);x.fillStyle='rgba(255,255,255,.4)';x.fillRect(X+6,Y+1,9,1);
+ x.fillStyle='#2e2e2e';[X,X+w/2-3,X+w-5].forEach(l=>x.fillRect(l,Y+h,5,3));x.fillStyle='rgba(0,0,0,.18)';x.fillRect(X+w/2,Y+6,1,h-8)}
+function vCopper(x,col,X,Y,w,h){x.fillStyle='#7a3e2a';x.fillRect(X,Y,w,h);x.fillStyle='#b4684d';x.fillRect(X+2,Y+2,w-4,h-4);x.fillStyle='#e0855a';x.fillRect(X+2,Y+3,w-4,2);x.fillRect(X+2,Y+h-9,w-4,2);
+ x.fillStyle='#5a2a1a';for(let i=X+5;i<X+w-4;i+=7){x.fillRect(i,Y+7,1,1);x.fillRect(i,Y+h-5,1,1)}
+ x.fillStyle=col;x.fillRect(X+3,Y,w-6,2);x.fillStyle='#7a3e2a';x.fillRect(X-4,Y+7,4,2);x.fillRect(X-4,Y+7,2,8);x.fillRect(X+w,Y+7,4,2);x.fillRect(X+w+2,Y+7,2,8)}
+function vPot(x,col,X,Y,w,h){x.fillStyle='#1f1f1f';x.beginPath();x.ellipse(X+w/2,Y+h/2+1,w/2,h/2,0,0,6.283);x.fill();
+ x.fillStyle='#363636';x.beginPath();x.ellipse(X+w/2-w/6,Y+h/2-2,w/6,h/6,0,0,6.283);x.fill();
+ x.fillStyle='#2c2c2c';x.fillRect(X+4,Y-1,w-8,4);x.fillStyle=col;x.fillRect(X+6,Y,w-12,2);
+ x.fillStyle='#1f1f1f';[X+7,X+w/2-1,X+w-10].forEach(l=>x.fillRect(l,Y+h-1,3,5));
+ x.strokeStyle='#8a5a2b';x.lineWidth=2;x.beginPath();x.moveTo(X+w-14,Y+1);x.lineTo(X+w,Y-13);x.stroke();x.lineWidth=1}
+function topGrid(x,col,X,Y,s,seams){x.fillStyle='#2e2e2e';x.fillRect(X,Y,s,s);x.fillStyle=col;x.fillRect(X+2,Y+2,s-4,s-4);
+ if(seams){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X+s/2,Y+2,1,s-4);x.fillRect(X+2,Y+s/2,s-4,1)}x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X+4,Y+4,5,1)}
+function arrowR(x,X,Y){tx(x,'→',X,Y,'#203040',9)}
+function bubbles(x,X,Y,col){x.fillStyle=col;[[0,0],[5,-4],[10,-1],[3,-8],[12,-7]].forEach(([a,b])=>{x.globalAlpha=.8;x.fillRect(X+a,Y+b,2,2)});x.globalAlpha=1}
+const C={speed:'#33ebff',fire:'#ff9900',heal:'#f82423',water:'#385dc6',regen:'#cd5cab',strength:'#ffc700',poison:'#87a363',awk:'#385dc6',slow:'#8bafe0',night:'#1f1fa1',jump:'#fdff84',weak:'#484d48',haste:'#d9c043',dolph:'#88a3be'};
+const LIST=[C.speed,C.fire,C.heal,C.regen,C.strength,C.poison,C.slow,C.night,C.jump,C.weak,C.haste,C.dolph,C.water,C.speed,C.regen,C.heal,C.poison,C.fire];
+function book(x,X=6,Y=4,w=116,h=54){x.fillStyle='#6b3e1e';x.fillRect(X-2,Y-2,w+4,h+4);x.fillStyle='#f3e6c8';x.fillRect(X,Y,w/2-1,h);x.fillRect(X+w/2+1,Y,w/2-1,h);x.fillStyle='#d9c79e';x.fillRect(X+w/2-1,Y,2,h)}
+function page(x,X,Y,w,h){x.fillStyle='#6b3e1e';x.fillRect(X-2,Y-2,w+4,h+4);x.fillStyle='#f3e6c8';x.fillRect(X,Y,w,h)}
+function line(x,X,Y,w,c='#9b8a6a'){x.fillStyle=c;x.fillRect(X,Y,w,1)}
+function chain(x,X,Y,steps,s=10){let cx=X;steps.forEach((st,i)=>{if(i){tx(x,'→',cx,Y+s-2,'#5a4020',6);cx+=7}
+ if(st[0]==='p')pot(x,st[1],cx,Y,s);else it(x,st[1],cx,Y,s);cx+=s+1})}
+function q(x,X,Y,s=10){x.fillStyle='#8b8b8b';x.fillRect(X,Y,s,s);tx(x,'?',X+s/2-2,Y+s-2,'#fff',7)}
+function grey(x,X,Y,s){x.fillStyle='rgba(198,198,198,.7)';x.fillRect(X,Y,s,s)}
+function gridPots(x,X,Y,mode){for(let i=0;i<18;i++){const gx=X+(i%6)*13,gy=Y+Math.floor(i/6)*13;slot(x,gx,gy,11);const known=i%3!==2;
+ if(mode==='q'&&!known)q(x,gx,gy,11);else{pot(x,LIST[i],gx,gy,11);if(mode==='g'&&!known)grey(x,gx,gy,11)}}}
+function ling(x,col,X,Y,s=16){tint(x,'potion_overlay',col,X,Y,s);it(x,'lingering_potion',X,Y,s)}
+function bt(x,k,X,Y,s=16){x.drawImage(IM['b_'+k],0,0,16,16,X,Y,s,s);if(k==='grass_block_top'){x.globalCompositeOperation='multiply';x.fillStyle='#7fb238';x.fillRect(X,Y,s,s);x.globalCompositeOperation='source-over'}}
+function px(x,map,pal,X,Y,p){map.forEach((row,r)=>{for(let c=0;c<row.length;c++){const k=row[c];if(k==='.'||!pal[k])continue;x.fillStyle=pal[k];x.fillRect(X+c*p,Y+r*p,p,p)}})}
+function glint(x,X,Y,s){const c=document.createElement('canvas');c.width=c.height=16;const o=c.getContext('2d');
+ for(let i=-16;i<32;i+=6){o.fillStyle='rgba(190,120,255,.55)';o.beginPath();o.moveTo(i,0);o.lineTo(i+3,0);o.lineTo(i+3-16,16);o.lineTo(i-16,16);o.fill()}
+ o.globalCompositeOperation='destination-in';o.drawImage(IM['lingering_potion'],0,0);x.drawImage(c,X,Y,s,s)}
+function smoke(x,X,Y,col,h=26,seed=3){let s=seed;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<26;i++){const t=r();x.globalAlpha=.85-t*.7;x.fillStyle=i%4?col:'#e8e8e8';
+ x.fillRect(Math.round(X+(r()-.5)*(6+t*14)+Math.sin(t*6)*3),Math.round(Y-t*h),2,2)}x.globalAlpha=1}
+function ok(x,X,Y){x.strokeStyle='#2a9a2a';x.lineWidth=2;x.beginPath();x.moveTo(X,Y+3);x.lineTo(X+2,Y+6);x.lineTo(X+7,Y);x.stroke();x.lineWidth=1}
+function no(x,X,Y){x.strokeStyle='#d02020';x.lineWidth=2;x.beginPath();x.moveTo(X,Y);x.lineTo(X+6,Y+6);x.moveTo(X+6,Y);x.lineTo(X,Y+6);x.stroke();x.lineWidth=1}
+function ground(x,y=60){for(let i=0;i<8;i++){bt(x,'grass_block_top',i*16,y,16)}x.fillStyle='rgba(0,0,0,.15)';x.fillRect(0,y,W,1);x.fillStyle='#c6c6c6';x.fillRect(0,63,W,9)}
+function topGrass(x){for(let i=0;i<8;i++)for(let j=0;j<4;j++)bt(x,'grass_block_top',i*16,j*16,16);x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<W;i+=4)x.fillRect(i,0,1,64);for(let j=0;j<64;j+=4)x.fillRect(0,j,W,1)}
+function ring(x,cx,cy,r,col){x.strokeStyle=col;x.setLineDash([2,2]);x.beginPath();x.arc(cx,cy,r,0,6.283);x.stroke();x.setLineDash([])}
+function person(x,X,Y,col,head='#c8996b'){x.fillStyle=head;x.fillRect(X,Y,4,4);x.fillStyle=col;x.fillRect(X,Y+4,4,6);x.fillStyle='#3a3a7a';x.fillRect(X,Y+10,4,5)}
+function zombie(x,X,Y){x.fillStyle='#4f8a3c';x.fillRect(X,Y,4,4);x.fillRect(X+4,Y+5,4,2);x.fillStyle='#2f8a8a';x.fillRect(X,Y+4,4,6);x.fillStyle='#4a3a8a';x.fillRect(X,Y+10,4,5)}
+function wolf(x,X,Y){x.fillStyle='#e8e4dc';x.fillRect(X,Y+4,10,4);x.fillRect(X+8,Y+1,4,4);x.fillRect(X+1,Y+8,2,3);x.fillRect(X+7,Y+8,2,3);x.fillStyle='#c02020';x.fillRect(X+7,Y+4,2,1)}
+function boxBlock(x,X,Y,col){x.fillStyle='#3a3a3a';x.fillRect(X,Y,16,16);x.fillStyle='#6a6a6a';x.fillRect(X+1,Y+3,14,12);x.fillStyle='#8a8a8a';x.fillRect(X+1,Y+3,14,2);x.fillStyle=col;x.fillRect(X+3,Y+1,10,2)}
+const FLASK=["......cccc......","......cccc......",".....gwwwwg.....","......gLLg......","....pppppppp....","......gLLg......","....gglLLlgg....","...glLLLLLLLg...","..glLLLLLLLLLg..",".glLLLLLLLLLLLg.",".gLLLLLLLLLLLLg.",".gLLLLLLLLLLLLg.",".gLLLLLLLLLLLLg.","..gLLLLLLLLLLg..","...ggLLLLLLgg...",".....gggggg....."];
+const HANG=[".......cc.......",".......cc.......",".......cc.......","......hhhh......",".....hooooh.....","....hoOoOoOh....","...hoooooooooh..","...hooOooOooOh..","...hoooooooooh..","...hhhhhhhhhhh..","....heeEeeEeh...",".....heeeeeh....","......hhhhh.....","................","................","................"];
+const TRIPOD=["................","................","...bbbbbbbbbb...","..bBBBBBBBBBBb..","..beeEeeEeeEeb..","...bBBBBBBBBb...","....bbbbbbbb....",".....l..l..l....","....l...l...l...","....l...l...l...","...l....l....l..","...l....l....l..","..l.....l.....l.","..l.....l.....l.","................","................"];
+const URN=["................",".....kkkkkk.....","....kggggggk....","....kggggggk....",".....kKKKKk.....","....kKKKKKKk....","...kKKaKKaKKk...","...kKKKKKKKKk...","...kKaKKKKaKk...","...kKKKKKKKKk...","....kKKKKKKk....",".....kKKKKk.....","....kkkkkkkk....","....kKKKKKKk....","....kkkkkkkk....","................"];
+function hang(x,col,X,Y,p=2){px(x,HANG,{c:'#3b3f45',h:'#7a3e2a',o:'#c0703f',O:'#3a1c10',e:col,E:'#ffb040'},X,Y,p)}
+function tripod(x,col,X,Y,p=2){px(x,TRIPOD,{b:'#6a4a10',B:'#c9a23a',e:col,E:'#ff9030',l:'#3b3f45'},X,Y,p)}
+function urn(x,col,X,Y,p=2){px(x,URN,{k:'#1e1a22',K:'#3b3540',a:'#a77be8',g:col},X,Y,p)}
+function bigFlask(x,col,X,Y,p=2){px(x,FLASK,{c:'#8a5a2b',g:'#5a6a80',w:'#cfe0ee',L:col,l:'#ffffffaa',p:'#8a3fd0'},X,Y,p)}
+function gen(x,col,X,Y,smk=true){boxBlock(x,X,Y,col);if(smk)smoke(x,X+8,Y,col,22)}
+
+const D={
+ VA(x){bgGui(x);ling(x,C.regen,12,18,20);tx(x,'běžný',10,48,'#404040',6);arrowR(x,40,32);ling(x,C.regen,58,6,40);glint(x,58,6,40);
+  tip(x,36,46,[['Mohutný doznívající','#ffaa00']]);tx(x,'jméno + třpyt jako očarovaný',4,70,'#404040',6)},
+ VB(x){bgGui(x);ling(x,C.regen,12,18,20);tx(x,'běžný',10,48,'#404040',6);arrowR(x,40,32);bigFlask(x,C.regen,62,8,3);
+  tx(x,'větší baňka se šňůrkou',4,70,'#404040',6)},
+ VC(x){bgGui(x);ling(x,C.regen,12,18,20);tx(x,'běžný',10,48,'#404040',6);arrowR(x,40,32);slot(x,62,10,40);ling(x,C.regen,62,10,40);it(x,'dragon_breath',86,34,18);
+  tx(x,'značka dračího dechu v rohu',4,70,'#404040',6)},
+ MA(x){topGrass(x);cloud(x,30,30,10,10,C.regen,60,3);cloud(x,88,30,22,22,C.regen,170,9);ring(x,30,30,12,'#fff');ring(x,88,30,24,'#fff');
+  tx(x,'3 bl · 30 s',8,60,'#fff',6);tx(x,'6 bl · 60 s',70,60,'#fff',6);x.fillStyle='#c6c6c6';x.fillRect(0,64,W,8);tx(x,'2× větší a 2× déle',4,70,'#404040',6)},
+ MB(x){topGrass(x);tx(x,'0 s',24,7,'#fff',6);tx(x,'15 s',56,7,'#fff',6);tx(x,'30 s',90,7,'#fff',6);
+  [[9,0],[6,1],[3,2]].forEach(([r,i])=>cloud(x,30+i*32,22,r,r*.6,C.regen,8+r*5,i+2));[0,1,2].forEach(i=>cloud(x,30+i*32,47,9,5.4,C.regen,52,i+5));
+  tx(x,'běžný',2,25,'#fff',5);tx(x,'nový',2,50,'#fff',5);x.fillStyle='#c6c6c6';x.fillRect(0,64,W,8);tx(x,'nezmenšuje se, celých 30 s',4,70,'#404040',6)},
+ MC(x){bgGui(x);cloud(x,20,20,12,8,C.regen,60,4);timeline(x,10,'běžný',21,C.regen,'11 s');timeline(x,26,'nový',82,C.regen,'45 s');
+  tx(x,'kdo vejde do mraku, dostane',4,48,'#404040',6);tx(x,'celou délku lektvaru, ne ¼',4,57,'#404040',6);tx(x,'plná délka účinku',4,70,'#404040',6)},
+ KA(x){bgWorld(x);for(let i=0;i<8;i++)bt(x,'stone_bricks',i*16,0,16);bt(x,'iron_chain',56,14,16);hang(x,C.regen,48,24,2);smoke(x,64,30,C.regen,20,5);ground(x);
+  tx(x,'visí ze stropu jako lucerna',4,70,'#203040',6)},
+ KB(x){bgWorld(x);ground(x,58);tripod(x,C.regen,48,30,2);smoke(x,64,36,C.regen,30,6);tx(x,'stojí na zemi, žhavá miska',4,70,'#203040',6)},
+ KC(x){bgWorld(x);ground(x,58);urn(x,C.regen,48,30,2);smoke(x,64,34,C.regen,30,7);tx(x,'kamenná urna s ametysty',4,70,'#203040',6)},
+ PA(x){bgGui(x);gen(x,C.regen,90,30);[[0,'p'],[1,'s'],[2,'l']].forEach(([i,k])=>{const X=8+i*20;if(k==='p')pot(x,C.regen,X,14);else if(k==='s'){tint(x,'potion_overlay',C.regen,X,14);it(x,'splash_potion',X,14)}else ling(x,C.regen,X,14);ok(x,X+4,34)});
+  lv(x,8,50,3,C.regen);tx(x,'až 3 lahve',32,54,'#404040',6);tx(x,'jakýkoli lektvar',4,70,'#404040',6)},
+ PB(x){bgGui(x);gen(x,C.regen,90,30);pot(x,C.regen,8,14);no(x,12,36);tint(x,'potion_overlay',C.regen,28,14);it(x,'splash_potion',28,14);no(x,32,36);ling(x,C.regen,48,14);ok(x,52,34);
+  tx(x,'mrak = doznívající',8,54,'#404040',6);tx(x,'jen doznívající',4,70,'#404040',6)},
+ PC(x){bgGui(x);gen(x,C.regen,96,30);slot(x,14,14);pot(x,C.regen,14,14);tx(x,'lektvar',8,42,'#404040',6);slot(x,50,14);it(x,'blaze_powder',50,14);tx(x,'palivo',46,42,'#404040',6);
+  x.fillStyle='#555';x.fillRect(50,34,16,3);x.fillStyle='#ff9020';x.fillRect(50,34,10,3);tx(x,'lektvar + ohnivý prach',4,70,'#404040',6)},
+ DA(x){topGrass(x);boxBlock(x,56,24,C.regen);cloud(x,64,32,18,18,C.regen,120,4);ring(x,64,32,17,'#fff');tx(x,'4 bl',86,14,'#fff',6);
+  x.fillStyle='#c6c6c6';x.fillRect(0,64,W,8);tx(x,'pevně 4 bloky · lahev 2 min',4,70,'#404040',6)},
+ DB(x){topGrass(x);[[6,1],[12,2],[18,3]].forEach(([r,n],i)=>{const cx=[18,52,100][i];cloud(x,cx,30,r,r,C.regen,20+r*6,i+3);ring(x,cx,30,r,'#fff');tx(x,n+'×',cx-4,60,'#fff',6);it(x,'potion',cx-4,26,8)});
+  x.fillStyle='#c6c6c6';x.fillRect(0,64,W,8);tx(x,'víc lahví = větší dosah',4,70,'#404040',6)},
+ DC(x){topGrass(x);boxBlock(x,40,24,C.regen);ring(x,48,32,8,'#fff');ring(x,48,32,16,'#fff');ring(x,48,32,24,'#ffe066');cursor(x,58,34);
+  tx(x,'2 bl  2 min',84,18,'#fff',5);tx(x,'4 bl  1 min',84,30,'#fff',5);tx(x,'6 bl  30 s',84,42,'#ffe066',5);x.fillStyle='#c6c6c6';x.fillRect(0,64,W,8);tx(x,'dosah přepneš klikem',4,70,'#404040',6)},
+ NA(x){bgWorld(x);ground(x,58);gen(x,C.regen,56,42);cloud(x,64,44,52,10,C.regen,90,4);person(x,20,43,'#3a7ac8');wolf(x,36,47);zombie(x,90,43);
+  [[20,32],[38,36],[90,32]].forEach(([a,b])=>ok(x,a,b));tx(x,'na všechny – buff i past',4,70,'#203040',6)},
+ NB(x){bgWorld(x);ground(x,58);gen(x,C.regen,56,42);cloud(x,64,44,52,10,C.regen,90,4);person(x,20,43,'#3a7ac8');wolf(x,36,47);zombie(x,90,43);
+  ok(x,20,32);ok(x,38,36);no(x,91,33);tx(x,'jen hráči a ochočená zvířata',4,70,'#203040',6)},
+ NC(x){bgWorld(x);ground(x,58);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(63,4,1,54);
+  boxBlock(x,24,42,C.regen);cloud(x,32,44,26,9,C.regen,50,4);person(x,8,43,'#3a7ac8');zombie(x,50,43);ok(x,8,32);no(x,51,33);tx(x,'regenerace',8,12,'#203040',6);
+  boxBlock(x,88,42,C.poison);cloud(x,96,44,26,9,C.poison,50,6);person(x,72,43,'#3a7ac8');zombie(x,114,43);no(x,73,33);ok(x,114,32);tx(x,'jed',90,12,'#203040',6);
+  tx(x,'podle lektvaru: dobré hráčům',4,70,'#203040',6)},
+ RA(x){bgWorld(x);ground(x,58);gen(x,C.regen,56,42);tx(x,'kouří, dokud má lektvar',22,20,'#203040',6);tx(x,'pořád zapnutá',4,70,'#203040',6)},
+ RB(x){bgWorld(x);ground(x,58);gen(x,C.regen,24,42);tx(x,'bez signálu',12,14,'#203040',6);boxBlock(x,88,42,C.regen);bt(x,'redstone_torch',104,40,16);tx(x,'signál = stop',70,14,'#203040',6);
+  tx(x,'redstone ji vypne',4,70,'#203040',6)},
+ RC(x){bgWorld(x);ground(x,58);gen(x,C.regen,20,42,false);person(x,52,43,'#3a7ac8');tx(x,'daleko',44,32,'#203040',6);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(63,4,1,54);
+  gen(x,C.regen,80,42);person(x,102,43,'#3a7ac8');tx(x,'do 8 bl',96,32,'#203040',6);tx(x,'jen když je hráč blízko',4,70,'#203040',6)}};
+
+const SECTIONS=[
+ ['V','A · Silnější doznívající – jak se pozná',[['A','Jméno a třpyt','vanilla lahev, jméno „Mohutný doznívající…“ a třpyt jako očarovaný předmět',['+ žádná nová textura, hned je to vidět','− třpyt mají i jiné věci']],
+  ['B','Nová baňka','větší kulatá baňka se šňůrkou v barvě dračího dechu',['+ na první pohled jiná věc','− nová textura pro každý obal']],
+  ['C','Značka v rohu','vanilla lahev a v rohu malý dračí dech, jako přimíchaný lektvar',['+ ladí s mícháním ve stojanu','− malá, snadno přehlédnutelná']]]],
+ ['M','A · Co dělá silnější mrak',[['A','2× větší a 2× déle','mrak má poloměr 6 bloků místo 3 a vydrží 60 s místo 30 s (tvůj původní nápad)',['+ jasné a jednoduché','− jen „víc“ téhož']],
+  ['B','Nezmenšuje se','stejná velikost jako běžný, ale nezmenšuje se, když z něj někdo bere, a drží celých 30 s',['+ spolehlivý mrak pro víc lidí','− menší plocha']],
+  ['C','Plná délka účinku','kdo vejde do mraku, dostane celou délku lektvaru (běžný mrak dá jen ¼)',['+ mrak je pak opravdu užitečný','− silné, hlavně u negativních lektvarů']]]],
+ ['K','B · Kadidelnice – vzhled a recept',[['A','Závěsná','měděná kadidelnice na řetězu, visí ze stropu nebo stojí jako lucerna · recept: měděný ingot ×4, železný řetěz, ohnivý prach',['+ vypadá jako opravdová kadidelnice','− musí mít kam viset']],
+  ['B','Miska na trojnožce','mosazná miska se žhavými uhlíky na nožkách · recept: měděný ingot ×3, železné mříže ×2, táborák',['+ jasně „něco tu hoří“','− větší, zabere místo']],
+  ['C','Kamenná urna','urna z leštěného černokamene s ametysty · recept: leštěný černokámen ×4, ametystový střep ×2, ohnivý prach',['+ ladí s alchymií a koncem hry','− tmavá, méně nápadná']]]],
+ ['P','B · Čím ji naplníš',[['A','Jakýkoli lektvar','klikneš pitným, vrhacím i doznívajícím lektvarem, až 3 lahve stejného druhu',['+ nejjednodušší, bere vše','− doznívající nemá výhodu']],
+  ['B','Jen doznívající','do kadidelnice jde jen doznívající lektvar – mrak dělá z mraku',['+ dává smysl, propojí s A','− dražší, hráč musí mít dračí dech']],
+  ['C','Lektvar + palivo','lektvar dává efekt, ohnivý prach hoří jako palivo; bez paliva nekouří',['+ jako stojan, dá se šetřit','− další věc k doplňování']]]],
+ ['D','B · Dosah a trvání',[['A','Pevně 4 bloky','vždy koule 4 bloky, jedna lahev vydrží 2 minuty',['+ jednoduché','− nedá se přizpůsobit']],
+  ['B','Podle lahví','1 lahev = 2 bloky, 2 lahve = 4 bloky, 3 lahve = 6 bloků; každá lahev 1 minuta',['+ víc lektvaru = víc užitku','− na velký dosah 3 lahve']],
+  ['C','Přepneš klikem','prázdnou rukou přepínáš 2 / 4 / 6 bloků; větší dosah spálí lahev rychleji (2 min / 1 min / 30 s)',['+ ty rozhodneš: malý a dlouho, nebo velký a krátce','− o krok víc ovládání']]]],
+ ['N','B · Na koho působí',[['A','Na všechny','na hráče i moby, jako mrak doznívajícího lektvaru',['+ buff i past jedním blokem','− jed v základně otráví i tebe']],
+  ['B','Hráči a ochočení','jen na hráče a ochočená zvířata (vlci, kočky, koně…)',['+ bezpečný buff pro základnu','− nedá se použít jako past']],
+  ['C','Podle lektvaru','dobré lektvary jen hráčům a ochočeným, špatné (jed, slabost…) jen nepřátelským mobům',['+ chytré, buff i obrana','− hráč neovlivní výjimky']]]],
+ ['R','B · Zapnutí a vypnutí',[['A','Pořád zapnutá','kouří, dokud má lektvar',['+ nic k nastavování','− lektvar se pálí i když nikdo není doma']],
+  ['B','Redstone ji vypne','redstone signál (páka, tlačítko, deska) ji zastaví a lektvar se nepálí',['+ ovládání jako u násypky','− musíš ji zapojit']],
+  ['C','Jen když je hráč blízko','sama se zapne, když je hráč do 8 bloků',['+ šetří lektvar bez práce','− nehodí se jako past na moby']]]]];
+
+const pick={};
+function update(){document.getElementById('pickTxt').textContent='Výpary '+SECTIONS.map(([k])=>k+'-'+(pick[k]||'?')).join(' ')}
+function scene(fn){const c=document.createElement('canvas');c.width=W;c.height=H;c.style.width=W*S+'px';c.style.height=H*S+'px';const x=c.getContext('2d');x.imageSmoothingEnabled=false;D[fn](x);return c}
+load().then(()=>{const root=document.getElementById('sections');
+ SECTIONS.forEach(([k,title,vars])=>{const h=document.createElement('h2');h.innerHTML='<span class="k">'+k+'</span>'+title;root.append(h);
+  const row=document.createElement('div');row.className='row';root.append(row);
+  vars.forEach(([v,name,desc,pm])=>{const d=document.createElement('div');d.className='card';d.innerHTML='<div class="lbl"><b>'+v+'</b>'+name+'</div>';d.append(scene(k+v));
+   d.insertAdjacentHTML('beforeend','<div class="pm">'+desc+'<br><span class="p">'+pm[0]+'</span><br><span class="m">'+pm[1]+'</span></div>');
+   d.onclick=()=>{row.querySelectorAll('.card').forEach(e=>e.classList.remove('on'));d.classList.add('on');pick[k]=v;update()};row.append(d)})});
+ update()});
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('pickTxt').textContent);
+</script></body></html>
