@@ -47,6 +47,7 @@ public final class AlchemyClientTest implements FabricClientGameTest {
             stand(context, world);
             pouch(context, world);
             animals(context, world);
+            creativeTab(context);
         }
     }
 
@@ -202,7 +203,7 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         });
         context.waitTicks(5);
         context.takeScreenshot("stand-chain");
-        context.setScreen(() -> null);
+        context.runOnClient(client -> client.player.closeContainer());
     }
 
     /** A gold pouch with the Self-drinking plan on its Rescue tab. */
@@ -232,6 +233,36 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         });
         context.waitTicks(5);
         context.takeScreenshot("pouch-rescue");
+        // Closed as Esc would, so the server closes the pouch too and does not shut a later screen.
+        context.runOnClient(client -> client.player.closeContainer());
+    }
+
+    /** The "Meow – Alchemy" tab opens and holds the mod's items and its potions, the animal ones included. */
+    private static void creativeTab(ClientGameTestContext context) {
+        context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_E);
+        context.waitForScreen(net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class);
+        context.runOnClient(client -> {
+            var screen = (net.fabricmc.fabric.api.client.creativetab.v1.FabricCreativeModeInventoryScreen) client.gui.screen();
+            var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.getValue(AlchemyCreativeTab.TAB);
+            int page = screen.getPage(tab);
+            if (page < 0) throw new AssertionError("The alchemy tab has no page");
+            screen.switchToPage(page);
+            screen.setSelectedTab(tab);
+            if (screen.getSelectedTab() != tab) throw new AssertionError("Cannot open the alchemy tab");
+            var items = tab.getDisplayItems();
+            if (items.stream().noneMatch(stack -> stack.is(dev.meow.alchemy.flask.AlchemyFlask.ITEM)))
+                throw new AssertionError("No flask in the alchemy tab");
+            var henForm = PotionContents.createItemStack(Items.POTION, net.minecraft.core.registries.BuiltInRegistries.POTION.get(MeowAlchemy.id("hen_form")).orElseThrow());
+            if (items.stream().noneMatch(stack -> ItemStack.isSameItemSameComponents(stack, henForm)))
+                throw new AssertionError("No hen potion in the alchemy tab");
+        });
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            if (!(client.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen))
+                throw new AssertionError("The creative inventory closed: " + client.gui.screen());
+        });
+        context.takeScreenshot("creative-tab");
         context.setScreen(() -> null);
     }
 
