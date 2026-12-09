@@ -80,7 +80,7 @@ for name, data in sorted(recipes.items()):
     (OUT / f"{name}.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 EN = {"potion": "Potion of {}", "splash_potion": "Splash Potion of {}", "lingering_potion": "Lingering Potion of {}", "tipped_arrow": "Arrow of {}"}
-CS = {"potion": "Lektvar {}", "splash_potion": "Vrhací lektvar {}", "lingering_potion": "Přetrvávající lektvar {}", "tipped_arrow": "Šíp {}"}
+CS = {"potion": "Lektvar {}", "splash_potion": "Vrhací lektvar {}", "lingering_potion": "Doznívající lektvar {}", "tipped_arrow": "Šíp {}"}
 for lang, fmt, col in (("en_us", EN, 4), ("cs_cz", CS, 5)):
     path = RES / f"assets/meow_alchemy/lang/{lang}.json"
     data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}

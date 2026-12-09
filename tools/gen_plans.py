@@ -17,7 +17,7 @@ PLANS = {
                      "Adds 9 slots next to the stand", "Přidá 9 slotů vedle stojanu"),
     "strong_plan": (["DDD", "PGP", " A "], {"D": "minecraft:glowstone_dust", "P": "minecraft:paper", "G": "minecraft:glowstone", "A": "minecraft:amethyst_shard"},
                     "Potency Plan", "Plánek: Silnější",
-                    "Glowstone on a level II potion makes level III", "Světitkámen na lektvar II udělá úroveň III"),
+                    "Glowstone on a level II potion makes level III", "Světlitový prášek na lektvar II udělá úroveň III"),
     "fast_plan": (["BBB", "PRP", " D "], {"B": "minecraft:blaze_powder", "P": "minecraft:paper", "R": "minecraft:blaze_rod", "D": "minecraft:redstone"},
                   "Quick Brew Plan", "Plánek: Rychlé vaření",
                   "Brews twice as fast, uses twice the fuel", "Vaří 2× rychleji, spálí 2× víc paliva"),
@@ -47,7 +47,7 @@ EXTRA = {
     "cs_cz": {
         "item.minecraft.potion.effect.meow_alchemy.mixed": "Smíchaný lektvar",
         "item.minecraft.splash_potion.effect.meow_alchemy.mixed": "Smíchaný vrhací lektvar",
-        "item.minecraft.lingering_potion.effect.meow_alchemy.mixed": "Smíchaný přetrvávající lektvar",
+        "item.minecraft.lingering_potion.effect.meow_alchemy.mixed": "Smíchaný doznívající lektvar",
         "item.minecraft.tipped_arrow.effect.meow_alchemy.mixed": "Šíp smíchaných efektů",
         "gui.meow_alchemy.plan.empty": "Místo na plánek: %s",
         "gui.meow_alchemy.plan.insert": "Klikni plánkem a vlož ho",
