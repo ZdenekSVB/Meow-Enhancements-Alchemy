@@ -2,6 +2,15 @@
   "required": true,
   "package": "dev.meow.alchemy.mixin.client",
   "compatibilityLevel": "JAVA_25",
-  "client": ["PouchScrollMixin", "PouchKeyMixin", "CoatingBarMixin"],
-  "injectors": {"defaultRequire": 1}
+  "client": [
+    "PouchScrollMixin",
+    "PouchKeyMixin",
+    "CoatingBarMixin",
+    "AnimalFormRenderMixin",
+    "WalkAnimationAccessor",
+    "FormPlayerStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

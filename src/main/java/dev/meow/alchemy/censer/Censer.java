@@ -117,9 +117,11 @@ public final class Censer {
 
     public static boolean isFuel(ItemStack stack) { return stack.is(Items.BLAZE_POWDER); }
 
-    /** Whether the effect is for this entity: "by potion" gives good effects to players and tamed animals, bad ones to monsters. */
+    /** Whether the effect is for this entity: "by potion" gives good effects to players and tamed animals, bad ones to monsters, animal potions to animals. */
     public static boolean targets(MobEffectInstance effect, LivingEntity target, int mode) {
         if (mode == TARGETS_EVERYONE) return true;
+        // Animal potions are for animals: a censer does not turn its owner into a hen.
+        if (dev.meow.alchemy.animal.AnimalPotions.isAnimalEffect(effect.getEffect())) return target instanceof net.minecraft.world.entity.animal.Animal;
         if (effect.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) return target instanceof Enemy;
         return target instanceof Player || target instanceof OwnableEntity owned && owned.getOwnerReference() != null;
     }

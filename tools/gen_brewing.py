@@ -25,6 +25,16 @@ POTIONS = [
     ("hunger", "rotten_flesh", True, True, "Hunger", "hladu"),
     ("darkness", "echo_shard", True, False, "Darkness", "temnoty"),
 ]
+# Potions for animals (dev.meow.alchemy.animal.AnimalPotions): id, reagent, has long, needed mod or None, English, Czech.
+ANIMAL = [
+    ("growth", "bone_meal", False, None, "Growth", "růstu"),
+    ("fertility", "wheat", False, None, "Fertility", "plodnosti"),
+    ("youth", "golden_dandelion", True, None, "Youth", "omlazení"),
+    ("hen_form", "feather", True, None, "Hen Form", "proměny ve slepici"),
+    ("rabbit_form", "rabbit_hide", True, None, "Rabbit Form", "proměny v králíka"),
+    ("parrot_form", "wheat_seeds", True, None, "Parrot Form", "proměny v papouška"),
+    ("sex_change", "chorus_fruit", False, "meow_genetics", "Sex Change", "změny pohlaví"),
+]
 # Vanilla Potion of Luck exists but has no recipe.
 VANILLA = [("minecraft:luck", "emerald")]
 
@@ -72,6 +82,12 @@ for pid, reagent, has_long, has_strong, _, _ in POTIONS:
     add_line(base, reagent, variants)
 for potion, reagent in VANILLA:
     add_line(potion, reagent, [])
+for pid, reagent, has_long, mod, _, _ in ANIMAL:
+    before = set(recipes)
+    add_line(f"meow_alchemy:{pid}", reagent, [("redstone", f"meow_alchemy:long_{pid}")] if has_long else [])
+    if mod:
+        for name in set(recipes) - before:
+            recipes[name]["fabric:load_conditions"] = [{"condition": "fabric:all_mods_loaded", "values": [mod]}]
 
 OUT.mkdir(parents=True, exist_ok=True)
 for old in OUT.glob("*.json"):
@@ -85,7 +101,7 @@ for lang, fmt, col in (("en_us", EN, 4), ("cs_cz", CS, 5)):
     path = RES / f"assets/meow_alchemy/lang/{lang}.json"
     data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     data = {k: v for k, v in data.items() if not k.startswith("item.minecraft.")}
-    for p in POTIONS:
+    for p in POTIONS + ANIMAL:
         for kind, pattern in fmt.items():
             data[f"item.minecraft.{kind}.effect.meow_alchemy.{p[0]}"] = pattern.format(p[col])
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

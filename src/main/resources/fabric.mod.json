@@ -20,6 +20,9 @@
     "java": ">=25",
     "fabric-api": "*"
   },
+  "suggests": {
+    "meow_genetics": "*"
+  },
   "mixins": [
     "meow_alchemy.mixins.json",
     {

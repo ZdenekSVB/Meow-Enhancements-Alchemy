@@ -19,6 +19,7 @@ public final class MeowAlchemy implements ModInitializer {
     @Override
     public void onInitialize() {
         AlchemyPotions.init();
+        dev.meow.alchemy.animal.AnimalPotions.init();
         StandPlan.register();
         AlchemyNotebook.init();
         dev.meow.alchemy.book.RecipeBook.init();

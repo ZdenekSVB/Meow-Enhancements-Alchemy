@@ -46,6 +46,7 @@ public final class AlchemyClientTest implements FabricClientGameTest {
             censer(context, world);
             stand(context, world);
             pouch(context, world);
+            animals(context, world);
         }
     }
 
@@ -232,6 +233,56 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         context.waitTicks(5);
         context.takeScreenshot("pouch-rescue");
         context.setScreen(() -> null);
+    }
+
+    /** A plain cow, a hen-cow and a rabbit-cow, then the player as a hen seen from the front. */
+    private static void animals(ClientGameTestContext context, TestSingleplayerContext world) {
+        int[] ids = new int[2];
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            var stand = censerAt.south();
+            var forms = new dev.meow.alchemy.animal.AnimalForm[] {null, dev.meow.alchemy.animal.AnimalForm.HEN, dev.meow.alchemy.animal.AnimalForm.RABBIT};
+            for (int i = 0; i < 3; i++) {
+                var cow = net.minecraft.world.entity.EntityTypes.COW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                var at = stand.north(4).west(2 - 2 * i);
+                cow.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                cow.setNoAi(true);
+                level.addFreshEntity(cow);
+                if (forms[i] != null) {
+                    cow.addEffect(new net.minecraft.world.effect.MobEffectInstance(dev.meow.alchemy.animal.AnimalPotions.FORMS.get(forms[i]), 2400));
+                    ids[i - 1] = cow.getId();
+                }
+            }
+            player.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, java.util.Set.of(), 180f, 25f, false);
+        });
+        context.waitTicks(20);
+        context.runOnClient(client -> {
+            var hen = client.level.getEntity(ids[0]);
+            if (hen == null || dev.meow.alchemy.animal.AnimalForms.form(hen) != dev.meow.alchemy.animal.AnimalForm.HEN)
+                throw new AssertionError("The client does not see the hen-cow as a hen");
+            if (Math.abs(hen.getBbHeight() - net.minecraft.world.entity.EntityTypes.CHICKEN.getDimensions().height()) > 0.01)
+                throw new AssertionError("The hen-cow is " + hen.getBbHeight() + " tall on the client");
+        });
+        context.takeScreenshot("animal-forms");
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(dev.meow.alchemy.animal.AnimalPotions.FORMS.get(dev.meow.alchemy.animal.AnimalForm.HEN), 2400));
+            // Facing south, so the front camera has the open floor (north is the censer).
+            var stand = censerAt.south();
+            player.teleportTo(player.level(), stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, java.util.Set.of(), 0f, 10f, false);
+        });
+        context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+        context.waitTicks(20);
+        context.runOnClient(client -> {
+            if (dev.meow.alchemy.animal.AnimalForms.form(client.player) != dev.meow.alchemy.animal.AnimalForm.HEN)
+                throw new AssertionError("The client does not know it is a hen");
+            if (client.player.getMaxHealth() != 4) throw new AssertionError("The hen-player has " + client.player.getMaxHealth() + " health");
+        });
+        context.takeScreenshot("player-hen");
+        context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().removeAllEffects());
+        context.waitTicks(5);
     }
 
     private static void show(ClientGameTestContext context, ItemStack potion) {

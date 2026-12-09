@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    {"id": "minecraft:short_dry_grass", "required": false},
+    {"id": "minecraft:tall_dry_grass", "required": false},
+    {"id": "minecraft:bush", "required": false}
+  ]
+}
