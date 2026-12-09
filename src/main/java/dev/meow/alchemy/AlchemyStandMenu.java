@@ -4,7 +4,6 @@ import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -26,8 +25,9 @@ import net.minecraft.world.item.crafting.PotionIngredient;
 import net.minecraft.world.item.crafting.RecipePropertySet;
 
 /**
- * The vanilla brewing stand menu plus plan badges, the Storage panel, poured potions and the
- * Chain panel. Slot indexes 0–40 stay exactly vanilla.
+ * The vanilla brewing stand menu laid out like the Fletching Table: tabs Brewing, Storage and Chain on the
+ * left, Storage and Chain locked until their plan is put in, the passive plans in three sockets on the
+ * Brewing page, poured potions, and the result shown on the note. Slot indexes 0–40 stay exactly vanilla.
  */
 public class AlchemyStandMenu extends BrewingStandMenu {
     public static final MenuType<AlchemyStandMenu> TYPE = Registry.register(BuiltInRegistries.MENU,
@@ -43,28 +43,37 @@ public class AlchemyStandMenu extends BrewingStandMenu {
     public static final int FIRST_STEP = NOTEBOOK + 1;
     public static final int STEP_COUNT = AlchemyChain.MAX_STEPS;
     public static final int TARGET = FIRST_STEP + STEP_COUNT;
-    public static final int SLOT_END = TARGET + 1;
+    /** A hidden slot with what the next round makes of the first bottle, for the note. */
+    public static final int PREVIEW = TARGET + 1;
+    public static final int SLOT_END = PREVIEW + 1;
 
-    /** Menu buttons: 0–4 plan badges, then the Chain controls, then one per notebook entry. */
+    /** Menu buttons: 0–4 put that plan in, then the Chain controls, then one per notebook entry. */
     public static final int BATCH_LESS = 5, BATCH_MORE = 6, START_STOP = 7, FIRST_ENTRY = 20;
 
-    /** Client panels on the right. */
-    public static final int PANEL_NONE = 0, PANEL_STORAGE = 1, PANEL_CHAIN = 2;
-    /** Where the panels' slots sit, relative to the stand window. */
-    public static final int STORAGE_X = 205, STORAGE_Y = 22;
-    public static final int NOTEBOOK_X = 269, NOTEBOOK_Y = 8;
-    private static final int[][] BOTTLES = {{56, 51}, {79, 58}, {102, 51}};
-    private static final Identifier EMPTY_POTION = Identifier.withDefaultNamespace("container/slot/potion");
+    /** Client tabs on the left. */
+    public static final int TAB_BREW = 0, TAB_STORAGE = 1, TAB_CHAIN = 2;
+    /** Where the slots sit on the board, relative to the stand window (as the Fletching Table: board from 7, 16). */
+    public static final int FUEL_X = 15, FUEL_Y = 23, INGREDIENT_X = 80, INGREDIENT_Y = 23;
+    public static final int[][] BOTTLES = {{53, 73}, {80, 73}, {107, 73}};
+    /** The passive plans' sockets on the Brewing page, top to bottom. */
+    public static final StandPlan[] PASSIVE = {StandPlan.STRONG, StandPlan.FAST, StandPlan.MIX};
+    public static final int PLAN_X = 143, PLAN_Y = 23, PLAN_STEP = 22;
+    /** The socket for the plan on a locked page. */
+    public static final int LOCK_PLAN_X = 80, LOCK_PLAN_Y = 66;
+    public static final int STORAGE_X = 62, STORAGE_Y = 32;
+    public static final int NOTEBOOK_X = 15, NOTEBOOK_Y = 23;
+    public static final int INVENTORY_Y = 140;
 
     private final Container stand;
     private final Container upgrades;
     private final StandUpgrades serverUpgrades;
     private final SimpleContainer chain = new SimpleContainer(STEP_COUNT + 1);
+    private final SimpleContainer preview = new SimpleContainer(1);
     private final DataSlot plans, batches, left, status, step;
     private final boolean client;
     private final ServerLevel level;
-    /** Client only: which panel is open. */
-    public int panel = PANEL_NONE;
+    /** Client only: which tab is open. */
+    public int tab = TAB_BREW;
 
     public AlchemyStandMenu(int containerId, Inventory inventory) {
         this(containerId, inventory, new SimpleContainer(5), new SimpleContainerData(4),
@@ -88,11 +97,11 @@ public class AlchemyStandMenu extends BrewingStandMenu {
         for (int i = 0; i < 3; i++) {
             int bottle = i;
             Slot slot = new Slot(stand, i, BOTTLES[i][0], BOTTLES[i][1]) {
+                @Override public boolean isActive() { return brewing(); }
                 @Override public boolean mayPlace(ItemStack stack) {
                     return PotionIngredient.isPotionInput(stack, recipes) || dev.meow.alchemy.flask.AlchemyFlask.isFlask(stack);
                 }
                 @Override public int getMaxStackSize() { return 1; }
-                @Override public Identifier getNoItemIcon() { return EMPTY_POTION; }
                 @Override public void onTake(Player player, ItemStack taken) {
                     var contents = taken.get(DataComponents.POTION_CONTENTS);
                     if (contents != null && player instanceof ServerPlayer serverPlayer) CriteriaTriggers.BREWED_POTION.trigger(serverPlayer, contents);
@@ -102,24 +111,37 @@ public class AlchemyStandMenu extends BrewingStandMenu {
             };
             replace(i, slot);
         }
-        replace(INGREDIENT, new Slot(stand, INGREDIENT, 79, 17) {
+        replace(INGREDIENT, new Slot(stand, INGREDIENT, INGREDIENT_X, INGREDIENT_Y) {
+            @Override public boolean isActive() { return brewing(); }
             @Override public boolean mayPlace(ItemStack stack) {
                 return reagents.test(stack) || stack.is(Items.SLIME_BALL) && has(StandPlan.MIX);
             }
         });
+        replace(4, new Slot(stand, 4, FUEL_X, FUEL_Y) {
+            @Override public boolean isActive() { return brewing(); }
+            @Override public boolean mayPlace(ItemStack stack) { return stack.has(DataComponents.BREWING_FUEL); }
+        });
+        // The player's inventory below the board, as in the Fletching Table.
+        for (int i = FIRST_INVENTORY; i < INVENTORY_END; i++) {
+            var old = slots.get(i);
+            int index = old.getContainerSlot();
+            int x = 8 + (index < 9 ? index : (index - 9) % 9) * 18, y = index < 9 ? INVENTORY_Y + 58 : INVENTORY_Y + (index - 9) / 9 * 18;
+            replace(i, new Slot(old.container, index, x, y));
+        }
         for (int i = 0; i < StandUpgrades.STORAGE_SIZE; i++) {
             addSlot(new Slot(upgrades, i, STORAGE_X + i % 3 * 18, STORAGE_Y + i / 3 * 18) {
-                @Override public boolean isActive() { return has(StandPlan.STORAGE) && (!client || panel == PANEL_STORAGE); }
+                @Override public boolean isActive() { return has(StandPlan.STORAGE) && (!client || tab == TAB_STORAGE); }
                 @Override public boolean mayPlace(ItemStack stack) { return has(StandPlan.STORAGE); }
             });
         }
         for (int i = 0; i < 3; i++) addSlot(hidden(upgrades, StandUpgrades.FIRST_ADDITION + i, BOTTLES[i][0], BOTTLES[i][1]));
         addSlot(new Slot(upgrades, StandUpgrades.NOTEBOOK, NOTEBOOK_X, NOTEBOOK_Y) {
-            @Override public boolean isActive() { return has(StandPlan.CHAIN) && (!client || panel == PANEL_CHAIN); }
+            @Override public boolean isActive() { return has(StandPlan.CHAIN) && (!client || tab == TAB_CHAIN); }
             @Override public boolean mayPlace(ItemStack stack) { return has(StandPlan.CHAIN) && stack.is(AlchemyNotebook.ITEM); }
             @Override public int getMaxStackSize() { return 1; }
         });
         for (int i = 0; i <= STEP_COUNT; i++) addSlot(hidden(chain, i, 0, 0));
+        addSlot(hidden(preview, 0, 0, 0));
 
         plans = addDataSlot(serverUpgrades == null ? DataSlot.standalone() : value(serverUpgrades::plans));
         batches = addDataSlot(serverUpgrades == null ? DataSlot.standalone() : value(serverUpgrades::batches));
@@ -156,6 +178,12 @@ public class AlchemyStandMenu extends BrewingStandMenu {
 
     public boolean has(StandPlan plan) { return (plans.get() & plan.bit()) != 0; }
 
+    /** The Brewing page is open (always true on the server). */
+    private boolean brewing() { return !client || tab == TAB_BREW; }
+
+    /** What the next round makes of the first bottle, or empty. */
+    public ItemStack preview() { return preview.getItem(0); }
+
     /** The potion poured onto a bottle, shown in the bottle's corner. */
     public ItemStack addition(int bottle) { return upgrades.getItem(StandUpgrades.FIRST_ADDITION + bottle); }
 
@@ -184,6 +212,24 @@ public class AlchemyStandMenu extends BrewingStandMenu {
             chain.setItem(i, path != null && i < path.ingredients().size() ? new ItemStack(path.ingredients().get(i)) : ItemStack.EMPTY);
         }
         chain.setItem(STEP_COUNT, serverUpgrades.target().copy());
+        preview.setItem(0, nextResult());
+    }
+
+    /** Server: the result of the next round for the first bottle that changes, as the stand will brew it. */
+    private ItemStack nextResult() {
+        var ingredient = stand.getItem(INGREDIENT);
+        if (ingredient.isEmpty()) return ItemStack.EMPTY;
+        for (int i = 0; i < 3; i++) {
+            var bottle = stand.getItem(i);
+            if (bottle.isEmpty()) continue;
+            ItemStack result;
+            if (ingredient.is(Items.SLIME_BALL) && serverUpgrades.has(StandPlan.MIX) && !serverUpgrades.addition(i).isEmpty())
+                result = AlchemyBrewing.mix(bottle, serverUpgrades.addition(i));
+            else if (dev.meow.alchemy.flask.AlchemyFlask.isFlask(bottle)) result = AlchemyBrewing.flaskResult(level, serverUpgrades, bottle, ingredient);
+            else result = AlchemyBrewing.result(level, serverUpgrades, bottle, ingredient);
+            if (result != null && !result.isEmpty()) return result.copy();
+        }
+        return ItemStack.EMPTY;
     }
 
     @Override
@@ -205,7 +251,7 @@ public class AlchemyStandMenu extends BrewingStandMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (serverUpgrades == null) return false;
-        if (id >= 0 && id < StandPlan.values().length) return clickBadge(player, StandPlan.values()[id]);
+        if (id >= 0 && id < StandPlan.values().length) return install(StandPlan.values()[id], getCarried());
         if (!serverUpgrades.has(StandPlan.CHAIN)) return false;
         switch (id) {
             case BATCH_LESS -> serverUpgrades.setBatches(serverUpgrades.batches() - 1);
@@ -227,25 +273,14 @@ public class AlchemyStandMenu extends BrewingStandMenu {
         return true;
     }
 
-    /** Badge clicks: a plan on the cursor goes in, an empty hand takes an installed plan out. */
-    private boolean clickBadge(Player player, StandPlan plan) {
-        var carried = getCarried();
-        if (!serverUpgrades.has(plan)) {
-            if (!carried.is(plan.item())) return false;
-            carried.shrink(1);
-            serverUpgrades.install(plan);
-            return true;
-        }
-        if (!carried.isEmpty()) return false;
-        serverUpgrades.uninstall(plan);
-        setCarried(new ItemStack(plan.item()));
-        switch (plan) {
-            case STORAGE -> { for (int i = 0; i < StandUpgrades.STORAGE_SIZE; i++) giveBack(player, serverUpgrades.removeItemNoUpdate(i)); }
-            case MIX -> { for (int i = 0; i < 3; i++) giveBack(player, serverUpgrades.removeItemNoUpdate(StandUpgrades.FIRST_ADDITION + i)); }
-            case CHAIN -> giveBack(player, serverUpgrades.removeItemNoUpdate(StandUpgrades.NOTEBOOK));
-            default -> {}
-        }
-        serverUpgrades.setChanged();
+    /**
+     * Puts a plan from this stack into its socket, as on the Fletching Table: it stays in the stand and drops only
+     * when the stand is broken.
+     */
+    private boolean install(StandPlan plan, ItemStack from) {
+        if (serverUpgrades.has(plan) || !from.is(plan.item())) return false;
+        from.shrink(1);
+        serverUpgrades.install(plan);
         return true;
     }
 
@@ -279,6 +314,11 @@ public class AlchemyStandMenu extends BrewingStandMenu {
             return moveTo(slotIndex, FIRST_INVENTORY, INVENTORY_END, true);
         if (slotIndex >= FIRST_INVENTORY && slotIndex < INVENTORY_END) {
             var stack = slots.get(slotIndex).getItem();
+            var plan = StandPlan.of(stack);
+            if (plan != null) {
+                if (serverUpgrades != null && install(plan, stack)) slots.get(slotIndex).setChanged();
+                return ItemStack.EMPTY;
+            }
             if (stack.is(Items.SLIME_BALL) && has(StandPlan.MIX)) return moveTo(slotIndex, INGREDIENT, INGREDIENT + 1, false);
             if (stack.is(AlchemyNotebook.ITEM) && has(StandPlan.CHAIN)) return moveTo(slotIndex, NOTEBOOK, NOTEBOOK + 1, false);
         }

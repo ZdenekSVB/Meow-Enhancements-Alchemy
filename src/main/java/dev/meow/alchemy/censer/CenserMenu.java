@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 public final class CenserMenu extends AbstractContainerMenu {
     /** Buttons: FIRST_RANGE + 0..2 sets the range, TARGETS switches who it works on. */
     public static final int FIRST_RANGE = 0, TARGETS = 10;
-    public static final int BOTTLE_X = 17, BOTTLE_Y = 26, BOTTLE_STEP = 20, FUEL_X = 37, FUEL_Y = 54, INVENTORY_Y = 90;
+    public static final int BOTTLE_X = 15, BOTTLE_Y = 23, BOTTLE_STEP = 20, FUEL_X = 35, FUEL_Y = 53, INVENTORY_Y = 140;
 
     private final Container container;
     private final ContainerData data;

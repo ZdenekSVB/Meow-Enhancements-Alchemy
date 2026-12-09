@@ -1,15 +1,18 @@
 package dev.meow.alchemy.client;
 
+import static dev.meow.alchemy.client.gui.StoneGui.*;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.meow.alchemy.AlchemyChain;
 import dev.meow.alchemy.AlchemyNotebook;
 import dev.meow.alchemy.AlchemyStandMenu;
 import dev.meow.alchemy.StandPlan;
+import dev.meow.alchemy.client.gui.StoneGui;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,186 +21,240 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The vanilla brewing stand screen, kept clean: plans are small badges in the title row,
- * Storage and Chain are tabs on the right edge, and a poured potion shows in its bottle's corner.
+ * The brewing stand built like the Fletching Table ("GUI V-D S-C L-A"): tabs Brewing, Storage and Chain on the
+ * left, Storage and Chain locked behind a padlock until their plan is put in, the three passive plans in sockets
+ * beside the stand, and a note on the right with the result of the next round or the Chain's route.
  */
-public class AlchemyStandScreen extends BrewingStandScreen {
-    private static final int BADGE_X = 115, BADGE_Y = 3, BADGE = 10, BADGE_STEP = 11;
-    private static final int TAB_X = 173, TAB_W = 22, TAB_H = 22;
-    private static final int[] TAB_Y = {8, 32};
-    private static final int PANEL_X = 197, PANEL_Y = 4;
-    private static final int STORAGE_W = 72, STORAGE_H = 79;
-    private static final int CHAIN_W = 92, CHAIN_H = 140;
-    /** Chain panel parts, relative to the stand window. */
-    private static final int GRID_X = 202, GRID_Y = 30, CELL = 20, COLUMNS = 4, ROWS = 3;
-    private static final int STEPS_X = 202, STEPS_Y = 96, STEP_W = 14;
-    private static final int STATUS_Y = 113;
-    private static final int CONTROLS_Y = 124, LESS_X = 202, MORE_X = 230, START_X = 246, BUTTON_H = 12;
-    private static final ItemStack BARREL = new ItemStack(Items.BARREL);
-    private static final ItemStack BOOK = new ItemStack(Items.WRITABLE_BOOK);
+public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu> {
+    private static final int TABS = 3;
+    /** Chain page parts, relative to the window. */
+    private static final int GRID_X = 45, GRID_Y = 23, CELL = 20, COLUMNS = 4, ROWS = 3;
+    private static final int CONTROLS_Y = 88, LESS_X = 45, MORE_X = 79, START_X = 101, START_W = 40, BUTTON_H = 12;
+    private static final int STATUS_Y = 108;
+    private static final int NOTE_ROW = 12;
 
     private final AlchemyStandMenu alchemy;
     private int scroll;
+    /** Made on first use: item components are not bound yet when client classes load. */
+    private static List<ItemStack> tabIcons, ingredients, bottles;
 
     public AlchemyStandScreen(AlchemyStandMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(menu, inventory, title, WIDTH, HEIGHT);
         this.alchemy = menu;
+        inventoryLabelY = INVENTORY_LABEL_Y;
     }
+
+    private static List<ItemStack> tabIcons() {
+        if (tabIcons == null) tabIcons = List.of(new ItemStack(Items.BREWING_STAND), new ItemStack(Items.BARREL), new ItemStack(AlchemyNotebook.ITEM));
+        return tabIcons;
+    }
+
+    private static ItemStack ingredientGhost() {
+        if (ingredients == null) ingredients = List.of(new ItemStack(Items.NETHER_WART), new ItemStack(Items.GLOWSTONE_DUST),
+            new ItemStack(Items.REDSTONE), new ItemStack(Items.GUNPOWDER));
+        return cycle(ingredients);
+    }
+
+    private static ItemStack bottleGhost() {
+        if (bottles == null) bottles = List.of(new ItemStack(Items.POTION), new ItemStack(Items.SPLASH_POTION), new ItemStack(Items.LINGERING_POTION));
+        return cycle(bottles);
+    }
+
+    private static final String[] TAB_KEYS = {"brew", "storage", "chain"};
+
+    /** The plan a tab needs, or null. */
+    private static StandPlan tabPlan(int tab) {
+        return tab == AlchemyStandMenu.TAB_STORAGE ? StandPlan.STORAGE : tab == AlchemyStandMenu.TAB_CHAIN ? StandPlan.CHAIN : null;
+    }
+
+    private boolean locked(int tab) {
+        var plan = tabPlan(tab);
+        return plan != null && !alchemy.has(plan);
+    }
+
+    private boolean page(int tab) { return alchemy.tab == tab && !locked(tab); }
+
+    // ---------- drawing ----------
 
     @Override
-    protected void init() {
-        super.init();
-        titleLabelX = 8;
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        title(g, font, Component.empty().append(title).append(" · ").append(Component.translatable("gui.meow_alchemy.tab." + TAB_KEYS[alchemy.tab])));
+        g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
     }
-
-    private boolean open(int panel) { return alchemy.panel == panel; }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractBackground(g, mouseX, mouseY, a);
-        if (open(AlchemyStandMenu.PANEL_STORAGE) && !alchemy.has(StandPlan.STORAGE)
-            || open(AlchemyStandMenu.PANEL_CHAIN) && !alchemy.has(StandPlan.CHAIN)) alchemy.panel = AlchemyStandMenu.PANEL_NONE;
-        if (alchemy.has(StandPlan.STORAGE)) tab(g, 0, BARREL, open(AlchemyStandMenu.PANEL_STORAGE));
-        if (alchemy.has(StandPlan.CHAIN)) tab(g, 1, BOOK, open(AlchemyStandMenu.PANEL_CHAIN));
-        for (var plan : StandPlan.values()) badge(g, plan, mouseX, mouseY);
-        if (open(AlchemyStandMenu.PANEL_STORAGE)) storagePanel(g);
-        if (open(AlchemyStandMenu.PANEL_CHAIN)) chainPanel(g, mouseX, mouseY);
+        int x = leftPos, y = topPos;
+        for (int i = 0; i < TABS; i++) if (i != alchemy.tab) drawTab(g, i, mouseX, mouseY);
+        window(g, x, y, menu.slots, AlchemyStandMenu.FIRST_INVENTORY, AlchemyStandMenu.INVENTORY_END);
+        drawTab(g, alchemy.tab, mouseX, mouseY);
+        if (locked(alchemy.tab)) lockedPage(g, mouseX, mouseY);
+        else switch (alchemy.tab) {
+            case AlchemyStandMenu.TAB_STORAGE -> storagePage(g);
+            case AlchemyStandMenu.TAB_CHAIN -> chainPage(g, mouseX, mouseY);
+            default -> brewPage(g, mouseX, mouseY);
+        }
     }
 
-    private void badge(GuiGraphicsExtractor g, StandPlan plan, int mouseX, int mouseY) {
-        int x = leftPos + BADGE_X + plan.ordinal() * BADGE_STEP, y = topPos + BADGE_Y;
-        if (alchemy.has(plan)) scaledItem(g, new ItemStack(plan.item()), x, y, BADGE / 16f);
-        else sunken(g, x, y, BADGE, BADGE);
-        if (inBadge(plan.ordinal(), mouseX, mouseY)) g.fill(x, y, x + BADGE, y + BADGE, 0x80FFFFFF);
+    private void drawTab(GuiGraphicsExtractor g, int tab, int mouseX, int mouseY) {
+        var plan = tabPlan(tab);
+        var lockedBy = locked(tab) ? new ItemStack(plan.item()) : ItemStack.EMPTY;
+        StoneGui.tab(g, font, leftPos, topPos, tab, tabIcons().get(tab), Component.translatable("gui.meow_alchemy.tab." + TAB_KEYS[tab]),
+            alchemy.tab == tab, overTab(leftPos, topPos, tab, mouseX, mouseY), lockedBy);
     }
 
-    private void tab(GuiGraphicsExtractor g, int index, ItemStack icon, boolean open) {
-        int x = leftPos + TAB_X, y = topPos + TAB_Y[index];
-        g.fill(x, y, x + TAB_W, y + TAB_H, 0xFF000000);
-        g.fill(x, y + 1, x + TAB_W - 1, y + TAB_H - 1, open ? 0xFFD8D8D8 : 0xFFC6C6C6);
-        g.fill(x, y + 1, x + TAB_W - 3, y + 3, 0xFFFFFFFF);
-        g.fill(x + TAB_W - 3, y + 3, x + TAB_W - 1, y + TAB_H - 1, 0xFF555555);
-        g.fill(x + 1, y + TAB_H - 3, x + TAB_W - 1, y + TAB_H - 1, 0xFF555555);
-        g.item(icon, x + 2, y + 3);
+    private void brewPage(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        int x = leftPos, y = topPos;
+        boolean bottles = false;
+        for (int i = 0; i < 3; i++) bottles |= menu.getSlot(i).hasItem();
+        var fuelSlot = menu.getSlot(4);
+        boolean needFuel = bottles && menu.getSlot(AlchemyStandMenu.INGREDIENT).hasItem() && !fuelSlot.hasItem() && alchemy.getFuel() <= 0;
+        socket(g, x + fuelSlot.x, y + fuelSlot.y, needFuel);
+        if (!fuelSlot.hasItem()) ghost(g, new ItemStack(Items.BLAZE_POWDER), x + fuelSlot.x, y + fuelSlot.y);
+        bar(g, x + fuelSlot.x, y + fuelSlot.y + 19, 16, 3, alchemy.getFuel() / (float) Math.max(1, alchemy.getTotalFuel()), 0xFFE0962E);
+        var ingredient = menu.getSlot(AlchemyStandMenu.INGREDIENT);
+        socket(g, x + ingredient.x, y + ingredient.y, false);
+        if (!ingredient.hasItem()) ghost(g, ingredientGhost(), x + ingredient.x, y + ingredient.y);
+        // The brewing arrow fills from the ingredient down to the bottles.
+        int ax = x + ingredient.x + 6, ay = y + ingredient.y + 20;
+        int ticks = alchemy.getBrewingTicks(), total = Math.max(1, alchemy.getTotalBrewingTicks());
+        bar(g, ax, ay, 4, 22, 0, INK);
+        if (ticks > 0) { int fill = Math.round(22 * (1 - ticks / (float) total)); g.fill(ax, ay, ax + 4, ay + fill, AMETHYST); }
+        g.fill(ax - 2, ay + 22, ax + 6, ay + 24, ticks > 0 ? AMETHYST : 0x40000000);
+        g.fill(ax, ay + 24, ax + 4, ay + 26, ticks > 0 ? AMETHYST : 0x40000000);
+        for (int i = 0; i < 3; i++) {
+            var slot = menu.getSlot(i);
+            socket(g, x + slot.x, y + slot.y, false);
+            if (!slot.hasItem()) ghost(g, bottleGhost(), x + slot.x, y + slot.y);
+        }
+        for (int i = 0; i < AlchemyStandMenu.PASSIVE.length; i++) {
+            var plan = AlchemyStandMenu.PASSIVE[i];
+            int px = x + AlchemyStandMenu.PLAN_X, py = y + AlchemyStandMenu.PLAN_Y + i * AlchemyStandMenu.PLAN_STEP;
+            socket(g, px, py, false);
+            if (alchemy.has(plan)) g.fakeItem(new ItemStack(plan.item()), px, py);
+            else ghost(g, new ItemStack(plan.item()), px, py);
+            if (inside(mouseX, mouseY, px, py, 16, 16)) g.fill(px, py, px + 16, py + 16, 0x50FFFFFF);
+        }
+        brewNote(g);
     }
 
-    private void frame(GuiGraphicsExtractor g, int w, int h) {
-        int x = leftPos + PANEL_X, y = topPos + PANEL_Y;
-        g.fill(x, y, x + w, y + h, 0xFF000000);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFC6C6C6);
-        g.fill(x + 1, y + 1, x + w - 3, y + 3, 0xFFFFFFFF);
-        g.fill(x + 1, y + 1, x + 3, y + h - 3, 0xFFFFFFFF);
-        g.fill(x + w - 3, y + 3, x + w - 1, y + h - 1, 0xFF555555);
-        g.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, 0xFF555555);
+    /** The result of the next round and what the installed plans do. */
+    private void brewNote(GuiGraphicsExtractor g) {
+        var result = alchemy.preview();
+        List<StandPlan> plans = new ArrayList<>();
+        for (var plan : AlchemyStandMenu.PASSIVE) if (alchemy.has(plan)) plans.add(plan);
+        if (result.isEmpty() && plans.isEmpty()) return;
+        int x = leftPos + NOTE_X, y = topPos + NOTE_Y;
+        int h = 8 + (result.isEmpty() ? 0 : 22) + plans.size() * NOTE_ROW + 2;
+        note(g, x, y, h);
+        int row = y + 5;
+        if (!result.isEmpty()) {
+            g.fakeItem(result, x + 5, row);
+            wrapped(g, font, result.getHoverName(), x + 24, row + (font.width(result.getHoverName()) * 0.75f > NOTE_W - 28 ? 0 : 4), NOTE_W - 28, NOTE_INK);
+            row += 22;
+        }
+        for (var plan : plans) {
+            scaledItem(g, new ItemStack(plan.item()), x + 5, row - 1, 0.625f);
+            small(g, font, Component.translatable("gui.meow_alchemy.note." + plan.id), x + 18, row + 2, NOTE_INK);
+            row += NOTE_ROW;
+        }
     }
 
-    /** An 18x18 vanilla slot frame around an item position. */
-    private static void slotFrame(GuiGraphicsExtractor g, int x, int y) {
-        g.fill(x - 1, y - 1, x + 17, y + 17, 0xFF373737);
-        g.fill(x, y, x + 17, y + 17, 0xFFFFFFFF);
-        g.fill(x, y, x + 16, y + 16, 0xFF8B8B8B);
+    private void storagePage(GuiGraphicsExtractor g) {
+        for (int i = 0; i < 9; i++) {
+            var slot = menu.getSlot(AlchemyStandMenu.FIRST_STORAGE + i);
+            socket(g, leftPos + slot.x, topPos + slot.y, false);
+        }
     }
 
-    private static void sunken(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xFF8B8B8B);
-        g.fill(x, y, x + w, y + 1, 0xFF373737);
-        g.fill(x, y, x + 1, y + h, 0xFF373737);
-        g.fill(x + 1, y + h - 1, x + w, y + h, 0xFFFFFFFF);
-        g.fill(x + w - 1, y + 1, x + w, y + h, 0xFFFFFFFF);
-    }
-
-    private static void scaledItem(GuiGraphicsExtractor g, ItemStack stack, int x, int y, float scale) {
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
-        pose.scale(scale);
-        g.fakeItem(stack, 0, 0);
-        pose.popMatrix();
-    }
-
-    private void storagePanel(GuiGraphicsExtractor g) {
-        frame(g, STORAGE_W, STORAGE_H);
-        for (int i = 0; i < 9; i++)
-            slotFrame(g, leftPos + AlchemyStandMenu.STORAGE_X + i % 3 * 18, topPos + AlchemyStandMenu.STORAGE_Y + i / 3 * 18);
+    private void lockedPage(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        var plan = tabPlan(alchemy.tab);
+        int x = leftPos, y = topPos;
+        lock(g, x + BX + 70, y + BY + 12);
+        int px = x + AlchemyStandMenu.LOCK_PLAN_X, py = y + AlchemyStandMenu.LOCK_PLAN_Y;
+        socket(g, px, py, false);
+        ghost(g, new ItemStack(plan.item()), px, py);
+        if (inside(mouseX, mouseY, px, py, 16, 16)) g.fill(px, py, px + 16, py + 16, 0x50FFFFFF);
+        centred(g, font, Component.translatable("gui.meow_alchemy.plan.locked"), x + BX + BOARD_W / 2, py + 21, INK);
+        var lines = font.split(Component.translatable(plan.item().getDescriptionId() + ".hint"), 190);
+        for (int i = 0; i < lines.size(); i++) {
+            var pose = g.pose();
+            pose.pushMatrix();
+            pose.translate(x + BX + BOARD_W / 2f - font.width(lines.get(i)) * 0.375f, py + 30 + i * 7);
+            pose.scale(0.75f);
+            g.text(font, lines.get(i), 0, 0, FAINT, false);
+            pose.popMatrix();
+        }
     }
 
     private List<AlchemyNotebook.Entry> entries() {
         return AlchemyNotebook.log(alchemy.notebook()).entries();
     }
 
-    private void chainPanel(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        frame(g, CHAIN_W, CHAIN_H);
-        slotFrame(g, leftPos + AlchemyStandMenu.NOTEBOOK_X, topPos + AlchemyStandMenu.NOTEBOOK_Y);
+    private void chainPage(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        int x = leftPos, y = topPos;
+        var notebook = menu.getSlot(AlchemyStandMenu.NOTEBOOK);
+        socket(g, x + notebook.x, y + notebook.y, alchemy.notebook().isEmpty());
+        if (!notebook.hasItem()) ghost(g, new ItemStack(AlchemyNotebook.ITEM), x + notebook.x, y + notebook.y);
         var entries = entries();
         var target = alchemy.chainTarget();
         for (int cell = 0; cell < COLUMNS * ROWS; cell++) {
-            int x = leftPos + GRID_X + cell % COLUMNS * CELL, y = topPos + GRID_Y + cell / COLUMNS * CELL;
-            slotFrame(g, x, y);
+            int cx = x + GRID_X + cell % COLUMNS * CELL, cy = y + GRID_Y + cell / COLUMNS * CELL;
+            socket(g, cx, cy, false);
             int index = scroll * COLUMNS + cell;
             if (index >= entries.size()) continue;
             var entry = entries.get(index);
-            var stack = entry.stack();
-            g.fakeItem(stack, x, y);
-            if (!entry.recorded()) g.fill(x, y, x + 16, y + 16, 0xA08B8B8B);
-            if (!target.isEmpty() && ItemStack.isSameItemSameComponents(stack, target)) g.outline(x - 2, y - 2, 20, 20, 0xFFF2C94C);
-            else if (inside(mouseX, mouseY, x, y, 16, 16)) g.fill(x, y, x + 16, y + 16, 0x80FFFFFF);
+            g.fakeItem(entry.stack(), cx, cy);
+            if (!entry.recorded()) g.fill(cx, cy, cx + 16, cy + 16, 0xA0000000 | (SOCKET & 0xFFFFFF));
+            if (!target.isEmpty() && ItemStack.isSameItemSameComponents(entry.stack(), target)) g.outline(cx - 2, cy - 2, 20, 20, 0xFFE0B23A);
+            else if (inside(mouseX, mouseY, cx, cy, 16, 16)) g.fill(cx, cy, cx + 16, cy + 16, 0x50FFFFFF);
         }
-        int current = alchemy.chainStepIndex();
         boolean running = alchemy.batchesLeft() > 0;
-        for (int i = 0; i < AlchemyStandMenu.STEP_COUNT; i++) {
+        button(g, font, x + LESS_X, y + CONTROLS_Y, 12, BUTTON_H, Component.literal("-"), false,
+            inside(mouseX, mouseY, x + LESS_X, y + CONTROLS_Y, 12, BUTTON_H), !running);
+        button(g, font, x + MORE_X, y + CONTROLS_Y, 12, BUTTON_H, Component.literal("+"), false,
+            inside(mouseX, mouseY, x + MORE_X, y + CONTROLS_Y, 12, BUTTON_H), !running);
+        var batches = Component.literal(String.valueOf(running ? alchemy.batchesLeft() : alchemy.batches()));
+        g.text(font, batches, x + LESS_X + 12 + (MORE_X - LESS_X - 12 - font.width(batches)) / 2, y + CONTROLS_Y + 2, INK, false);
+        button(g, font, x + START_X, y + CONTROLS_Y, START_W, BUTTON_H,
+            Component.translatable(running ? "gui.meow_alchemy.chain.stop" : "gui.meow_alchemy.chain.start"), running,
+            inside(mouseX, mouseY, x + START_X, y + CONTROLS_Y, START_W, BUTTON_H), running || !target.isEmpty());
+        Component hint = alchemy.notebook().isEmpty() ? Component.translatable("gui.meow_alchemy.chain.no_notebook")
+            : entries.isEmpty() ? Component.translatable("gui.meow_alchemy.chain.empty") : statusText();
+        small(g, font, hint, x + 15, y + STATUS_Y, alchemy.notebook().isEmpty() || entries.isEmpty() ? INK : statusColor());
+        chainNote(g);
+    }
+
+    /** The Chain's target and its route from water, the current step marked. */
+    private void chainNote(GuiGraphicsExtractor g) {
+        var target = alchemy.chainTarget();
+        if (target.isEmpty()) return;
+        int steps = 0;
+        while (steps < AlchemyStandMenu.STEP_COUNT && !alchemy.chainStep(steps).isEmpty()) steps++;
+        int x = leftPos + NOTE_X, y = topPos + NOTE_Y, h = 30 + steps * NOTE_ROW;
+        note(g, x, y, h);
+        g.fakeItem(target, x + 5, y + 5);
+        wrapped(g, font, target.getHoverName(), x + 24, y + (font.width(target.getHoverName()) * 0.75f > NOTE_W - 28 ? 5 : 9), NOTE_W - 28, NOTE_INK);
+        boolean running = alchemy.batchesLeft() > 0;
+        int current = alchemy.chainStepIndex();
+        for (int i = 0; i < steps; i++) {
+            int row = y + 27 + i * NOTE_ROW;
             var ingredient = alchemy.chainStep(i);
-            if (ingredient.isEmpty()) break;
-            int x = leftPos + STEPS_X + i * STEP_W, y = topPos + STEPS_Y;
-            sunken(g, x - 1, y - 1, 14, 14);
-            scaledItem(g, ingredient, x, y, 0.75f);
-            if (running && i < current) g.fill(x - 1, y - 1, x + 13, y + 13, 0x8040A040);
-            if (running && i == current) g.outline(x - 2, y - 2, 16, 16, 0xFFF2C94C);
+            int color = running && i == current ? AMETHYST : running && i < current ? GREEN : NOTE_INK;
+            scaledItem(g, ingredient, x + 5, row - 1, 0.625f);
+            small(g, font, clip(font, Component.literal((i + 1) + " · ").append(ingredient.getHoverName()), (int) ((NOTE_W - 22) / 0.75f)),
+                x + 18, row + 2, color);
         }
-        button(g, LESS_X, 10, Component.literal("-"), mouseX, mouseY, !running);
-        button(g, MORE_X, 10, Component.literal("+"), mouseX, mouseY, !running);
-        button(g, START_X, 38, Component.translatable(running ? "gui.meow_alchemy.chain.stop" : "gui.meow_alchemy.chain.start"),
-            mouseX, mouseY, running || !target.isEmpty());
-    }
-
-    private void button(GuiGraphicsExtractor g, int rx, int w, Component label, int mouseX, int mouseY, boolean enabled) {
-        int x = leftPos + rx, y = topPos + CONTROLS_Y;
-        boolean hover = enabled && inside(mouseX, mouseY, x, y, w, BUTTON_H);
-        g.fill(x, y, x + w, y + BUTTON_H, 0xFF000000);
-        g.fill(x + 1, y + 1, x + w - 1, y + BUTTON_H - 1, !enabled ? 0xFF6F6F6F : hover ? 0xFF8C96C8 : 0xFF8B8B8B);
-        g.fill(x + 1, y + 1, x + w - 1, y + 2, enabled ? 0xFFDADADA : 0xFF8B8B8B);
-        g.text(font, label, x + (w - font.width(label)) / 2, y + 2, enabled ? 0xFFFFFFFF : 0xFFA0A0A0, true);
-    }
-
-    @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        super.extractLabels(g, mouseX, mouseY);
-        if (open(AlchemyStandMenu.PANEL_STORAGE))
-            g.text(font, Component.translatable("gui.meow_alchemy.tab.storage"), AlchemyStandMenu.STORAGE_X - 1, PANEL_Y + 6, 0xFF404040, false);
-        if (!open(AlchemyStandMenu.PANEL_CHAIN)) return;
-        g.text(font, Component.translatable("gui.meow_alchemy.tab.chain"), GRID_X, PANEL_Y + 6, 0xFF404040, false);
-        if (alchemy.notebook().isEmpty()) small(g, Component.translatable("gui.meow_alchemy.chain.no_notebook"), GRID_X, GRID_Y - 8, 0xFF404040);
-        else if (entries().isEmpty()) small(g, Component.translatable("gui.meow_alchemy.chain.empty"), GRID_X, GRID_Y - 8, 0xFF404040);
-        var batches = Component.literal(String.valueOf(alchemy.batchesLeft() > 0 ? alchemy.batchesLeft() : alchemy.batches()));
-        g.text(font, batches, LESS_X + 10 + (MORE_X - LESS_X - 10 - font.width(batches)) / 2, CONTROLS_Y + 2, 0xFF404040, false);
-        var status = statusText();
-        if (status != null) small(g, status, STEPS_X, STATUS_Y, statusColor());
-    }
-
-    private void small(GuiGraphicsExtractor g, Component text, int x, int y, int color) {
-        var pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
-        pose.scale(0.75f);
-        g.text(font, text, 0, 0, color, false);
-        pose.popMatrix();
     }
 
     private Component statusText() {
         int status = alchemy.chainStatus();
+        if (status == AlchemyChain.MISSING)
+            return Component.translatable("gui.meow_alchemy.chain.status.missing", alchemy.chainStep(alchemy.chainStepIndex()).getHoverName());
         String key = switch (status) {
             case AlchemyChain.RUNNING -> "running";
             case AlchemyChain.NO_WATER -> "no_water";
-            case AlchemyChain.MISSING -> "missing";
             case AlchemyChain.FULL -> "full";
             case AlchemyChain.NO_FUEL -> "no_fuel";
             case AlchemyChain.WRONG_BOTTLES -> "wrong";
@@ -207,18 +264,14 @@ public class AlchemyStandScreen extends BrewingStandScreen {
             case AlchemyChain.DONE -> "done";
             default -> alchemy.chainTarget().isEmpty() ? "pick" : "ready";
         };
-        if (status == AlchemyChain.MISSING) {
-            var item = alchemy.chainStep(alchemy.chainStepIndex());
-            return Component.translatable("gui.meow_alchemy.chain.status.missing", item.getHoverName());
-        }
         return Component.translatable("gui.meow_alchemy.chain.status." + key);
     }
 
     private int statusColor() {
         return switch (alchemy.chainStatus()) {
-            case AlchemyChain.RUNNING, AlchemyChain.IDLE -> 0xFF404040;
-            case AlchemyChain.DONE -> 0xFF2A7A2A;
-            default -> 0xFFA03030;
+            case AlchemyChain.RUNNING, AlchemyChain.IDLE -> INK;
+            case AlchemyChain.DONE -> GREEN;
+            default -> RED;
         };
     }
 
@@ -231,26 +284,33 @@ public class AlchemyStandScreen extends BrewingStandScreen {
         if (!addition.isEmpty()) scaledItem(g, addition, slot.x + 8, slot.y + 8, 0.5f);
     }
 
+    // ---------- tooltips ----------
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractRenderState(g, mouseX, mouseY, a);
         List<Component> lines = new ArrayList<>();
-        for (var plan : StandPlan.values()) {
-            if (!inBadge(plan.ordinal(), mouseX, mouseY)) continue;
-            var name = Component.translatable(plan.item().getDescriptionId());
-            if (alchemy.has(plan)) {
-                lines.add(Component.translatable("gui.meow_alchemy.plan.installed", name));
-                lines.add(hint(Component.translatable(plan.item().getDescriptionId() + ".hint")));
-                lines.add(hint(Component.translatable("gui.meow_alchemy.plan.remove")));
-            } else {
-                lines.add(Component.translatable("gui.meow_alchemy.plan.empty", name));
-                lines.add(hint(Component.translatable("gui.meow_alchemy.plan.insert")));
-            }
+        for (int i = 0; i < TABS; i++) {
+            if (!overTab(leftPos, topPos, i, mouseX, mouseY)) continue;
+            lines.add(Component.translatable("gui.meow_alchemy.tab." + TAB_KEYS[i]));
+            if (locked(i)) lines.add(Component.translatable("gui.meow_alchemy.tab.locked").withStyle(ChatFormatting.RED));
         }
-        if (alchemy.has(StandPlan.STORAGE) && inTab(0, mouseX, mouseY)) lines.add(Component.translatable("gui.meow_alchemy.tab.storage"));
-        if (alchemy.has(StandPlan.CHAIN) && inTab(1, mouseX, mouseY)) lines.add(Component.translatable("gui.meow_alchemy.tab.chain"));
-        if (open(AlchemyStandMenu.PANEL_CHAIN)) chainTooltip(lines, mouseX, mouseY);
+        if (page(AlchemyStandMenu.TAB_BREW)) {
+            for (int i = 0; i < AlchemyStandMenu.PASSIVE.length; i++)
+                if (inside(mouseX, mouseY, leftPos + AlchemyStandMenu.PLAN_X, topPos + AlchemyStandMenu.PLAN_Y + i * AlchemyStandMenu.PLAN_STEP, 16, 16))
+                    planTooltip(lines, AlchemyStandMenu.PASSIVE[i]);
+        }
+        if (locked(alchemy.tab) && inside(mouseX, mouseY, leftPos + AlchemyStandMenu.LOCK_PLAN_X, topPos + AlchemyStandMenu.LOCK_PLAN_Y, 16, 16))
+            planTooltip(lines, tabPlan(alchemy.tab));
+        if (page(AlchemyStandMenu.TAB_CHAIN)) chainTooltip(lines, mouseX, mouseY);
         if (!lines.isEmpty()) g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+    }
+
+    private void planTooltip(List<Component> lines, StandPlan plan) {
+        var name = Component.translatable(plan.item().getDescriptionId());
+        lines.add(Component.translatable(alchemy.has(plan) ? "gui.meow_alchemy.plan.installed" : "gui.meow_alchemy.plan.empty", name));
+        lines.add(hint(Component.translatable(plan.item().getDescriptionId() + ".hint")));
+        if (!alchemy.has(plan)) lines.add(hint(Component.translatable("gui.meow_alchemy.plan.insert")));
     }
 
     private void chainTooltip(List<Component> lines, int mouseX, int mouseY) {
@@ -260,15 +320,8 @@ public class AlchemyStandScreen extends BrewingStandScreen {
             lines.add(e.stack().getHoverName());
             if (e.recorded()) lines.add(hint(Component.translatable("gui.meow_alchemy.chain.pick")));
             else lines.add(hint(Component.translatable("gui.meow_alchemy.chain.progress", e.count(), e.needed())));
-            return;
         }
-        for (int i = 0; i < AlchemyStandMenu.STEP_COUNT; i++) {
-            var ingredient = alchemy.chainStep(i);
-            if (ingredient.isEmpty()) break;
-            if (inside(mouseX, mouseY, leftPos + STEPS_X + i * STEP_W - 1, topPos + STEPS_Y - 1, 14, 14))
-                lines.add(Component.translatable("gui.meow_alchemy.chain.step", i + 1, ingredient.getHoverName()));
-        }
-        if (inside(mouseX, mouseY, leftPos + LESS_X, topPos + CONTROLS_Y, MORE_X + 10 - LESS_X, BUTTON_H))
+        if (inside(mouseX, mouseY, leftPos + LESS_X, topPos + CONTROLS_Y, MORE_X + 12 - LESS_X, BUTTON_H))
             lines.add(Component.translatable("gui.meow_alchemy.chain.batches"));
     }
 
@@ -285,13 +338,16 @@ public class AlchemyStandScreen extends BrewingStandScreen {
     }
 
     private int entryAt(double mx, double my) {
+        var entries = entries();
         for (int cell = 0; cell < COLUMNS * ROWS; cell++) {
             int index = scroll * COLUMNS + cell;
-            if (index >= entries().size()) break;
+            if (index >= entries.size()) break;
             if (inside(mx, my, leftPos + GRID_X + cell % COLUMNS * CELL, topPos + GRID_Y + cell / COLUMNS * CELL, 16, 16)) return index;
         }
         return -1;
     }
+
+    // ---------- input ----------
 
     private void press(int id) {
         if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
@@ -299,22 +355,26 @@ public class AlchemyStandScreen extends BrewingStandScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x(), my = event.y();
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            for (var plan : StandPlan.values()) {
-                if (inBadge(plan.ordinal(), event.x(), event.y())) {
-                    press(plan.ordinal());
+            for (int i = 0; i < TABS; i++) {
+                if (!overTab(leftPos, topPos, i, mx, my)) continue;
+                alchemy.tab = i;
+                scroll = 0;
+                return true;
+            }
+            if (locked(alchemy.tab)) {
+                if (inside(mx, my, leftPos + AlchemyStandMenu.LOCK_PLAN_X, topPos + AlchemyStandMenu.LOCK_PLAN_Y, 16, 16)) {
+                    press(tabPlan(alchemy.tab).ordinal());
                     return true;
                 }
-            }
-            for (int i = 0; i < 2; i++) {
-                var plan = i == 0 ? StandPlan.STORAGE : StandPlan.CHAIN;
-                int panel = i == 0 ? AlchemyStandMenu.PANEL_STORAGE : AlchemyStandMenu.PANEL_CHAIN;
-                if (alchemy.has(plan) && inTab(i, event.x(), event.y())) {
-                    alchemy.panel = alchemy.panel == panel ? AlchemyStandMenu.PANEL_NONE : panel;
+            } else if (alchemy.tab == AlchemyStandMenu.TAB_BREW) {
+                for (int i = 0; i < AlchemyStandMenu.PASSIVE.length; i++) {
+                    if (!inside(mx, my, leftPos + AlchemyStandMenu.PLAN_X, topPos + AlchemyStandMenu.PLAN_Y + i * AlchemyStandMenu.PLAN_STEP, 16, 16)) continue;
+                    press(AlchemyStandMenu.PASSIVE[i].ordinal());
                     return true;
                 }
-            }
-            if (open(AlchemyStandMenu.PANEL_CHAIN) && chainClick(event.x(), event.y())) return true;
+            } else if (alchemy.tab == AlchemyStandMenu.TAB_CHAIN && chainClick(mx, my)) return true;
         }
         return super.mouseClicked(event, doubleClick);
     }
@@ -326,16 +386,16 @@ public class AlchemyStandScreen extends BrewingStandScreen {
             return true;
         }
         int y = topPos + CONTROLS_Y;
-        if (inside(mx, my, leftPos + LESS_X, y, 10, BUTTON_H)) press(AlchemyStandMenu.BATCH_LESS);
-        else if (inside(mx, my, leftPos + MORE_X, y, 10, BUTTON_H)) press(AlchemyStandMenu.BATCH_MORE);
-        else if (inside(mx, my, leftPos + START_X, y, 38, BUTTON_H)) press(AlchemyStandMenu.START_STOP);
+        if (inside(mx, my, leftPos + LESS_X, y, 12, BUTTON_H)) press(AlchemyStandMenu.BATCH_LESS);
+        else if (inside(mx, my, leftPos + MORE_X, y, 12, BUTTON_H)) press(AlchemyStandMenu.BATCH_MORE);
+        else if (inside(mx, my, leftPos + START_X, y, START_W, BUTTON_H)) press(AlchemyStandMenu.START_STOP);
         else return false;
         return true;
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (open(AlchemyStandMenu.PANEL_CHAIN) && inside(x, y, leftPos + PANEL_X, topPos + PANEL_Y, CHAIN_W, CHAIN_H)) {
+        if (page(AlchemyStandMenu.TAB_CHAIN) && inside(x, y, leftPos + GRID_X, topPos + GRID_Y, COLUMNS * CELL, ROWS * CELL)) {
             int rows = (entries().size() + COLUMNS - 1) / COLUMNS;
             scroll = Math.clamp(scroll - (int) Math.signum(scrollY), 0, Math.max(0, rows - ROWS));
             return true;
@@ -345,22 +405,9 @@ public class AlchemyStandScreen extends BrewingStandScreen {
 
     @Override
     protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
-        if (open(AlchemyStandMenu.PANEL_STORAGE) && inside(mx, my, xo + PANEL_X, yo + PANEL_Y, STORAGE_W, STORAGE_H)) return false;
-        if (open(AlchemyStandMenu.PANEL_CHAIN) && inside(mx, my, xo + PANEL_X, yo + PANEL_Y, CHAIN_W, CHAIN_H)) return false;
-        for (int i = 0; i < TAB_Y.length; i++) if (inTab(i, mx, my)) return false;
+        for (int i = 0; i < TABS; i++) if (overTab(leftPos, topPos, i, mx, my)) return false;
+        if (inside(mx, my, xo + NOTE_X, yo + NOTE_Y, NOTE_W, 110)) return false;
         return super.hasClickedOutside(mx, my, xo, yo);
-    }
-
-    private boolean inBadge(int index, double mx, double my) {
-        return inside(mx, my, leftPos + BADGE_X + index * BADGE_STEP, topPos + BADGE_Y, BADGE, BADGE);
-    }
-
-    private boolean inTab(int index, double mx, double my) {
-        return inside(mx, my, leftPos + TAB_X, topPos + TAB_Y[index], TAB_W, TAB_H);
-    }
-
-    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
     private static Component hint(Component text) {

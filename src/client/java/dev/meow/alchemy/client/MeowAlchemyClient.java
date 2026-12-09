@@ -9,15 +9,13 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.BrewingStandMenu;
 import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 public final class MeowAlchemyClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        MenuScreens.<BrewingStandMenu, AlchemyStandScreen>register(AlchemyStandMenu.TYPE,
-            (menu, inventory, title) -> new AlchemyStandScreen((AlchemyStandMenu) menu, inventory, title));
+        MenuScreens.register(AlchemyStandMenu.TYPE, AlchemyStandScreen::new);
         dev.meow.alchemy.client.pouch.PouchClient.init();
         dev.meow.alchemy.client.cauldron.PotionCauldronClient.init();
         dev.meow.alchemy.client.censer.CenserClient.init();

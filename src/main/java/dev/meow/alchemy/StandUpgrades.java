@@ -93,12 +93,6 @@ public final class StandUpgrades extends SimpleContainer {
         setChanged();
     }
 
-    public void uninstall(StandPlan plan) {
-        plans &= ~plan.bit();
-        if (plan == StandPlan.CHAIN || plan == StandPlan.STORAGE) stop(AlchemyChain.IDLE);
-        setChanged();
-    }
-
     public ItemStack addition(int bottle) { return getItem(FIRST_ADDITION + bottle); }
 
     public void setAddition(int bottle, ItemStack stack) { setItem(FIRST_ADDITION + bottle, stack); }

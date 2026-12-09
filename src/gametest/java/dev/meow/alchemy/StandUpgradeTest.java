@@ -63,23 +63,34 @@ public final class StandUpgradeTest {
         test.assertTrue(recipe.isPresent() && recipe.get().value().assemble(input).is(plan.item()), plan + " plan is craftable");
     }
 
+    /** As on the Fletching Table: a plan goes into its socket and stays in the stand. */
     @GameTest
-    public void badgesTakeAndReturnPlans(GameTestHelper test) {
+    public void plansGoInAndStay(GameTestHelper test) {
         var stand = stand(test);
         var player = test.makeMockPlayer(GameType.SURVIVAL);
         var menu = menu(stand, player);
-        test.assertFalse(menu.clickMenuButton(player, StandPlan.STORAGE.ordinal()), "An empty hand cannot fill an empty badge");
+        test.assertFalse(menu.clickMenuButton(player, StandPlan.STORAGE.ordinal()), "An empty hand cannot fill an empty socket");
         menu.setCarried(new ItemStack(StandPlan.STRONG.item()));
-        test.assertFalse(menu.clickMenuButton(player, StandPlan.STORAGE.ordinal()), "A plan only fits its own badge");
+        test.assertFalse(menu.clickMenuButton(player, StandPlan.STORAGE.ordinal()), "A plan only fits its own socket");
         menu.setCarried(new ItemStack(StandPlan.STORAGE.item(), 2));
         test.assertTrue(menu.clickMenuButton(player, StandPlan.STORAGE.ordinal()), "The storage plan goes in");
         test.assertTrue(menu.has(StandPlan.STORAGE) && menu.getCarried().getCount() == 1, "One plan is used");
         test.assertTrue(menu.getSlot(AlchemyStandMenu.FIRST_STORAGE).isActive(), "Storage opens with its plan");
         menu.getSlot(AlchemyStandMenu.FIRST_STORAGE + 4).set(new ItemStack(Items.NETHER_WART, 5));
         menu.setCarried(ItemStack.EMPTY);
-        test.assertTrue(menu.clickMenuButton(player, StandPlan.STORAGE.ordinal()), "The plan comes back out");
-        test.assertTrue(menu.getCarried().is(StandPlan.STORAGE.item()) && !menu.has(StandPlan.STORAGE), "The plan is in the hand");
-        test.assertTrue(player.getInventory().countItem(Items.NETHER_WART) == 5, "Stored items return to the player");
+        test.assertFalse(menu.clickMenuButton(player, StandPlan.STORAGE.ordinal()), "An empty hand does not take the plan out");
+        test.assertTrue(menu.has(StandPlan.STORAGE) && menu.getSlot(AlchemyStandMenu.FIRST_STORAGE + 4).getItem().getCount() == 5,
+            "The plan and the stored items stay");
+        menu.setCarried(new ItemStack(StandPlan.STORAGE.item()));
+        test.assertFalse(menu.clickMenuButton(player, StandPlan.STORAGE.ordinal()), "A second storage plan does not go in");
+        menu.setCarried(ItemStack.EMPTY);
+        // Shift-click from the inventory puts a plan in as well.
+        player.getInventory().setItem(9, new ItemStack(StandPlan.FAST.item()));
+        int slot = -1;
+        for (int i = AlchemyStandMenu.FIRST_INVENTORY; i < AlchemyStandMenu.INVENTORY_END; i++)
+            if (menu.getSlot(i).getItem().is(StandPlan.FAST.item())) slot = i;
+        menu.quickMoveStack(player, slot);
+        test.assertTrue(menu.has(StandPlan.FAST) && player.getInventory().countItem(StandPlan.FAST.item()) == 0, "Shift-click puts the plan in");
         test.succeed();
     }
 

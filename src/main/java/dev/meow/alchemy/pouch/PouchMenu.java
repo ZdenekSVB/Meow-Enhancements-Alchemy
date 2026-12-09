@@ -35,7 +35,7 @@ public final class PouchMenu extends AbstractContainerMenu {
 
     /** Menu buttons. Mark toggles are FIRST_TOGGLE + mode * 16 + slot. */
     public static final int THRESHOLD_LESS = 1, THRESHOLD_MORE = 2, BATTLE_SWITCH = 3, FIRST_TOGGLE = 100;
-    public static final int GRID_X = 12, GRID_Y = 22, CELL_X = 20, CELL_Y = 24, INVENTORY_Y = 104;
+    public static final int GRID_X = 15, GRID_Y = 23, CELL_X = 20, CELL_Y = 24, INVENTORY_Y = 140;
 
     private final Inventory inventory;
     private final OpeningData data;

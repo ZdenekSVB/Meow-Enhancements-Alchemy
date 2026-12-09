@@ -44,6 +44,8 @@ public final class AlchemyClientTest implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             book(context, world);
             censer(context, world);
+            stand(context, world);
+            pouch(context, world);
         }
     }
 
@@ -135,8 +137,8 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         // The third range button (6 blocks): panel at x 86, buttons 26 wide with 2 between, row at y 28.
         context.runOnClient(client -> {
             var screen = (dev.meow.alchemy.client.censer.CenserScreen) client.gui.screen();
-            int left = (screen.width - 176) / 2, top = (screen.height - (dev.meow.alchemy.censer.CenserMenu.INVENTORY_Y + 82)) / 2;
-            var event = new MouseButtonEvent(left + 86 + 2 * 28 + 10, top + 28 + 5,
+            int left = (screen.width - 176) / 2, top = (screen.height - 222) / 2;
+            var event = new MouseButtonEvent(left + 86 + 2 * 26 + 10, top + 28 + 5,
                 new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
             if (!screen.mouseClicked(event, false)) throw new AssertionError("The range button did not take the click");
         });
@@ -146,6 +148,89 @@ public final class AlchemyClientTest implements FabricClientGameTest {
             if (menu.range() != 2) throw new AssertionError("Range is " + menu.range() + ", expected 6 blocks");
         });
         context.takeScreenshot("censer-screen-range6");
+        context.setScreen(() -> null);
+    }
+
+    /** A left click at a point of the 176 × 222 window. */
+    private static void clickWindow(ClientGameTestContext context, int x, int y) {
+        context.runOnClient(client -> {
+            var screen = client.gui.screen();
+            int left = (screen.width - 176) / 2, top = (screen.height - 222) / 2;
+            var event = new MouseButtonEvent(left + x, top + y,
+                new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0));
+            if (!screen.mouseClicked(event, false)) throw new AssertionError("Nothing at " + x + "," + y);
+        });
+        context.waitTicks(3);
+    }
+
+    /** The brewing stand: Brewing with a plan and a result on the note, locked Storage, then Chain with its plan. */
+    private static void stand(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            var at = censerAt.east(2);
+            level.setBlock(at, net.minecraft.world.level.block.Blocks.BREWING_STAND.defaultBlockState(), 3);
+            var stand = (net.minecraft.world.level.block.entity.BrewingStandBlockEntity) level.getBlockEntity(at);
+            stand.setItem(0, potion(Potions.STRONG_SWIFTNESS));
+            stand.setItem(1, potion(Potions.STRONG_SWIFTNESS));
+            stand.setItem(3, new ItemStack(Items.GLOWSTONE_DUST, 6));
+            stand.setItem(4, new ItemStack(Items.BLAZE_POWDER, 12));
+            var upgrades = StandUpgrades.of(stand);
+            upgrades.install(StandPlan.STRONG);
+            upgrades.install(StandPlan.FAST);
+            player.getInventory().setItem(9, new ItemStack(StandPlan.CHAIN.item()));
+            player.getInventory().setItem(1, new ItemStack(Items.NETHER_WART, 23));
+            player.openMenu(stand);
+        });
+        context.waitForScreen(dev.meow.alchemy.client.AlchemyStandScreen.class);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            var menu = ((dev.meow.alchemy.client.AlchemyStandScreen) client.gui.screen()).getMenu();
+            if (!menu.preview().is(Items.POTION)) throw new AssertionError("The note has no result: " + menu.preview());
+        });
+        context.takeScreenshot("stand-brew");
+        clickWindow(context, -30, 16 + 21 + 10);
+        context.takeScreenshot("stand-storage-locked");
+        clickWindow(context, -30, 16 + 2 * 21 + 10);
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var menu = (AlchemyStandMenu) player.containerMenu;
+            menu.setCarried(player.getInventory().removeItemNoUpdate(9));
+            if (!menu.clickMenuButton(player, StandPlan.CHAIN.ordinal())) throw new AssertionError("The Chain plan did not go in");
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("stand-chain");
+        context.setScreen(() -> null);
+    }
+
+    /** A gold pouch with the Self-drinking plan on its Rescue tab. */
+    private static void pouch(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var pouch = new ItemStack(dev.meow.alchemy.pouch.PotionPouch.GOLD);
+            pouch.set(dev.meow.alchemy.pouch.PotionPouch.UPGRADE, net.minecraft.util.Unit.INSTANCE);
+            var bottles = java.util.List.of(potion(Potions.STRONG_HEALING), potion(Potions.HEALING), potion(Potions.FIRE_RESISTANCE),
+                potion(Potions.REGENERATION), potion(Potions.WATER_BREATHING), potion(Potions.STRENGTH));
+            pouch.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(bottles));
+            player.getInventory().setSelectedSlot(0);
+            player.setItemInHand(InteractionHand.MAIN_HAND, pouch);
+            player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+        });
+        context.waitForScreen(dev.meow.alchemy.client.pouch.PouchScreen.class);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(5);
+        context.takeScreenshot("pouch-bottles");
+        clickWindow(context, -30, 16 + 21 + 10);
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var menu = player.containerMenu;
+            for (int i = 0; i < 3; i++)
+                menu.clickMenuButton(player, dev.meow.alchemy.pouch.PouchMenu.FIRST_TOGGLE + dev.meow.alchemy.pouch.PotionPouch.RESCUE * 16 + i);
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("pouch-rescue");
         context.setScreen(() -> null);
     }
 
