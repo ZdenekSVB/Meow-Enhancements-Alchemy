@@ -11,7 +11,8 @@
     "AnimalFormLivingMixin",
     "AnimalFormMobMixin",
     "AnimalFormBreedMixin",
-    "MobTargetsAccessor"
+    "MobTargetsAccessor",
+    "KettlePlaceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

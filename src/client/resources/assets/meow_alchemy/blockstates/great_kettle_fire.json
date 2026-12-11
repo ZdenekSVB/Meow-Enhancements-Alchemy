@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "lit=false,part=nw": {
+      "model": "meow_alchemy:block/great_kettle_fire/nw_unlit"
+    },
+    "lit=true,part=nw,soul=false": {
+      "model": "meow_alchemy:block/great_kettle_fire/nw_lit"
+    },
+    "lit=true,part=nw,soul=true": {
+      "model": "meow_alchemy:block/great_kettle_fire/nw_soul"
+    },
+    "lit=false,part=ne": {
+      "model": "meow_alchemy:block/great_kettle_fire/ne_unlit"
+    },
+    "lit=true,part=ne,soul=false": {
+      "model": "meow_alchemy:block/great_kettle_fire/ne_lit"
+    },
+    "lit=true,part=ne,soul=true": {
+      "model": "meow_alchemy:block/great_kettle_fire/ne_soul"
+    },
+    "lit=false,part=sw": {
+      "model": "meow_alchemy:block/great_kettle_fire/sw_unlit"
+    },
+    "lit=true,part=sw,soul=false": {
+      "model": "meow_alchemy:block/great_kettle_fire/sw_lit"
+    },
+    "lit=true,part=sw,soul=true": {
+      "model": "meow_alchemy:block/great_kettle_fire/sw_soul"
+    },
+    "lit=false,part=se": {
+      "model": "meow_alchemy:block/great_kettle_fire/se_unlit"
+    },
+    "lit=true,part=se,soul=false": {
+      "model": "meow_alchemy:block/great_kettle_fire/se_lit"
+    },
+    "lit=true,part=se,soul=true": {
+      "model": "meow_alchemy:block/great_kettle_fire/se_soul"
+    }
+  }
+}

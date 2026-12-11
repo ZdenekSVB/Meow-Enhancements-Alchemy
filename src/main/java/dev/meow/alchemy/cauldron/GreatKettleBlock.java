@@ -34,22 +34,21 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * One quarter of the great kettle. The north-west quarter holds the block entity; each quarter has the outer walls
- * of its corner, so the four together look like one big cauldron with a shared liquid surface.
+ * One quarter of the great kettle, standing on its quarter of the fire below. The north-west quarter holds the block
+ * entity. Each quarter's model draws its corner of the whole kettle, legs and bottom included (they reach down into
+ * the fire's blocks), so the four together are one big cauldron with one liquid surface rising a step for each dose.
  */
 public class GreatKettleBlock extends Block implements EntityBlock {
     public static final EnumProperty<GreatKettle.Part> PART = EnumProperty.create("part", GreatKettle.Part.class);
-    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 3);
+    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, GreatKettle.MAX_DOSES);
     public static final BooleanProperty BREWING = BooleanProperty.create("brewing");
     private static final VoxelShape[] SHAPES = new VoxelShape[4];
-    private static final VoxelShape INSIDE = Block.box(0, 4, 0, 16, 16, 16);
+    private static final VoxelShape INSIDE = Block.box(0, 0, 0, 16, 16, 16);
 
     static {
         for (var part : GreatKettle.Part.values()) {
-            double wallX = part.dx == 0 ? 0 : 14, wallZ = part.dz == 0 ? 0 : 14, legX = part.dx == 0 ? 0 : 12, legZ = part.dz == 0 ? 0 : 12;
-            SHAPES[part.ordinal()] = Shapes.or(Block.box(0, 3, 0, 16, 4, 16),
-                Block.box(wallX, 3, 0, wallX + 2, 16, 16), Block.box(0, 3, wallZ, 16, 16, wallZ + 2),
-                Block.box(legX, 0, legZ, legX + 4, 3, legZ + 4));
+            double wallX = part.dx == 0 ? 0 : 12, wallZ = part.dz == 0 ? 0 : 12;
+            SHAPES[part.ordinal()] = Shapes.or(Block.box(wallX, 0, 0, wallX + 4, 16, 16), Block.box(0, 0, wallZ, 16, 16, wallZ + 4));
         }
     }
 
@@ -101,21 +100,22 @@ public class GreatKettleBlock extends Block implements EntityBlock {
         if (entity instanceof ItemEntity item) GreatKettle.ingredientIn(level, pos, item);
     }
 
-    /** When a neighbouring quarter is gone, this one falls back to a plain cauldron (the rest follow in turn). */
+    /** When a neighbouring quarter or the fire below is gone, this one falls back to a plain cauldron (the rest follow in turn). */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         var part = state.getValue(PART);
         var partner = direction == (part.dx == 0 ? Direction.EAST : Direction.WEST)
             || direction == (part.dz == 0 ? Direction.SOUTH : Direction.NORTH);
-        if (partner && !neighborState.is(this)) return Blocks.CAULDRON.defaultBlockState();
+        if (partner && !neighborState.is(this) || direction == Direction.DOWN && !neighborState.is(GreatKettle.FIRE))
+            return Blocks.CAULDRON.defaultBlockState();
         return state;
     }
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (!state.getValue(BREWING) || state.getValue(LEVEL) == 0 || random.nextInt(3) != 0) return;
-        double y = pos.getY() + (6 + 3 * state.getValue(LEVEL)) / 16.0;
+        double y = pos.getY() + (2 * state.getValue(LEVEL) - 4) / 16.0;
         level.addParticle(ParticleTypes.BUBBLE_POP, pos.getX() + 0.15 + random.nextDouble() * 0.7, y,
             pos.getZ() + 0.15 + random.nextDouble() * 0.7, 0, 0.04, 0);
     }

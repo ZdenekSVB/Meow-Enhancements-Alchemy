@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:soul_campfire",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "meow_alchemy:great_kettle_fire",
+                  "properties": {
+                    "soul": "true"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:campfire"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "meow_alchemy:blocks/great_kettle_fire"
+}

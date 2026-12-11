@@ -1,0 +1,179 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/campfire_log",
+    "log": "minecraft:block/campfire_log",
+    "lit_log": "minecraft:block/campfire_log_lit",
+    "fire": "minecraft:block/campfire_fire"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        12,
+        1,
+        12
+      ],
+      "faces": {
+        "up": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            11.0,
+            16.0,
+            14.0
+          ]
+        },
+        "down": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            8.0,
+            16.0,
+            11.0
+          ]
+        },
+        "south": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            15.0,
+            16.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            15.0,
+            8.0,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        13,
+        4,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#log",
+          "uv": [
+            16.0,
+            0.0,
+            8.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            4.0,
+            16.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        0
+      ],
+      "to": [
+        6,
+        8,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            0.0,
+            0.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            2.0,
+            16.0,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ]
+        }
+      }
+    }
+  ]
+}

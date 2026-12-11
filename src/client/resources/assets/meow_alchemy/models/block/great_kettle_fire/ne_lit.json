@@ -1,0 +1,245 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/campfire_log",
+    "log": "minecraft:block/campfire_log",
+    "lit_log": "minecraft:block/campfire_log_lit",
+    "fire": "minecraft:block/campfire_fire"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        1,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#lit_log",
+          "uv": [
+            8.0,
+            8.0,
+            16.0,
+            11.0
+          ]
+        },
+        "down": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            11.0,
+            16.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            15.0,
+            8.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            15.0,
+            16.0,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        10
+      ],
+      "to": [
+        13,
+        4,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lit_log",
+          "uv": [
+            16.0,
+            0.0,
+            8.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#lit_log",
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#log",
+          "uv": [
+            8.0,
+            4.0,
+            16.0,
+            8.0
+          ]
+        },
+        "east": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        3
+      ],
+      "to": [
+        6,
+        8,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#lit_log",
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#lit_log",
+          "uv": [
+            16.0,
+            0.0,
+            8.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            2.0
+          ]
+        },
+        "down": {
+          "texture": "#lit_log",
+          "uv": [
+            0.0,
+            2.0,
+            16.0,
+            4.0
+          ]
+        },
+        "north": {
+          "texture": "#log",
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            8.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
+        12
+      ],
+      "to": [
+        11,
+        11,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            16.0,
+            0.0,
+            8.0,
+            16.0
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            8.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        4,
+        1,
+        5
+      ],
+      "to": [
+        4,
+        11,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#fire",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#fire",
+          "uv": [
+            8.0,
+            0.0,
+            0.0,
+            16.0
+          ]
+        }
+      },
+      "shade": false
+    }
+  ]
+}

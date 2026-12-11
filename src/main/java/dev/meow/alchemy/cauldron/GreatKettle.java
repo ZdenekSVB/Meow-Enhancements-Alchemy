@@ -38,10 +38,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 /**
- * The great kettle (item c, "Kotel V-A S-A O-C P-C R-A"): four empty cauldrons standing 2×2 on campfires merge
- * into one big kettle with Shift + click of an empty hand. It holds 9 doses; an ingredient thrown in brews all of
- * them by the stand's recipes, 60 s over campfires or 40 s when all four are soul campfires. The doses stay in
- * the kettle and are taken out with glass bottles. Broken, it falls back to four vanilla cauldrons.
+ * The great kettle (item c, "Kotel V-A S-A O-C P-C R-A"; look "Kotel S-A H-A"): four empty cauldrons standing 2×2
+ * on campfires merge by themselves, as soon as the last of the eight blocks is placed, into one big kettle over one
+ * fire. It holds 9 doses, the liquid rising a step with each; an ingredient thrown in brews all of them by the
+ * stand's recipes, 60 s over the fire or 40 s when it was built from four soul campfires. The doses stay in the
+ * kettle and are taken out with glass bottles. Broken, it falls back to four cauldrons on four campfires.
  */
 public final class GreatKettle {
     public static final int MAX_DOSES = 9;
@@ -69,33 +70,85 @@ public final class GreatKettle {
     public static final BlockEntityType<GreatKettleBlockEntity> BLOCK_ENTITY = Registry.register(
         BuiltInRegistries.BLOCK_ENTITY_TYPE, MeowAlchemy.id("great_kettle"),
         FabricBlockEntityTypeBuilder.create(GreatKettleBlockEntity::new, BLOCK).build());
+    private static final ResourceKey<Block> FIRE_KEY = ResourceKey.create(Registries.BLOCK, MeowAlchemy.id("great_kettle_fire"));
+    public static final GreatKettleFireBlock FIRE = Registry.register(BuiltInRegistries.BLOCK, FIRE_KEY,
+        new GreatKettleFireBlock(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.PODZOL)
+            .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()
+            .lightLevel(state -> !state.getValue(GreatKettleFireBlock.LIT) ? 0 : state.getValue(GreatKettleFireBlock.SOUL) ? 10 : 15)
+            .setId(FIRE_KEY)));
 
     private GreatKettle() {}
 
     public static void init() {
+        // A 2×2 built before this version, or by other means than placing blocks: a click with an empty hand merges it.
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
-            hand == InteractionHand.MAIN_HAND && !player.isSpectator() && player.isSecondaryUseActive()
+            hand == InteractionHand.MAIN_HAND && !player.isSpectator()
                 && player.getMainHandItem().isEmpty() && merge(level, hit.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
     }
 
-    /** Merges the 2×2 of empty cauldrons on campfires that the cauldron at pos belongs to. */
+    /** A block was just placed at pos (see BlockItemMixin): a cauldron or a campfire may complete a kettle. */
+    public static void placed(Level level, BlockPos pos, BlockState state) {
+        if (level.isClientSide()) return;
+        if (state.is(Blocks.CAULDRON)) merge(level, pos);
+        else if (state.getBlock() instanceof CampfireBlock) merge(level, pos.above());
+    }
+
+    /** Merges the 2×2 of empty cauldrons on campfires that the cauldron at pos belongs to: the cauldrons become the kettle, the campfires its fire. */
     public static boolean merge(Level level, BlockPos pos) {
         if (!level.getBlockState(pos).is(Blocks.CAULDRON)) return false;
         for (var corner : Part.values()) {
             var master = corner.master(pos);
             if (!canMerge(level, master)) continue;
             if (!level.isClientSide()) {
-                for (var part : Part.values())
-                    level.setBlock(master.offset(part.dx, 0, part.dz), BLOCK.defaultBlockState().setValue(GreatKettleBlock.PART, part),
-                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-                for (var part : Part.values())
-                    level.updateNeighborsAt(master.offset(part.dx, 0, part.dz), BLOCK);
+                boolean lit = true;
+                for (var part : Part.values()) lit &= CampfireBlock.isLitCampfire(level.getBlockState(master.offset(part.dx, -1, part.dz)));
+                for (var part : Part.values()) {
+                    var at = master.offset(part.dx, 0, part.dz);
+                    boolean soul = level.getBlockState(at.below()).is(Blocks.SOUL_CAMPFIRE);
+                    level.setBlock(at.below(), FIRE.defaultBlockState().setValue(GreatKettleFireBlock.PART, part)
+                        .setValue(GreatKettleFireBlock.LIT, lit).setValue(GreatKettleFireBlock.SOUL, soul), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    level.setBlock(at, BLOCK.defaultBlockState().setValue(GreatKettleBlock.PART, part), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+                for (var part : Part.values()) {
+                    var at = master.offset(part.dx, 0, part.dz);
+                    level.updateNeighborsAt(at, BLOCK);
+                    level.updateNeighborsAt(at.below(), FIRE);
+                }
                 level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 0.8F);
                 level.gameEvent(null, GameEvent.BLOCK_CHANGE, pos);
             }
             return true;
         }
         return false;
+    }
+
+    /** A kettle merged before it had its own fire still stands on four campfires: they become its fire. */
+    static void ensureFire(Level level, BlockPos master) {
+        if (level.getBlockState(master.below()).is(FIRE)) return;
+        boolean lit = true;
+        for (var part : Part.values()) {
+            var below = level.getBlockState(master.offset(part.dx, -1, part.dz));
+            if (!(below.getBlock() instanceof CampfireBlock)) return;
+            lit &= CampfireBlock.isLitCampfire(below);
+        }
+        for (var part : Part.values()) {
+            var at = master.offset(part.dx, -1, part.dz);
+            boolean soul = level.getBlockState(at).is(Blocks.SOUL_CAMPFIRE);
+            level.setBlock(at, FIRE.defaultBlockState().setValue(GreatKettleFireBlock.PART, part)
+                .setValue(GreatKettleFireBlock.LIT, lit).setValue(GreatKettleFireBlock.SOUL, soul), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    /** Lights or puts out the whole fire that the quarter at firePos belongs to. */
+    public static void setLit(Level level, BlockPos firePos, boolean lit) {
+        var state = level.getBlockState(firePos);
+        if (!state.is(FIRE)) return;
+        var master = state.getValue(GreatKettleFireBlock.PART).master(firePos);
+        for (var part : Part.values()) {
+            var at = master.offset(part.dx, 0, part.dz);
+            var quarter = level.getBlockState(at);
+            if (quarter.is(FIRE)) level.setBlock(at, quarter.setValue(GreatKettleFireBlock.LIT, lit), Block.UPDATE_ALL);
+        }
     }
 
     private static boolean canMerge(BlockGetter level, BlockPos master) {
@@ -107,13 +160,13 @@ public final class GreatKettle {
         return true;
     }
 
-    /** How long a brew takes over the four campfires, or 0 when one of them is out (the brew waits). */
+    /** How long a brew takes over the kettle's fire, or 0 while it is out (the brew waits). */
     public static int brewTicks(BlockGetter level, BlockPos master) {
         boolean soul = true;
         for (var part : Part.values()) {
             var below = level.getBlockState(master.offset(part.dx, -1, part.dz));
-            if (!CampfireBlock.isLitCampfire(below)) return 0;
-            soul &= below.is(Blocks.SOUL_CAMPFIRE);
+            if (!below.is(FIRE) || !below.getValue(GreatKettleFireBlock.LIT)) return 0;
+            soul &= below.getValue(GreatKettleFireBlock.SOUL);
         }
         return soul ? SOUL_BREW_TICKS : BREW_TICKS;
     }
@@ -124,7 +177,8 @@ public final class GreatKettle {
         return level.getBlockEntity(state.getValue(GreatKettleBlock.PART).master(pos)) instanceof GreatKettleBlockEntity kettle ? kettle : null;
     }
 
-    public static int fillLevel(int doses) { return (doses + 2) / 3; }
+    /** The liquid rises a step with each dose ("H-A"). */
+    public static int fillLevel(int doses) { return doses; }
 
     private static boolean isWater(ItemStack liquid) {
         var contents = liquid.get(DataComponents.POTION_CONTENTS);

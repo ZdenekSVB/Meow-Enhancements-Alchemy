@@ -119,12 +119,11 @@ function flames(v,O,A,h,tex){const w=Math.hypot(...A);quad(v,[O[0],O[1]+h,O[2]],
 const SETUP={
  // A: legs on the ground, logs crossing under it and sticking out on all four sides, flames licking the sides
  A(v,soul,doses,steps){const lit=soul?'soul_log_lit':'log_lit',fx=soul?'soul_fire':'fire';
-  box(v,5,0,5,27,1,27,lit);
-  box(v,-6,0,10,38,5,15,'log');box(v,-6,0,17,38,5,22,'log');
-  box(v,10,0,-6,15,5,38,'log');box(v,17,0,-6,22,5,38,'log');
-  flames(v,[5,1,16],[22,0,0],8,fx);flames(v,[16,1,27],[0,0,-22],8,fx);
-  flames(v,[8,2,32.5],[16,0,0],10,fx);flames(v,[32.5,2,24],[0,0,-16],10,fx);
-  return kettle(v,0,8,doses,steps)},
+  box(v,4,0,4,28,1,28,lit);
+  box(v,3,0,10,29,4,15,'log');box(v,3,0,17,29,4,22,'log');
+  box(v,10,4,3,15,8,29,'log');box(v,17,4,3,22,8,29,'log');
+  flames(v,[5,1,16],[22,0,0],10,fx);flames(v,[16,1,27],[0,0,-22],10,fx);flames(v,[6,1,26],[20,0,-20],10,fx);
+  return kettle(v,0,10,doses,steps)},
  // B: the vanilla campfire doubled; the kettle stands with short legs on the upper logs
  B(v,soul,doses,steps){const lit=soul?'soul_log_lit':'log_lit',fx=soul?'soul_fire':'fire';
   box(v,8,0,1,24,2,31,lit);
@@ -149,7 +148,7 @@ function render(canvas,set,steps,soul,doses,K=5){
 
 const SECTIONS=[
  ['S','Kotel na ohni','jak kotel sedí na velkém táboráku',[
-  ['A','Na nohách nad ohněm','Kotel stojí nohami na zemi. Pod ním leží zkřížená polena, která trčí ven na všech čtyřech stranách, a plameny olizují boky.',['+ nic nelevituje, nohy stojí na zemi','+ polena kolem dokola = hned poznáš táborák','+ hloubka 22 px (vanilla kotlík má 12)'],['− oheň je vidět hlavně mezi nohama']],
+  ['A','Na nohách nad ohněm','Kotel stojí nohami na zemi, mezi nohama jsou vyšší mezery. Pod ním leží zkřížená polena a hoří oheň, nic nepřečnívá ven za kotel.',['+ nic nelevituje, nohy stojí na zemi','+ oheň a polena jsou vidět mezi nohama','+ hloubka 20 px (vanilla kotlík má 12)'],['− oheň je vidět jen mezi nohama']],
   ['B','Na velkém táboráku','Vanilla táborák 2× větší, kotel stojí krátkými nohami na horních polenech. Oheň hoří mezi polény pod ním.',['+ přesně tvar vanilla táboráku','+ kotel jasně stojí na polenech'],['− nejmělčí: 16 px']],
   ['C','Zasazený do žhavých uhlíků','Kotel bez nohou sedí přímo v uhlících, kolem dokola rám z polen a plameny stoupají po celém obvodu.',['+ nejhlubší: 28 px','+ oheň je vidět ze všech stran'],['− kotel nemá nohy jako vanilla kotlík']],
  ]],

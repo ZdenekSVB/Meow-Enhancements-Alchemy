@@ -55,11 +55,12 @@ public class GreatKettleBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, GreatKettleBlockEntity kettle) {
+        if (level.getGameTime() % 20 == 0) GreatKettle.ensureFire(level, pos);
         if (!kettle.brewing() || !(level instanceof ServerLevel server)) return;
         int full = GreatKettle.brewTicks(level, pos);
         boolean heated = full > 0;
         if (heated) {
-            // Soul campfires lit after the brew started still speed it up: never wait longer than a full brew there.
+            // A fire relit after the brew started never makes it wait longer than a full brew there.
             kettle.brewLeft = Math.min(kettle.brewLeft - 1, full);
             kettle.setChanged();
         }

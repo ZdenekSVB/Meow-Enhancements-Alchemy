@@ -48,6 +48,7 @@ public final class AlchemyClientTest implements FabricClientGameTest {
             pouch(context, world);
             animals(context, world);
             creativeTab(context);
+            kettle(context, world);
         }
     }
 
@@ -235,6 +236,46 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         context.takeScreenshot("pouch-rescue");
         // Closed as Esc would, so the server closes the pouch too and does not shut a later screen.
         context.runOnClient(client -> client.player.closeContainer());
+    }
+
+    /** The great kettle merges by itself when the last cauldron is placed; empty, then with 5 doses. */
+    private static void kettle(ClientGameTestContext context, TestSingleplayerContext world) {
+        net.minecraft.core.BlockPos[] nw = new net.minecraft.core.BlockPos[1];
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            var stand = censerAt.south();
+            nw[0] = stand.offset(1, 1, -5);
+            for (var part : dev.meow.alchemy.cauldron.GreatKettle.Part.values()) {
+                var at = nw[0].offset(part.dx, 0, part.dz);
+                level.setBlock(at.below(), net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState(), 3);
+                level.setBlock(at, net.minecraft.world.level.block.Blocks.CAULDRON.defaultBlockState(), 3);
+                dev.meow.alchemy.cauldron.GreatKettle.placed(level, at, level.getBlockState(at));
+            }
+            if (!level.getBlockState(nw[0]).is(dev.meow.alchemy.cauldron.GreatKettle.BLOCK)) throw new AssertionError("No kettle");
+            // nothing else in the picture: no censer cloud, no animals from the earlier scene
+            level.setBlock(censerAt, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, new net.minecraft.world.phys.AABB(stand).inflate(16),
+                e -> !(e instanceof net.minecraft.world.entity.player.Player))) e.discard();
+            player.removeAllEffects();
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+            player.teleportTo(level, nw[0].getX() - 1.2, nw[0].getY() + 1.4, nw[0].getZ() + 3.2, java.util.Set.of(), -140f, 40f, false);
+        });
+        context.waitTicks(20);
+        world.getConnection().waitForChunksRender();
+        context.takeScreenshot("kettle-empty");
+        world.getServer().runOnServer(server -> {
+            var level = server.getPlayerList().getPlayers().getFirst().level();
+            var kettle = (dev.meow.alchemy.cauldron.GreatKettleBlockEntity) level.getBlockEntity(nw[0]);
+            kettle.set(potion(Potions.REGENERATION), 5);
+        });
+        context.waitTicks(10);
+        context.runOnClient(client -> {
+            int lvl = client.level.getBlockState(nw[0].offset(1, 0, 1)).getValue(dev.meow.alchemy.cauldron.GreatKettleBlock.LEVEL);
+            if (lvl != 5) throw new AssertionError("The client shows level " + lvl);
+        });
+        context.takeScreenshot("kettle-five-doses");
     }
 
     /** The "Meow – Alchemy" tab opens and holds the mod's items and its potions, the animal ones included. */
