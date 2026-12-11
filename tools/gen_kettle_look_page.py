@@ -21,8 +21,8 @@ data = {k: 'data:image/png;base64,' + base64.b64encode(jar.read(f'assets/minecra
         for k, p in TEXTURES.items()}
 
 PAGE = r'''<!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><title>Alchemy – vzhled velkého kotle a ohniště</title>
-<meta name="claude:search" content="Výběrová stránka vzhledu velkého kotle pro Minecraft mod Meow Alchemy. Tři varianty kotle a tři varianty ohniště pod ním, kreslené z vanilla textur v izometrickém pohledu, s živým náhledem kombinace. Klikem se vybírá varianta a dole vzniká kód výběru ke zkopírování.">
+<html lang="cs"><head><meta charset="utf-8"><title>Alchemy – velký kotel na táboráku</title>
+<meta name="claude:search" content="Výběrová stránka vzhledu velkého kotle pro Minecraft mod Meow Alchemy. Druhé kolo: velký vanilla kotel postavený na velkém táboráku ve třech podobách a dvě možnosti hladiny lektvaru, kreslené z vanilla textur v izometrickém pohledu s náhledem a posuvníkem dávek. Klikem se vybírá varianta a dole vzniká kód výběru ke zkopírování.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#1d2330;color:#e8e2d4;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
@@ -39,15 +39,16 @@ canvas{image-rendering:pixelated;display:block;border-radius:4px;width:100%}.pm{
 #pick code{background:#2a3142;padding:3px 8px;border-radius:4px;color:#f2c94c;font:13px Consolas,monospace}#pick button{background:#3a4560;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer}
 </style></head>
 <body><main>
-<h1>Velký kotel · vzhled kotle a ohniště</h1>
-<p class="sub">Čtyři kotlíky 2×2 na čtyřech táborácích se samy přemění v jeden velký kotel nad jedním velkým ohništěm. V každém řádku vyber jednu variantu. Náhled nahoře ukazuje, jak spolu vybraný kotel a ohniště vypadají. Kód dole zkopíruj a pošli mi ho.</p>
+<h1>Velký kotel · kolo 2: kotel na táboráku</h1>
+<p class="sub">Podle tebe: vanilla kotel, který nelevituje, hlubší místo na lektvar, prázdný kotel je vidět jako prázdný a pod ním velký táborák, který dává smysl. Kotel teď zabírá celé 2×2×2 bloky, tedy místo kotlíků i táboráků. Vyber, jak sedí na ohni a jak stoupá hladina. Posuvníkem nahoře zkusíš počet dávek.</p>
 <div class="hero"><canvas id="hero"></canvas><div class="side"><div class="now" id="heroTxt"></div>
 <label><input type="checkbox" id="soul"> duší táboráky (modrý oheň, vaří 40 s místo 60 s)</label>
-<label><input type="checkbox" id="full" checked> v kotli je lektvar</label>
+<label>Dávky v kotli: <b id="dosesTxt">6</b> z 9<br><input type="range" id="doses" min="0" max="9" value="6" style="width:240px"></label>
 <p class="pm">Pohled shora z rohu, jako bys stál vedle kotle. Kreslené z vanilla textur ve skutečné velikosti bloků.</p></div></div>
 <div id="sections"></div>
-<div class="fixed"><b>Dané z tvého zadání:</b> kotel se přemění sám, jakmile stojí 4 prázdné kotlíky 2×2 na 4 táborácích. Nezáleží na tom, co postavíš poslední. Shift + klik už nebude potřeba. Čtyři táboráky pod ním se spojí v jedno ohniště, takže je hned vidět, že jde o velký kotel.<br>
-<b>Můj návrh navíc:</b> ohniště hoří, když hořely táboráky. Vědrem vody nebo lopatou ho uhasíš, křesadlem zapálíš. Když byly všechny 4 táboráky duší, hoří modře a vaří rychleji jako dosud. Rozbitím kotle zbudou 4 kotlíky. Rozbitím ohniště zbudou 4 stejné táboráky a kotel nad ním se rozpadne zpět na kotlíky. Lektvar v kotli se při rozpadu ztratí.</div>
+<div class="fixed"><b>Z kola 1 a tvého zadání:</b> kotel je zvětšený vanilla kotlík (K-A) a ohniště je velký táborák. Kotel se přemění sám, jakmile stojí 4 prázdné kotlíky 2×2 na 4 táborácích, Shift + klik už nebude potřeba. Kotel s ohněm pak zabírá oba patra: dole oheň a nohy, nahoře nádoba.<br>
+<b>Hladina funguje:</b> prázdný kotel ukazuje dno a vnitřní stěny, s každou dávkou (nebo po třech, podle H) hladina stoupne, nabíráním lahví klesá. Barva je barva lektvaru, při vaření bublá.<br>
+<b>Oheň:</b> hoří, když hořely táboráky. Vodou nebo lopatou uhasíš, křesadlem zapálíš. Ze 4 duší táboráků hoří modře a vaří za 40 s. Rozbitím ohně dostaneš 4 stejné táboráky a kotel se rozpadne na 4 kotlíky (lektvar se ztratí), rozbitím kotle zbudou 4 kotlíky a 4 táboráky.</div>
 </main>
 <div id="pick"><span>Výběr:</span><code id="pickTxt"></code><button id="copy">Zkopírovat</button></div>
 <script>
@@ -105,88 +106,68 @@ function liquid(v,x0,z0,x1,z1,y,col){quad(v,[x0,y,z0],[x1-x0,0,0],[0,0,z1-z0],'w
 
 const CAUL={top:'c_top',side:'c_side',inner:'c_inner'};
 const LIQ='#b45ad8';
-// ---- kettles, standing on y = 16 ----
-const KETTLE={
- // A: the vanilla cauldron model doubled, texels doubled too: reads as one big cauldron
- A(v,full){const s=2,o={scale:2},Y=16;
+// the vanilla cauldron doubled (texels doubled too), its legs standing on y = base
+function kettle(v,base,legH,doses,steps){const s=2,o={scale:2};
   const legs=[[0,0,4,2],[0,2,2,4],[12,0,16,2],[14,2,16,4],[0,14,4,16],[0,12,2,14],[12,14,16,16],[14,12,16,14]];
-  legs.forEach(([a,b,c,d])=>box(v,a*s,Y,b*s,c*s,Y+3*s,d*s,{top:'c_bottom',side:'c_side'},o));
-  box(v,4,Y+6,4,28,Y+8,28,{top:'c_inner',side:'c_side'},o);
-  ring(v,0,Y+6,0,32,Y+16,32,4,CAUL,o);
-  if(full)liquid(v,4,4,28,28,Y+14,LIQ)},
- // B: a big-bellied iron pot with a lip and two handles
- B(v,full){const Y=16,f={top:'c_top',side:'c_side',inner:'c_inner'},o={tint:'#c4c4d0'};
-  [[6,6],[22,6],[6,22],[22,22]].forEach(([a,c])=>box(v,a,Y-3,c,a+4,Y,c+4,'c_side',o));
-  box(v,7,Y,7,25,Y+2,25,{top:'c_bottom',side:'c_side'},o);
-  box(v,4,Y+2,4,28,Y+3,28,{top:'c_inner',side:'c_side'},o);
-  ring(v,4,Y+2,4,28,Y+5,28,2,f,o);
-  ring(v,1,Y+5,1,31,Y+12,31,2,f,o);
-  ring(v,3,Y+12,3,29,Y+14,29,2,f,o);
-  ring(v,2,Y+14,2,30,Y+16,30,2,f,o);
-  [[31,33],[-1,1]].forEach(([a,b])=>{box(v,a,Y+11,12,b,Y+12,13,'c_side',o);box(v,a,Y+11,19,b,Y+12,20,'c_side',o)});
-  box(v,33,Y+11,12,34,Y+12,20,'c_side',o);box(v,-2,Y+11,12,-1,Y+12,20,'c_side',o);
-  if(full)liquid(v,4,4,28,28,Y+13,LIQ)},
- // C: an iron basin set into a stone-brick surround
- C(v,full){const Y=16;
-  [[0,0],[28,0],[0,28],[28,28]].forEach(([a,c])=>box(v,a,0,c,a+4,Y,c+4,'stone_bricks'));
-  ring(v,0,Y,0,32,Y+10,32,4,{top:'stone_bricks',side:'stone_bricks',inner:'stone_bricks'});
-  box(v,4,Y,4,28,Y+4,28,{top:'c_inner',side:'c_side'});
-  ring(v,4,Y+4,4,28,Y+15,28,2,CAUL);
-  box(v,3,Y+14,3,29,Y+15,5,'c_top');box(v,3,Y+14,27,29,Y+15,29,'c_top');box(v,3,Y+14,5,5,Y+15,27,'c_top');box(v,27,Y+14,5,29,Y+15,27,'c_top');
-  if(full)liquid(v,6,6,26,26,Y+13,LIQ)},
-};
-// ---- hearths, y 0..16 under the kettle ----
-const HEARTH={
- // A: a ring of cobblestone, crossed logs and one big flame
- A(v,soul){const lit=soul?'soul_log_lit':'log_lit',fx=soul?'soul_fire':'fire';
-  ring(v,0,0,0,32,5,32,4,{top:'cobble',side:'cobble'});
-  box(v,4,0,4,28,1,28,lit);
-  box(v,6,1,9,26,5,14,'log');box(v,6,1,18,26,5,23,'log');
-  box(v,9,5,6,14,9,26,'log');box(v,18,5,6,23,9,26,'log');
-  fire(v,5,5,27,27,4,22,fx)},
- // B: a brick oven, the fire seen through the openings
- B(v,soul){const lit=soul?'soul_log_lit':'log_lit',fx=soul?'soul_fire':'fire',b='bricks';
-  box(v,0,0,0,32,16,4,{side:b,top:b,south:b});box(v,0,0,4,4,16,28,{side:b,top:b,east:b});
-  box(v,0,0,28,9,16,32,b);box(v,23,0,28,32,16,32,b);box(v,9,11,28,23,16,32,b);
-  box(v,28,0,4,32,16,9,b);box(v,28,0,23,32,16,28,b);box(v,28,11,9,32,16,23,b);
-  box(v,4,0,4,28,1,28,lit);
-  box(v,8,1,10,24,5,15,'log');box(v,8,1,18,24,5,23,'log');
-  fire(v,7,7,25,25,3,15,fx)},
- // C: one big campfire: the vanilla campfire model doubled
- C(v,soul){const lit=soul?'soul_log_lit':'log_lit',fx=soul?'soul_fire':'fire',o={scale:2};
-  box(v,8,0,1,24,2,31,lit,o);
-  box(v,2,0,0,8,6,32,'log');box(v,24,0,0,30,6,32,'log');
-  box(v,0,5,3,32,11,9,'log');box(v,0,5,23,32,11,29,'log');
-  fire(v,5,5,27,27,2,24,fx)},
+  legs.forEach(([a,b,c,d])=>box(v,a*s,base,b*s,c*s,base+legH,d*s,{top:'c_bottom',side:'c_side'},o));
+  const f=base+legH;box(v,4,f,4,28,f+2,28,{top:'c_inner',side:'c_side'},o);
+  ring(v,0,f,0,32,32,32,4,CAUL,o);
+  const n=steps===3?Math.ceil(doses/3)*3:doses;
+  if(n>0)liquid(v,4,4,28,28,f+2+(30-(f+2))*n/9,LIQ);
+  return 32-(f+2)}
+function flames(v,O,A,h,tex){const w=Math.hypot(...A);quad(v,[O[0],O[1]+h,O[2]],A,[0,-h,0],tex,{uw:w,vh:16})}
+const SETUP={
+ // A: legs on the ground, logs crossing under it and sticking out on all four sides, flames licking the sides
+ A(v,soul,doses,steps){const lit=soul?'soul_log_lit':'log_lit',fx=soul?'soul_fire':'fire';
+  box(v,5,0,5,27,1,27,lit);
+  box(v,-6,0,10,38,5,15,'log');box(v,-6,0,17,38,5,22,'log');
+  box(v,10,0,-6,15,5,38,'log');box(v,17,0,-6,22,5,38,'log');
+  flames(v,[5,1,16],[22,0,0],8,fx);flames(v,[16,1,27],[0,0,-22],8,fx);
+  flames(v,[8,2,32.5],[16,0,0],10,fx);flames(v,[32.5,2,24],[0,0,-16],10,fx);
+  return kettle(v,0,8,doses,steps)},
+ // B: the vanilla campfire doubled; the kettle stands with short legs on the upper logs
+ B(v,soul,doses,steps){const lit=soul?'soul_log_lit':'log_lit',fx=soul?'soul_fire':'fire';
+  box(v,8,0,1,24,2,31,lit);
+  box(v,2,0,-3,8,6,35,'log');box(v,24,0,-3,30,6,35,'log');
+  box(v,-3,5,3,35,11,9,'log');box(v,-3,5,23,35,11,29,'log');
+  flames(v,[6,2,16],[20,0,0],12,fx);flames(v,[16,2,26],[0,0,-20],12,fx);
+  return kettle(v,11,3,doses,steps)},
+ // C: no legs, the kettle sits in the embers inside a frame of logs, flames rising all around it
+ C(v,soul,doses,steps){const lit=soul?'soul_log_lit':'log_lit',fx=soul?'soul_fire':'fire',o={scale:2};
+  box(v,-1,0,-1,33,1,33,lit);
+  box(v,-5,0,-5,37,6,-1,'log');box(v,-5,0,33,37,6,37,'log');box(v,-5,0,-1,-1,6,33,'log');box(v,33,0,-1,37,6,33,'log');
+  flames(v,[0,1,32.5],[32,0,0],13,fx);flames(v,[32.5,1,32],[0,0,-32],13,fx);
+  return kettle(v,1,1,doses,steps)},
 };
 function ground(v){quad(v,[-8,0,-8],[48,0,0],[0,0,48],'grass',{tint:'#79c05a'})}
-function render(canvas,k,o,soul,full,K=5){
-  const w=Math.round(72*K),h=Math.round(66*K),v=makeView(w,h,K,w/2,h*0.56);
-  ground(v);HEARTH[o](v,soul);KETTLE[k](v,full);
+function render(canvas,set,steps,soul,doses,K=5){
+  const w=Math.round(80*K),h=Math.round(72*K),v=makeView(w,h,K,w/2,h*0.6);
+  ground(v);const depth=SETUP[set](v,soul,doses,steps);
   canvas.width=w;canvas.height=h;const x=canvas.getContext('2d');x.fillStyle='#9cc3f0';x.fillRect(0,0,w,h);
-  const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(v.img,0,0);x.drawImage(t,0,0)}
+  const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(v.img,0,0);x.drawImage(t,0,0);
+  return depth}
 
 const SECTIONS=[
- ['K','Kotel','jak vypadá nádoba',[
-  ['A','Zvětšený vanilla kotlík','Přesně vanilla kotlík, jen 2× větší i s 2× většími pixely. Nohy v rozích, jedna nádrž bez přepážek.',['+ okamžitě poznáš kotlík, jen obří','+ sedí k vanilla stylu'],['− málo „čarodějnický“']],
-  ['B','Baňatý litinový kotel','Tmavý hrnec s břichem, zúženým hrdlem, límcem a dvěma uchy po stranách. Stojí na čtyřech krátkých nožkách.',['+ nejvíc „alchymistický“ kotel','+ na první pohled jiný než kotlíky'],['− nejvíc vlastních tvarů']],
-  ['C','Kotel zasazený do zdiva','Železná nádrž zapuštěná do věnce z kamenných cihel na čtyřech cihlových sloupcích, kraj kotle vyčnívá nad zdivo.',['+ vypadá jako postavená stavba','+ pevný, mohutný dojem'],['− kotlík je vidět jen nahoře']],
+ ['S','Kotel na ohni','jak kotel sedí na velkém táboráku',[
+  ['A','Na nohách nad ohněm','Kotel stojí nohami na zemi. Pod ním leží zkřížená polena, která trčí ven na všech čtyřech stranách, a plameny olizují boky.',['+ nic nelevituje, nohy stojí na zemi','+ polena kolem dokola = hned poznáš táborák','+ hloubka 22 px (vanilla kotlík má 12)'],['− oheň je vidět hlavně mezi nohama']],
+  ['B','Na velkém táboráku','Vanilla táborák 2× větší, kotel stojí krátkými nohami na horních polenech. Oheň hoří mezi polény pod ním.',['+ přesně tvar vanilla táboráku','+ kotel jasně stojí na polenech'],['− nejmělčí: 16 px']],
+  ['C','Zasazený do žhavých uhlíků','Kotel bez nohou sedí přímo v uhlících, kolem dokola rám z polen a plameny stoupají po celém obvodu.',['+ nejhlubší: 28 px','+ oheň je vidět ze všech stran'],['− kotel nemá nohy jako vanilla kotlík']],
  ]],
- ['O','Ohniště','co je pod kotlem místo čtyř táboráků',[
-  ['A','Kamenný kruh s vatrou','Věnec z dlažebních kamenů, uvnitř zkřížená polena a jeden velký plamen přes celé ohniště.',['+ plamen je dobře vidět','+ jasně jedno ohniště'],['− nízké, kotel „visí“ nad ním']],
-  ['B','Cihlová pec','Pec z cihel, oheň svítí otvory zepředu a z boku.',['+ kotel pevně sedí na peci','+ vypadá jako dílna'],['− oheň je vidět jen otvory']],
-  ['C','Jeden obří táborák','Vanilla táborák 2× větší: dvě vrstvy polen a jeden velký plamen.',['+ hned poznáš táborák','+ nejbližší tomu, co postavíš'],['− bez kamene nebo cihel']],
+ ['H','Hladina','jak stoupá lektvar',[
+  ['A','Po každé dávce','9 stupňů: každá nalitá lahev zvedne hladinu, každá nabraná ji sníží.',['+ hned vidíš, kolik dávek zbývá'],['− víc stupňů modelu (9)']],
+  ['B','Po třech dávkách','3 stupně jako vanilla kotlík: hladina se pohne po každé třetí dávce.',['+ jako vanilla kotlík'],['− 1 a 3 dávky vypadají stejně']],
  ]],
 ];
-const pick={K:'A',O:'A'};
-function opts(){return{soul:document.getElementById('soul').checked,full:document.getElementById('full').checked}}
+const pick={S:'A',H:'A'};
+function opts(){return{soul:document.getElementById('soul').checked,doses:+document.getElementById('doses').value}}
 function update(){
   document.getElementById('pickTxt').textContent='Kotel '+SECTIONS.map(([k])=>k+'-'+(pick[k]||'?')).join(' ');
-  const {soul,full}=opts();render(document.getElementById('hero'),pick.K,pick.O,soul,full,7);
+  const {soul,doses}=opts();document.getElementById('dosesTxt').textContent=doses;
+  const depth=render(document.getElementById('hero'),pick.S,pick.H==='B'?3:9,soul,doses,6);
   const nm=(s,id)=>SECTIONS.find(x=>x[0]===s)[3].find(x=>x[0]===id)[1];
-  document.getElementById('heroTxt').textContent='K-'+pick.K+' '+nm('K',pick.K)+' + O-'+pick.O+' '+nm('O',pick.O);
+  document.getElementById('heroTxt').textContent='S-'+pick.S+' '+nm('S',pick.S)+' + H-'+pick.H+' '+nm('H',pick.H)+' · hloubka '+depth+' px';
   document.querySelectorAll('canvas[data-s]').forEach(c=>{const s=c.dataset.s,id=c.dataset.id;
-    render(c,s==='K'?id:pick.K,s==='O'?id:pick.O,soul,full,4.4)});
+    render(c,s==='S'?id:pick.S,(s==='H'?id:pick.H)==='B'?3:9,soul,s==='H'?4:doses,4)});
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',pick[c.dataset.s]===c.dataset.id));
 }
 load().then(()=>{
@@ -198,7 +179,7 @@ load().then(()=>{
       const d=document.createElement('div');d.className='card';d.dataset.s=s;d.dataset.id=id;
       d.innerHTML=`<div class="lbl"><b>${s}-${id}</b>${name}</div><canvas data-s="${s}" data-id="${id}"></canvas><div class="pm">${desc}<br>${plus.map(p=>`<span class="p">${p}</span>`).join('<br>')}<br>${minus.map(m=>`<span class="m">${m}</span>`).join('<br>')}</div>`;
       d.onclick=()=>{pick[s]=id;update()};row.appendChild(d)})});
-  document.getElementById('soul').onchange=update;document.getElementById('full').onchange=update;
+  document.getElementById('soul').onchange=update;document.getElementById('doses').oninput=update;
   document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('pickTxt').textContent);
   update()});
 </script></body></html>
