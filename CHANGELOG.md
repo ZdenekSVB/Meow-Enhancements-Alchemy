@@ -1,0 +1,21 @@
+# Změny – Meow Enhancements Alchemy
+
+## 0.2.0 · Pouzdra, kotle a lektvary pro zvířata
+
+- Varný stojan má nové okno ve stylu Fletching Table: záložky Vaření, Úložiště a Řetěz. Plánky Úložiště a Řetěz se vkládají do zamčených záložek, ostatní plánky do tří jamek vedle stojanu.
+- Plánek Řetěz už funguje: se zápisníkem alchymisty ve stojanu vaří zapsané lektvary sám, dávku po dávce.
+- Zápisník alchymisty počítá lahve vyndané ze stojanu. Když lektvar uvaříš dost krát (5, 10 nebo 15 podle obtížnosti), zapíše se. Pravým tlačítkem se otevře jako kniha receptů se stromem postupů a popisem vybavení.
+- Pouzdro na lektvary nosí 4 (kožené), 6 (železné) nebo 9 (zlaté) lektvarů. Plížení a pravé tlačítko vypije vybraný lektvar, Alt a kolečko vybírá. S plánkem Samopití pije samo při nízkém zdraví a v boji a má sady kláves.
+- Baňka unese 3 doušky jednoho lektvaru. Ve stojanu se uvaří celá najednou.
+- Do prázdného kotlíku jde nalít lektvar. Šípy v něm namočené dostanou lektvar a kdo v kotlíku stojí, má jeho účinky.
+- Velký kotel: 4 prázdné kotlíky 2×2 na 4 táborácích se samy spojí v jeden velký kotel nad jedním ohněm. Vejde se do něj 9 lahví a hozená přísada uvaří všechny naráz. Hladina stoupá s každou dávkou. Lopata oheň uhasí, křesadlo ho zapálí.
+- Meč, sekeru, kopí, palcát nebo trojzubec jde potřít lektvarem. Každý zásah dá cíli kousek jeho účinků. Voda v lahvi nebo mléko nátěr smyje.
+- Doznívající lektvar uvařený ještě jednou s dračím dechem je mohutný: jeho mrak se nezmenšuje a vydrží celých 30 s.
+- Kadidelnice z leštěného černokamene vypouští lektvar do okolí: sloupec dýmu, šplíchání nebo stálý mrak. Pálí ohnivý prášek a redstone ji zastaví.
+- Nové lektvary pro zvířata: Růst (kostní moučka), Plodnost (pšenice), Omlazení (zlatá pampeliška) a proměny ve slepici (pero), králíka (králičí kůže) a papouška (semínka). S modem Animal Genetics navíc Změna pohlaví (chorusové ovoce).
+- V kreativu je záložka „Meow – Alchymie“ se všemi předměty a lektvary modu.
+- Čeština používá vanilla názvy (doznívající lektvar, světlitový prášek).
+
+## 0.1.0 · První alfa
+
+- 11 nových lektvarů z mrzutého lektvaru a plánky stojanu Úložiště, Silnější, Rychlé vaření a Míchání.

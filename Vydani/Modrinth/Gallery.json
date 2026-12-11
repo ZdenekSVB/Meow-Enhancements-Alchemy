@@ -1,0 +1,32 @@
+[
+  {
+    "file": "Galerie/01-great-kettle.png",
+    "title": "The great kettle",
+    "description": "Four cauldrons on four campfires merge into one great kettle over one fire. It holds 9 doses and the liquid rises with each.",
+    "featured": true
+  },
+  {
+    "file": "Galerie/02-brewing-stand.png",
+    "title": "The brewing stand with plans",
+    "description": "Brewing, Storage and Chain tabs on the left, the Potency, Quick Brew and Mixing plans in their sockets on the right.",
+    "featured": false
+  },
+  {
+    "file": "Galerie/03-recipe-book.png",
+    "title": "The alchemist's notebook",
+    "description": "Every potion with its steps, how many times you brewed it and the branches it leads to.",
+    "featured": false
+  },
+  {
+    "file": "Galerie/04-potion-pouch.png",
+    "title": "Golden potion pouch",
+    "description": "Nine potions at hand. With the Self-Drinking plan it drinks for you at low health and in battle.",
+    "featured": false
+  },
+  {
+    "file": "Galerie/05-creative-tab.png",
+    "title": "Creative tab",
+    "description": "All items and potions of the mod in one tab.",
+    "featured": false
+  }
+]
