@@ -75,14 +75,15 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
     // ---------- drawing ----------
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         title(g, font, Component.empty().append(title).append(" · ").append(tabName(openTab())));
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractBackground(g, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         int x = leftPos, y = topPos;
         for (int tab = 0; tab < tabCount(); tab++) if (tab != openTab()) drawTab(g, tab, mouseX, mouseY);
         window(g, x, y, menu.slots, menu.bottleSlots(), menu.slots.size());
@@ -188,11 +189,14 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
 
     /** Marks: red corner = rescue, orange corner = battle, bars below = key sets; the open mode frames its bottles. */
     @Override
-    protected void extractSlot(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY) {
-        super.extractSlot(g, slot, mouseX, mouseY);
+    protected void updateSlotWidgets() {
+        setSlotWidgets(dev.meow.alchemy.client.gui.AlchemySlots.create(menu.slots, imageWidth, leftPos, topPos, this::marks, this::slotLines));
+    }
+
+    private void marks(GuiGraphicsExtractor g, Slot slot, int x, int y) {
         if (slot.index >= menu.bottleSlots()) return;
         var settings = menu.clientSettings();
-        int x = slot.x, y = slot.y, i = slot.index;
+        int i = slot.index;
         if (mode == BOTTLES && i == menu.selected() && slot.hasItem()) g.outline(x - 2, y - 2, 20, 20, 0xFFE0B23A);
         if (mode != BOTTLES && settings.marked(mode, i)) g.outline(x - 2, y - 2, 20, 20, color(mode));
         if (!menu.upgraded()) return;
@@ -223,6 +227,7 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
             if (!locked(openTab()) && settingsClick(mx, my)) return true;
         }
         capturing = -1;
+        var hoveredSlot = hovered();
         if (mode != BOTTLES && hoveredSlot != null && hoveredSlot.index < menu.bottleSlots()) {
             if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && menu.upgraded()) press(PouchMenu.FIRST_TOGGLE + mode * 16 + hoveredSlot.index);
             return true;
@@ -264,17 +269,15 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
     }
 
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
+    protected boolean hasClickedOutside(double mx, double my) {
+        int xo = leftPos, yo = topPos;
         for (int tab = 0; tab < tabCount(); tab++) if (overTab(leftPos, topPos, tab, mx, my)) return false;
         if (inside(mx, my, xo + NOTE_X, yo + NOTE_Y, NOTE_W, 100)) return false;
-        return super.hasClickedOutside(mx, my, xo, yo);
+        return super.hasClickedOutside(mx, my);
     }
 
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        var lines = super.getTooltipFromContainerItem(stack);
-        if (mode == BOTTLES || hoveredSlot == null || hoveredSlot.index >= menu.bottleSlots()) return lines;
-        lines = new ArrayList<>(lines);
+    private List<Component> slotLines(Slot slot, ItemStack stack, List<Component> lines) {
+        if (mode == BOTTLES || slot.index >= menu.bottleSlots()) return lines;
         if (mode == PotionPouch.RESCUE && !PouchAutomation.canRescue(stack))
             lines.add(Component.translatable("gui.meow_alchemy.pouch.rescue.cannot").withStyle(ChatFormatting.RED));
         else lines.add(Component.translatable("gui.meow_alchemy.pouch.mark").withStyle(ChatFormatting.GRAY));
@@ -282,13 +285,20 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         for (int tab = 0; tab < tabCount(); tab++) {
             if (!overTab(leftPos, topPos, tab, mouseX, mouseY)) continue;
             List<Component> lines = new ArrayList<>(List.of(tabName(tab)));
             if (locked(tab)) lines.add(Component.translatable("gui.meow_alchemy.pouch.locked").withStyle(ChatFormatting.RED));
             g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
         }
+    }
+
+    /** The slot under the mouse, or null. */
+    private Slot hovered() {
+        var widget = getHoveredSlot();
+        return widget == null ? null : widget.slot();
     }
 }

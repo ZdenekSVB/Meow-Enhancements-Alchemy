@@ -73,7 +73,7 @@ public final class GreatKettle {
     private static final ResourceKey<Block> FIRE_KEY = ResourceKey.create(Registries.BLOCK, MeowAlchemy.id("great_kettle_fire"));
     public static final GreatKettleFireBlock FIRE = Registry.register(BuiltInRegistries.BLOCK, FIRE_KEY,
         new GreatKettleFireBlock(BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.PODZOL)
-            .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()
+            .strength(2.0F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.WOOD).noOcclusion()
             .lightLevel(state -> !state.getValue(GreatKettleFireBlock.LIT) ? 0 : state.getValue(GreatKettleFireBlock.SOUL) ? 10 : 15)
             .setId(FIRE_KEY)));
 

@@ -96,7 +96,7 @@ public class AlchemyStandMenu extends BrewingStandMenu {
         var reagents = recipes.propertySet(RecipePropertySet.BREWING_REAGENTS);
         for (int i = 0; i < 3; i++) {
             int bottle = i;
-            Slot slot = new Slot(stand, i, BOTTLES[i][0], BOTTLES[i][1]) {
+            Slot slot = new Slot(stand, i, BOTTLES[i][0], BOTTLES[i][1], Slot.Section.RESULT) {
                 @Override public boolean isActive() { return brewing(); }
                 @Override public boolean mayPlace(ItemStack stack) {
                     return PotionIngredient.isPotionInput(stack, recipes) || dev.meow.alchemy.flask.AlchemyFlask.isFlask(stack);
@@ -111,13 +111,13 @@ public class AlchemyStandMenu extends BrewingStandMenu {
             };
             replace(i, slot);
         }
-        replace(INGREDIENT, new Slot(stand, INGREDIENT, INGREDIENT_X, INGREDIENT_Y) {
+        replace(INGREDIENT, new Slot(stand, INGREDIENT, INGREDIENT_X, INGREDIENT_Y, Slot.Section.INPUT) {
             @Override public boolean isActive() { return brewing(); }
             @Override public boolean mayPlace(ItemStack stack) {
                 return reagents.test(stack) || stack.is(Items.SLIME_BALL) && has(StandPlan.MIX);
             }
         });
-        replace(4, new Slot(stand, 4, FUEL_X, FUEL_Y) {
+        replace(4, new Slot(stand, 4, FUEL_X, FUEL_Y, Slot.Section.FUEL) {
             @Override public boolean isActive() { return brewing(); }
             @Override public boolean mayPlace(ItemStack stack) { return stack.has(DataComponents.BREWING_FUEL); }
         });
@@ -126,16 +126,16 @@ public class AlchemyStandMenu extends BrewingStandMenu {
             var old = slots.get(i);
             int index = old.getContainerSlot();
             int x = 8 + (index < 9 ? index : (index - 9) % 9) * 18, y = index < 9 ? INVENTORY_Y + 58 : INVENTORY_Y + (index - 9) / 9 * 18;
-            replace(i, new Slot(old.container, index, x, y));
+            replace(i, new Slot(old.container, index, x, y, old.getSection()));
         }
         for (int i = 0; i < StandUpgrades.STORAGE_SIZE; i++) {
-            addSlot(new Slot(upgrades, i, STORAGE_X + i % 3 * 18, STORAGE_Y + i / 3 * 18) {
+            addSlot(new Slot(upgrades, i, STORAGE_X + i % 3 * 18, STORAGE_Y + i / 3 * 18, Slot.Section.CONTAINER) {
                 @Override public boolean isActive() { return has(StandPlan.STORAGE) && (!client || tab == TAB_STORAGE); }
                 @Override public boolean mayPlace(ItemStack stack) { return has(StandPlan.STORAGE); }
             });
         }
         for (int i = 0; i < 3; i++) addSlot(hidden(upgrades, StandUpgrades.FIRST_ADDITION + i, BOTTLES[i][0], BOTTLES[i][1]));
-        addSlot(new Slot(upgrades, StandUpgrades.NOTEBOOK, NOTEBOOK_X, NOTEBOOK_Y) {
+        addSlot(new Slot(upgrades, StandUpgrades.NOTEBOOK, NOTEBOOK_X, NOTEBOOK_Y, Slot.Section.CONTAINER) {
             @Override public boolean isActive() { return has(StandPlan.CHAIN) && (!client || tab == TAB_CHAIN); }
             @Override public boolean mayPlace(ItemStack stack) { return has(StandPlan.CHAIN) && stack.is(AlchemyNotebook.ITEM); }
             @Override public int getMaxStackSize() { return 1; }
@@ -157,7 +157,7 @@ public class AlchemyStandMenu extends BrewingStandMenu {
     }
 
     private static Slot hidden(Container container, int index, int x, int y) {
-        return new Slot(container, index, x, y) {
+        return new Slot(container, index, x, y, Slot.Section.CONTAINER) {
             @Override public boolean isActive() { return false; }
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean mayPickup(Player player) { return false; }

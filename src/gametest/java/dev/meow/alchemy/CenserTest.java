@@ -118,7 +118,7 @@ public final class CenserTest {
     @GameTest
     public void aBrokenCenserKeepsItsBottlesAndSettings(GameTestHelper test) {
         var censer = censer(test, Items.LINGERING_POTION, Potions.REGENERATION, 2, Censer.TARGETS_EVERYONE);
-        var drops = Block.getDrops(test.getBlockState(POS), test.getLevel(), test.absolutePos(POS), censer);
+        var drops = Block.getDrops(test.getBlockState(POS), test.getLevel(), test.absolutePos(POS), censer, null, ItemStack.EMPTY);
         test.assertTrue(drops.size() == 1 && drops.getFirst().is(Censer.ITEM), "It drops itself");
         var item = drops.getFirst();
         var items = NonNullList.withSize(Censer.SLOTS, ItemStack.EMPTY);

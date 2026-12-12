@@ -86,8 +86,9 @@ public final class AlchemyBookScreen extends Screen {
     private int size() { return equipment ? tools.size() : index.pages().size(); }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         hits.clear();
         book(g);
         tabs(g, mouseX, mouseY);

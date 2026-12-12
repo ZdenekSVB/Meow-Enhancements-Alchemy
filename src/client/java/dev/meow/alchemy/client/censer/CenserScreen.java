@@ -43,14 +43,15 @@ public final class CenserScreen extends AbstractContainerScreen<CenserMenu> {
     private int range() { return Math.clamp(menu.range(), 0, Censer.RANGES.length - 1); }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         title(g, font, title);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractBackground(g, mouseX, mouseY, delta);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         int x = leftPos, y = topPos;
         window(g, x, y, menu.slots, Censer.SLOTS, menu.slots.size());
         for (int i = 0; i < Censer.SLOTS; i++) {
@@ -134,8 +135,9 @@ public final class CenserScreen extends AbstractContainerScreen<CenserMenu> {
     }
 
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
+    protected boolean hasClickedOutside(double mx, double my) {
+        int xo = leftPos, yo = topPos;
         if (inside(mx, my, xo + NOTE_X, yo + NOTE_Y, NOTE_W, 44)) return false;
-        return super.hasClickedOutside(mx, my, xo, yo);
+        return super.hasClickedOutside(mx, my);
     }
 }

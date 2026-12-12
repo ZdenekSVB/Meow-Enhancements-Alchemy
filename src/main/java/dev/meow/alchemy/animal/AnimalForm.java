@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
  * animal's; a player keeps their hands and gets the animal's ways: how it falls, what heals it and who hunts it.
  */
 public enum AnimalForm {
-    HEN("hen", EntityTypes.CHICKEN, true, true, Sounds.HEN.ambientSound().value(), Sounds.HEN.hurtSound().value(),
+    HEN("hen", EntityTypes.CHICKEN, true, true, Sounds.HEN.ambientSound().orElseThrow().value(), Sounds.HEN.hurtSound().orElseThrow().value(),
         Set.of(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS),
         Set.of(EntityTypes.FOX, EntityTypes.OCELOT, EntityTypes.CAT)),
     RABBIT("rabbit", EntityTypes.RABBIT, false, true, SoundEvents.RABBIT_AMBIENT, SoundEvents.RABBIT_HURT,

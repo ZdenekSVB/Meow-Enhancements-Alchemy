@@ -42,7 +42,7 @@ public final class PouchClient {
 
     public static void init() {
         PouchKeys.load();
-        MenuScreens.register(PouchMenu.TYPE, PouchScreen::new);
+        dev.meow.alchemy.client.MeowAlchemyClient.registerScreen(PouchMenu.TYPE, PouchScreen::new);
         KeyMappingHelper.registerKeyMapping(BATTLE_KEY);
         ClientHotbarScrollEvents.ALLOW.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
         ClientHotbarScrollEvents.ALLOW.addPhaseOrdering(Event.DEFAULT_PHASE, LATE);
@@ -52,7 +52,7 @@ public final class PouchClient {
         ClientHotbarScrollEvents.ALLOW.register(LATE, (inventory, current, next, horizontal, vertical) ->
             !(vertical != 0 && Minecraft.getInstance().hasAltDown() && !PotionPouch.find(inventory.player).isEmpty()
                 && cycle(-1, vertical < 0)));
-        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, MeowAlchemy.id("pouch"), (g, delta) -> hud(g));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, MeowAlchemy.id("pouch"), g -> hud(g));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) previewTicks = 0;
             else if (previewTicks > 0) previewTicks--;

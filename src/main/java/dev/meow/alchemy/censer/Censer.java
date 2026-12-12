@@ -32,7 +32,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -87,7 +87,7 @@ public final class Censer {
     private static final ResourceKey<Block> KEY = ResourceKey.create(Registries.BLOCK, MeowAlchemy.id("censer"));
     public static final CenserBlock BLOCK = Registry.register(BuiltInRegistries.BLOCK, KEY,
         new CenserBlock(BlockBehaviour.Properties.of().setId(KEY).mapColor(MapColor.COLOR_BLACK).strength(1.5F, 6.0F)
-            .requiresCorrectToolForDrops().sound(SoundType.POLISHED_DEEPSLATE).noOcclusion()
+            .requiresCorrectToolForDrops().sound(BlockSoundSets.POLISHED_DEEPSLATE).noOcclusion()
             .lightLevel(state -> state.getValue(CenserBlock.LIT) ? 7 : 0)));
     private static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, MeowAlchemy.id("censer"));
     public static final Item ITEM = Registry.register(BuiltInRegistries.ITEM, ITEM_KEY,

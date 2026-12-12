@@ -77,14 +77,15 @@ public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu
     // ---------- drawing ----------
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor g) {
         title(g, font, Component.empty().append(title).append(" · ").append(Component.translatable("gui.meow_alchemy.tab." + TAB_KEYS[alchemy.tab])));
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor g) {
+        super.extractBackground(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         int x = leftPos, y = topPos;
         for (int i = 0; i < TABS; i++) if (i != alchemy.tab) drawTab(g, i, mouseX, mouseY);
         window(g, x, y, menu.slots, AlchemyStandMenu.FIRST_INVENTORY, AlchemyStandMenu.INVENTORY_END);
@@ -277,18 +278,20 @@ public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu
 
     /** A potion poured onto a bottle sits as a small icon in the bottle's lower right corner. */
     @Override
-    protected void extractSlot(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY) {
-        super.extractSlot(g, slot, mouseX, mouseY);
-        if (slot.index >= 3) return;
-        var addition = alchemy.addition(slot.index);
-        if (!addition.isEmpty()) scaledItem(g, addition, slot.x + 8, slot.y + 8, 0.5f);
+    protected void updateSlotWidgets() {
+        setSlotWidgets(dev.meow.alchemy.client.gui.AlchemySlots.create(menu.slots, imageWidth, leftPos, topPos, (g, slot, x, y) -> {
+            if (slot.index >= 3) return;
+            var addition = alchemy.addition(slot.index);
+            if (!addition.isEmpty()) scaledItem(g, addition, x + 8, y + 8, 0.5f);
+        }, this::slotLines));
     }
 
     // ---------- tooltips ----------
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractRenderState(g, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         List<Component> lines = new ArrayList<>();
         for (int i = 0; i < TABS; i++) {
             if (!overTab(leftPos, topPos, i, mouseX, mouseY)) continue;
@@ -325,13 +328,11 @@ public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu
             lines.add(Component.translatable("gui.meow_alchemy.chain.batches"));
     }
 
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        var lines = super.getTooltipFromContainerItem(stack);
-        if (hoveredSlot == null || hoveredSlot.index >= 3) return lines;
-        var addition = alchemy.addition(hoveredSlot.index);
+    /** A bottle with a potion poured onto it says so in its tooltip. */
+    private List<Component> slotLines(Slot slot, ItemStack stack, List<Component> lines) {
+        if (slot.index >= 3) return lines;
+        var addition = alchemy.addition(slot.index);
         if (addition.isEmpty()) return lines;
-        lines = new ArrayList<>(lines);
         lines.add(Component.translatable("gui.meow_alchemy.mix.added", addition.getHoverName()).withStyle(ChatFormatting.GOLD));
         lines.add(hint(Component.translatable("gui.meow_alchemy.mix.hint")));
         return lines;
@@ -404,10 +405,11 @@ public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu
     }
 
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
+    protected boolean hasClickedOutside(double mx, double my) {
+        int xo = leftPos, yo = topPos;
         for (int i = 0; i < TABS; i++) if (overTab(leftPos, topPos, i, mx, my)) return false;
         if (inside(mx, my, xo + NOTE_X, yo + NOTE_Y, NOTE_W, 110)) return false;
-        return super.hasClickedOutside(mx, my, xo, yo);
+        return super.hasClickedOutside(mx, my);
     }
 
     private static Component hint(Component text) {

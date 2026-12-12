@@ -51,7 +51,7 @@ public final class PouchMenu extends AbstractContainerMenu {
         Container bottles = server ? new Live(opened, data.slots()) : new SimpleContainer(data.slots());
         int columns = columns(data.slots());
         for (int i = 0; i < data.slots(); i++) {
-            addSlot(new Slot(bottles, i, GRID_X + i % columns * CELL_X, GRID_Y + i / columns * CELL_Y) {
+            addSlot(new Slot(bottles, i, GRID_X + i % columns * CELL_X, GRID_Y + i / columns * CELL_Y, Slot.Section.CONTAINER) {
                 @Override public boolean mayPlace(ItemStack stack) { return PotionPouch.fits(stack); }
                 @Override public int getMaxStackSize() { return 1; }
             });

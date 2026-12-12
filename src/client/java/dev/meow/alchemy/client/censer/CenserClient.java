@@ -18,7 +18,7 @@ public final class CenserClient {
     private CenserClient() {}
 
     public static void init() {
-        MenuScreens.register(Censer.MENU, CenserScreen::new);
+        dev.meow.alchemy.client.MeowAlchemyClient.registerScreen(Censer.MENU, CenserScreen::new);
         BlockColorRegistry.register(List.of(new BlockTintSource() {
             @Override
             public int color(BlockState state) {

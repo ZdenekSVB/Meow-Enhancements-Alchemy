@@ -5,22 +5,23 @@ import dev.meow.alchemy.pouch.PotionPouch;
 import dev.meow.alchemy.pouch.PouchMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ScrollWheelHandler;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Alt + scroll over a pouch in any inventory screen (or over the bottles of an open pouch) picks its bottle. */
-@Mixin(AbstractContainerScreen.class)
+/**
+ * Alt + scroll over a pouch in any inventory screen (or over the bottles of an open pouch) picks its bottle.
+ * Since MC 26.4 each slot is a widget that gets the scroll itself; the wheel state is shared, one mouse.
+ */
+@Mixin(SlotWidget.class)
 abstract class PouchScrollMixin {
-    @Shadow private Slot getHoveredSlot(double x, double y) { throw new AssertionError(); }
-    @Unique private ScrollWheelHandler meowAlchemy$wheel = new ScrollWheelHandler();
-    @Unique private int meowAlchemy$lastSlot = Inventory.NOT_FOUND_INDEX;
+    @Unique private static ScrollWheelHandler meowAlchemy$wheel = new ScrollWheelHandler();
+    @Unique private static int meowAlchemy$lastSlot = Inventory.NOT_FOUND_INDEX;
 
     @Unique private static int meowAlchemy$target(Inventory inventory, Slot slot) {
         if (slot == null || !slot.isActive()) return Inventory.NOT_FOUND_INDEX;
@@ -40,7 +41,7 @@ abstract class PouchScrollMixin {
         }
         var player = client.player;
         if (player == null || vertical == 0) return;
-        int target = meowAlchemy$target(player.getInventory(), getHoveredSlot(x, y));
+        int target = meowAlchemy$target(player.getInventory(), ((SlotWidget) (Object) this).slot());
         if (target != meowAlchemy$lastSlot) {
             meowAlchemy$wheel = new ScrollWheelHandler();
             meowAlchemy$lastSlot = target;

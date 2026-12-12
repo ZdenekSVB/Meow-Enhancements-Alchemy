@@ -13,9 +13,17 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 public final class MeowAlchemyClient implements ClientModInitializer {
+    /** Opens screen for menu type (MC 26.4 keeps them in a client registry). */
+    public static <M extends net.minecraft.world.inventory.AbstractContainerMenu, U extends net.minecraft.client.gui.screens.Screen & net.minecraft.client.gui.screens.inventory.MenuAccess<M>> void registerScreen(
+            net.minecraft.world.inventory.MenuType<M> type, MenuScreens.ScreenConstructor<M, U> screen) {
+        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.MENU_SCREEN,
+            net.minecraft.resources.ResourceKey.create(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN,
+                java.util.Objects.requireNonNull(net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type))), screen);
+    }
+
     @Override
     public void onInitializeClient() {
-        MenuScreens.register(AlchemyStandMenu.TYPE, AlchemyStandScreen::new);
+        registerScreen(AlchemyStandMenu.TYPE, AlchemyStandScreen::new);
         dev.meow.alchemy.client.pouch.PouchClient.init();
         dev.meow.alchemy.client.cauldron.PotionCauldronClient.init();
         dev.meow.alchemy.client.censer.CenserClient.init();

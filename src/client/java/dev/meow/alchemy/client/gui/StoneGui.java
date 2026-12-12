@@ -4,7 +4,7 @@ import dev.meow.alchemy.MeowAlchemy;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
@@ -55,13 +55,13 @@ public final class StoneGui {
             g.fill(left + 1, slotTop + 17, left + 18, slotTop + 18, 0xFFFFFFFF);
             g.fill(left + 17, slotTop + 1, left + 18, slotTop + 18, 0xFFFFFFFF);
         }
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, FRAME_SPRITE, x, y, WIDTH, FRAME_H);
+        g.blitSprite(GuiPipeline.TEXTURED, FRAME_SPRITE, x, y, WIDTH, FRAME_H);
         g.outline(x, y, WIDTH, FRAME_H, FRAME_BORDER);
         g.fill(x + 1, y + 1, x + WIDTH - 1, y + 2, FRAME_HI);
         g.fill(x + 1, y + 1, x + 2, y + FRAME_H - 1, FRAME_HI);
         g.fill(x + WIDTH - 2, y + 2, x + WIDTH - 1, y + FRAME_H - 1, FRAME_LO);
         g.outline(x + BX - 1, y + BY - 1, BOARD_W + 2, BOARD_H + 2, BOARD_BORDER);
-        g.blitSprite(RenderPipelines.GUI_TEXTURED, BOARD_SPRITE, x + BX, y + BY, BOARD_W, BOARD_H);
+        g.blitSprite(GuiPipeline.TEXTURED, BOARD_SPRITE, x + BX, y + BY, BOARD_W, BOARD_H);
         g.fill(x + BX, y + BY, x + BX + BOARD_W, y + BY + 1, BOARD_LO);
         g.fill(x + BX, y + BY, x + BX + 1, y + BY + BOARD_H, BOARD_LO);
         g.fill(x + BX, y + BY + BOARD_H - 1, x + BX + BOARD_W, y + BY + BOARD_H, BOARD_HI);

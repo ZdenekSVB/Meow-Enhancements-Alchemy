@@ -37,12 +37,12 @@ public final class CenserMenu extends AbstractContainerMenu {
         container.startOpen(inventory.player);
         for (int slot = 0; slot < Censer.POTION_SLOTS; slot++) {
             int index = slot;
-            addSlot(new Slot(container, slot, BOTTLE_X + slot * BOTTLE_STEP, BOTTLE_Y) {
+            addSlot(new Slot(container, slot, BOTTLE_X + slot * BOTTLE_STEP, BOTTLE_Y, Slot.Section.CONTAINER) {
                 @Override public boolean mayPlace(ItemStack stack) { return accepts(index, stack); }
                 @Override public int getMaxStackSize() { return 1; }
             });
         }
-        addSlot(new Slot(container, Censer.FUEL_SLOT, FUEL_X, FUEL_Y) {
+        addSlot(new Slot(container, Censer.FUEL_SLOT, FUEL_X, FUEL_Y, Slot.Section.FUEL) {
             @Override public boolean mayPlace(ItemStack stack) { return Censer.isFuel(stack); }
         });
         addStandardInventorySlots(inventory, 8, INVENTORY_Y);
