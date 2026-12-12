@@ -63,6 +63,6 @@ Works alongside the other Meow Enhancements mods without requiring them.
 
 This is an early alpha: please report anything that misbehaves.
 
-**Minecraft Java 26.3 · Fabric · Requires Fabric API on client and server.** English and Czech included.
+**Minecraft Java 26.4 · Fabric · Requires Fabric API on client and server.** English and Czech included.
 
 The creator designed the mechanics, selected the visual variants and playtested the mod. Generative AI produced most of the code, pixel assets and text, including this page.

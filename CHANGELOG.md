@@ -1,5 +1,10 @@
 # Změny – Meow Enhancements Alchemy
 
+## 0.2.1 · Minecraft 26.4
+
+- Mod běží na Minecraftu 26.4 (Fabric API 0.169.3+26.4). Pro 26.3 zůstává verze 0.2.0.
+- Hratelnost se nemění: okna stojanu, pouzdra a kadidelnice vypadají a chovají se stejně jako v 0.2.0.
+
 ## 0.2.0 · Pouzdra, kotle a lektvary pro zvířata
 
 - Varný stojan má nové okno ve stylu Fletching Table: záložky Vaření, Úložiště a Řetěz. Plánky Úložiště a Řetěz se vkládají do zamčených záložek, ostatní plánky do tří jamek vedle stojanu.

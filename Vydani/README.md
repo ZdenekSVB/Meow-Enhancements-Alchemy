@@ -1,5 +1,9 @@
 # Vydání Alchemy
 
+**0.2.1** (alfa) pro Minecraft 26.4 na Fabricu bylo nahráno 12. prosince 2026. Jen převod na 26.4 (Fabric API 0.169.3+26.4), hratelnost se nemění. Pro 26.3 zůstává 0.2.0. Otisk JAR na Modrinthu odpovídá místnímu souboru. [Stáhnout JAR 0.2.1](https://cdn.modrinth.com/data/HRNQB21C/versions/TvB6BcIt/meow-alchemy-0.2.1%2B26.4.jar) · [JAR v archivu](meow-alchemy-0.2.1+26.4.jar) · [CHANGELOG](../CHANGELOG.md)
+
+Modrinth: verze `TvB6BcIt`.
+
 **0.2.0** (alfa) pro Minecraft 26.3 na Fabricu bylo nahráno 11. prosince 2026, projekt je pořád v kontrole Modrinthu (Unlisted). Přidává nové okno stojanu se záložkami, funkční plánek Řetěz se zápisníkem a knihou receptů, pouzdro na lektvary, baňku, kotlík s lektvarem, velký kotel nad jedním ohněm, potřené zbraně, mohutné doznívající lektvary, kadidelnici, lektvary pro zvířata a záložku v kreativu. Otisk JAR na Modrinthu odpovídá místnímu souboru. [Stáhnout JAR 0.2.0](https://cdn.modrinth.com/data/HRNQB21C/versions/uOik0T8V/meow-alchemy-0.2.0%2B26.3.jar) · [JAR v archivu](meow-alchemy-0.2.0+26.3.jar) · [Galerie](Modrinth/Galerie) · [CHANGELOG](../CHANGELOG.md)
 
 Modrinth: verze `uOik0T8V`.
