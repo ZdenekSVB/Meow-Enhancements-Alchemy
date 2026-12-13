@@ -3,7 +3,7 @@ plugins {
 }
 
 // Verze MC / loaderu / Fabric API drž stejné jako ostatní Meow mody (viz AGENTS.md).
-version = '0.3.0+26.4'
+version = '0.3.1+26.4'
 group = 'dev.meow.alchemy'
 
 loom {
@@ -28,6 +28,11 @@ fabricApi {
 repositories {
     // JEI: only its API is compiled against; the mod runs without JEI (plugin entry point "jei_mod_plugin").
     maven { url = 'https://maven.blamejared.com/' ; content { includeGroup 'mezz.jei'; includeGroup 'net.mezzdev.config' } }
+    // Jade and WTHIT from Modrinth's maven: compiled against, never shipped.
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
@@ -39,6 +44,12 @@ dependencies {
     gametestCompileOnly 'mezz.jei:jei-26.4-common-api:32.3.0.7'
     // ./gradlew runClientGameTest -PwithJei: the client test also runs with JEI and checks the plugin's recipes.
     if (project.hasProperty('withJei')) gametestRuntimeOnly 'mezz.jei:jei-26.4-fabric:32.3.0.7'
+    // Jade and WTHIT: each finds the plugin through its own entry point; the tests run with both, as players may have them.
+    clientCompileOnly 'maven.modrinth:jade:26.4.1+fabric'
+    clientCompileOnly 'maven.modrinth:wthit:fabric-22.1.0'
+    gametestRuntimeOnly 'maven.modrinth:jade:26.4.1+fabric'
+    gametestRuntimeOnly 'maven.modrinth:wthit:fabric-22.1.0'
+    gametestRuntimeOnly 'maven.modrinth:badpackets:fabric-0.13.0'
 }
 
 java {

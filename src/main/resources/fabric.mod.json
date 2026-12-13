@@ -15,6 +15,9 @@
     ],
     "jei_mod_plugin": [
       "dev.meow.alchemy.client.compat.jei.AlchemyJeiPlugin"
+    ],
+    "jade": [
+      "dev.meow.alchemy.client.compat.JadePlugin"
     ]
   },
   "depends": {
@@ -25,7 +28,9 @@
   },
   "suggests": {
     "meow_genetics": "*",
-    "jei": "*"
+    "jei": "*",
+    "jade": "*",
+    "wthit": "*"
   },
   "mixins": [
     "meow_alchemy.mixins.json",

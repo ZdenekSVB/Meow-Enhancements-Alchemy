@@ -102,6 +102,25 @@ public final class AlchemyJeiPlugin implements IModPlugin {
         info(registration, "plans", Arrays.stream(StandPlan.values()).map(StandPlan::item).toArray(ItemLike[]::new));
         info(registration, "notebook", AlchemyNotebook.ITEM);
         info(registration, "coating", BuiltInRegistries.ITEM.stream().filter(item -> WeaponCoating.coatable(new ItemStack(item))).toArray(ItemLike[]::new));
+        effects(registration);
+    }
+
+    /** What each of the mod's own effects does, on every bottle and arrow that carries it (keys effect.meow_alchemy.<id>.description). */
+    private static void effects(IRecipeRegistration registration) {
+        for (var effect : BuiltInRegistries.MOB_EFFECT.listElements().toList()) {
+            var id = effect.key().identifier();
+            if (!id.getNamespace().equals(MeowAlchemy.MOD_ID)) continue;
+            var stacks = new ArrayList<ItemStack>();
+            for (var potion : BuiltInRegistries.POTION.listElements().toList()) {
+                if (potion.value().getEffects().stream().noneMatch(instance -> instance.getEffect().is(effect))) continue;
+                for (var item : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW))
+                    stacks.add(PotionContents.createItemStack(item, potion));
+            }
+            if (stacks.isEmpty()) continue;
+            registration.addItemStackInfo(stacks,
+                Component.translatable("jei.meow_alchemy.effect", Component.translatable(effect.value().getDescriptionId())).withStyle(net.minecraft.ChatFormatting.BOLD),
+                Component.translatable(effect.value().getDescriptionId() + ".description"));
+        }
     }
 
     /** The book's page about a tool, a paragraph per line, as JEI information on these items. */

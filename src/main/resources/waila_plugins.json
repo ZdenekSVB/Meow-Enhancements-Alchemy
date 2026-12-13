@@ -1,0 +1,9 @@
+{
+  "meow_alchemy:looks": {
+    "entrypoints": {
+      "client": "dev.meow.alchemy.client.compat.WthitPlugin"
+    },
+    "side": "client",
+    "required": []
+  }
+}

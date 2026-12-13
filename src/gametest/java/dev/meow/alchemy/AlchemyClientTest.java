@@ -130,6 +130,7 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         context.waitTicks(40);
         world.getConnection().waitForChunksRender();
         context.takeScreenshot("censer-world");
+        context.runOnClient(client -> lookLines(client, censerAt, "gui.meow_alchemy.censer.status.smoking", "meow_alchemy.look.censer.range", "effect.minecraft.regeneration"));
         context.runOnClient(client -> {
             var data = client.level.getBlockEntity(censerAt) == null ? "no block entity" : client.level.getBlockEntityRenderData(censerAt);
             int expected = PotionContents.createItemStack(Items.LINGERING_POTION, Potions.REGENERATION)
@@ -298,13 +299,33 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         context.runOnClient(client -> {
             var kettle = (dev.meow.alchemy.cauldron.GreatKettleBlockEntity) client.level.getBlockEntity(nw[0]);
             if (kettle == null || !kettle.brewing() || !kettle.ingredient().is(Items.REDSTONE)) throw new AssertionError("The client does not see the brew");
+            lookLines(client, nw[0].offset(1, 0, 1), "meow_alchemy.look.kettle.liquid", "meow_alchemy.look.kettle.brewing");
         });
         context.takeScreenshot("kettle-brewing");
         // The fire put out: the brew waits and smoke rises instead of bubbles.
         world.getServer().runOnServer(server -> dev.meow.alchemy.cauldron.GreatKettle.setLit(
             server.getPlayerList().getPlayers().getFirst().level(), nw[0].below(), false));
         context.waitTicks(40);
+        context.runOnClient(client -> lookLines(client, nw[0].below(), "meow_alchemy.look.kettle.liquid", "meow_alchemy.look.kettle.waiting"));
         context.takeScreenshot("kettle-fire-out");
+        // Up close, looking at the rim: what Jade and WTHIT show for the kettle.
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            player.teleportTo(player.level(), nw[0].getX() + 1, nw[0].getY() + 0.2, nw[0].getZ() + 3.6, java.util.Set.of(), 180f, 35f, false);
+        });
+        context.waitTicks(20);
+        context.runOnClient(client -> System.out.println("[Look] crosshair " + client.hitResult.getType() + " "
+            + (client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit ? client.level.getBlockState(hit.getBlockPos()) : "")));
+        context.takeScreenshot("kettle-look");
+    }
+
+    /** The lines Jade and WTHIT show for the block (S1-A), by their translation keys, in order. */
+    private static void lookLines(net.minecraft.client.Minecraft client, net.minecraft.core.BlockPos at, String... keys) {
+        var lines = dev.meow.alchemy.client.compat.LookTooltip.block(client.level, at, client.level.getBlockState(at));
+        var found = lines.stream().map(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey()
+            : line.getSiblings().isEmpty() ? "" : line.getSiblings().getLast().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t2 ? t2.getKey() : "").toList();
+        System.out.println("[Look] " + at + " " + lines.stream().map(net.minecraft.network.chat.Component::getString).toList());
+        if (!found.equals(java.util.List.of(keys))) throw new AssertionError("Look lines at " + at + ": " + found + ", expected " + java.util.List.of(keys));
     }
 
     /** The "Meow – Alchemy" tab opens and holds the mod's items and its potions, the animal ones included. */

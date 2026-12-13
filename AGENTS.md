@@ -13,7 +13,8 @@ Všechny mody ve složce `Meow Enhancements` musí jít nainstalovat a hrát spo
 - **Stejné verze** jako ostatní mody: Minecraft `26.4`, Fabric Loader `0.20.1`, Fabric API `0.169.3+26.4`, Java 25, Loom `1.20.2`, Gradle wrapper `9.9.4`. Když se zvedá verze, zvedá se ve všech modech najednou.
 - **Vlastní jmenný prostor**: mod id `meow_alchemy`, balíček `dev.meow.alchemy`, všechny registry, data, textury, lang klíče, mixiny a síťové payloady pod `meow_alchemy`. Nikdy nepřepisovat vanilla soubory (`assets/minecraft/...`, `data/minecraft/...`), pokud to nejde jinak.
 - **Žádný mod nevyžaduje jiný Meow mod.** Spolupráce jen volitelně (`suggests` ve `fabric.mod.json`, kontrola `FabricLoader.isModLoaded`).
-- **Cizí mody jen volitelně**: JEI je jen `clientCompileOnly` (plugin přes entrypoint `jei_mod_plugin` v `client/compat/jei`), mod bez něj běží. `./gradlew runClientGameTest -PwithJei` spustí klientský test i s JEI a zkontroluje recepty pluginu.
+- **Cizí mody jen volitelně**: JEI je jen `clientCompileOnly` (plugin přes entrypoint `jei_mod_plugin` v `client/compat/jei`), mod bez něj běží. `./gradlew runClientGameTest -PwithJei` spustí klientský test i s JEI a zkontroluje recepty pluginu. Jade a WTHIT (`client/compat`, řádky v `LookTooltip`) jsou v testech vždy.
+- **Dokumentace funkcí**: `Dokumentace/funkce.md` (Standard 3.8) se mění ve stejném commitu jako kód; plán kompatibility je ve `Vydani/kompatibilita-plan.md`.
 - **Mixiny šetrně**: raději `@Inject`/`@ModifyReturnValue` než `@Overwrite`/`@Redirect`, aby se nepraly s jinými mody (ani cizími).
 - **Data bloků a předmětů** přes Fabric Data Attachment API / data komponenty, ne přes vlastní NBT hacky — přežijí odinstalaci modu bez rozbití světa.
 - **Sdílená místa s Fletching Table** (`meow_fletching`):

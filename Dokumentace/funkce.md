@@ -1,0 +1,62 @@
+# Alchemy – funkce a chování
+
+Dokument podle bodu 3.8 Standardu série popisuje celkový stav modu (Minecraft 26.4, verze 0.3.1) a mění se ve stejném commitu jako kód. Testy jsou serverové gametesty v `src/gametest` (`./gradlew runGameTest`) a klientský test `AlchemyClientTest` (`./gradlew runClientGameTest`).
+
+## Funkce bez dalších modů
+
+### Nové lektvary
+
+- **11 lektvarů ze Zvláštního lektvaru:** spěch (zlatý ingot), odolnost (štítek pásovce), absorpce (plástev), sytost (lahev medu), levitace (schránka shulkera), záře (svítivý inkoust), delfíní milost (ulita loděnky), posílení zdraví (zlaté jablko), hlad (zkažené maso), temnota (střep ozvěny), štěstí (smaragd, vanilla lektvar). Redstone prodlouží, světlitový prach zesílí, střelný prach udělá vrhací, dračí dech doznívající. Recepty jsou data typu `minecraft:brewing` (`data/meow_alchemy/recipe/brewing`, generuje `tools/gen_brewing.py`). (`AlchemyPotions`, testy `BrewingTest.everyNewPotionHasItsRecipes`, `BrewingTest.brewingStandBrewsHaste`)
+- **Lektvary pro zvířata:** Růst (kostní moučka, mládě hned vyroste), Plodnost (pšenice, dospělé se může hned pářit), Omlazení (zlatá pampeliška, dospělý je na čas mládětem), proměny ve slepici (pero), králíka (králičí kůže) a papouška (semínka). Proměněný hráč si nechá ruce, ale padá, léčí se a je loven jako to zvíře; slepice snese vejce při plížení (nejvýš jednou za 30 s). (`AnimalPotions`, `AnimalForms`, testy `AnimalPotionsTest.*`)
+- **Popisy účinků:** každý ze 7 vlastních účinků má popis v klíči `effect.meow_alchemy.<účinek>.description` (česky i anglicky). Ukazuje ho JEI u lahví a šípů s tím účinkem, mody s popisy účinků ho najdou samy. (lang, `AlchemyJeiPlugin.effects`, klientský test s `-PwithJei`)
+- **Mohutný doznívající lektvar:** doznívající lektvar uvařený ještě jednou s dračím dechem; mrak se nezmenšuje a drží celých 30 s. Silnější už být nemůže. (`PotentVapors`, `PotentCloudMixin`, testy `VaporsTest.*`)
+
+### Varný stojan a plánky
+
+- **Okno stojanu:** záložky Vaření, Úložiště a Řetěz. Úložiště a Řetěz jsou zamčené, dokud se do nich nevloží plánek; ostatní plánky jdou do 3 jamek vedle stojanu. Plánek zůstane ve stojanu a vypadne jen při jeho rozbití. (`AlchemyStandMenu`, `AlchemyStandScreen`, `StandUpgrades`, testy `StandUpgradeTest.plansGoInAndStay`, `StandUpgradeTest.brokenStandDropsItsUpgrades`)
+- **Plánek: Úložiště:** 9 slotů ve stojanu. (`StandPlan.STORAGE`, test `StandUpgradeTest.everyPlanHasARecipe`)
+- **Plánek: Silnější:** světlitový prach na lektvar II uvaří úroveň III. (`AlchemyBrewing`, testy `StandUpgradeTest.potencyPlanBrewsLevelThree`, `StandUpgradeTest.potencyNeedsThePlan`)
+- **Plánek: Rychlé vaření:** vaří 2× rychleji, spálí 2× víc paliva. (`BrewingStandMixin`, test `StandUpgradeTest.quickBrewTakesHalfTheTime`)
+- **Plánek: Míchání:** se slizem v přísadě přilij lektvar na lahev ve stojanu; uvaří se jedna lahev s oběma účinky, každý na polovinu času. (`AlchemyBrewing.mix`, test `StandUpgradeTest.mixingPoursAndBrewsBothEffects`)
+- **Plánek: Řetěz a Alchymistův zápisník:** zápisník počítá lahve vyndané ze stojanu; lektvar uvařený 5, 10 nebo 15× (podle obtížnosti) se zapíše. Se zápisníkem ve stojanu Řetěz vaří zapsané lektvary sám, dávku po dávce, z Úložiště. (`AlchemyChain`, `AlchemyNotebook`, testy `ChainTest.*`)
+- **Kniha receptů:** pravým tlačítkem se zápisník otevře jako kniha se stromem postupů a popisem vybavení. Do vypnutí hry se otevře tam, kde se zavřela (záložka, stránka, posun). (`book/AlchemyBookScreen`, `BookIndex`, testy `BookTest.*`, klientský test snímky `book-*`)
+
+### Vybavení
+
+- **Pouzdro na lektvary:** kožené 4, železné 6, zlaté 9 pitných lektvarů. Plížení + pravé tlačítko vypije vybraný, Alt + kolečko vybírá. Kovářský stůl zvedne stupeň a lahve nechá. (`PotionPouch`, `PouchItem`, testy `PouchTest.*`)
+- **Plánek: Samopití:** pouzdro pije samo při nízkém zdraví (záchrana) a v boji, má sady kláves. (`PouchAutomation`, testy `PouchTest.rescueDrinksOnlyWhenNeeded`, `PouchTest.battleDrinksOnlyInCombat`, `PouchTest.keySetDrinksAllItsBottles`)
+- **Baňka:** 3 doušky jednoho pitného lektvaru, ve stojanu se uvaří celá najednou. (`AlchemyFlask`, `FlaskItem`, testy `FlaskTest.*`)
+- **Kotlík s lektvarem:** do prázdného kotlíku jde nalít pitný lektvar (1 lahev = 1 úroveň, jen jeden druh). Šípy se v něm namočí (16 na úroveň), zbraň potře, kdo v něm stojí, má jeho účinky a kotlík ubývá o úroveň za 30 s. Voda zůstává vanilla. (`PotionCauldron`, `PotionCauldronBlock`, testy `CauldronTest.*`)
+- **Velký kotel:** 4 prázdné kotlíky 2×2 na 4 táborácích se samy spojí v jeden kotel nad jedním ohněm. Vejde se 9 dávek; hozená přísada uvaří všechny podle receptů stojanu za 60 s (z duševních táboráků za 40 s). Lopata oheň uhasí, křesadlo zapálí, rozbitý se rozpadne zpět. (`GreatKettle`, `GreatKettleBlock`, `GreatKettleBlockEntity`, testy `KettleTest.*`)
+- **Velký kotel ukáže, co vaří:** přísada plave na hladině a s vařením se zmenšuje, bublinky mají barvu výsledku, po dovaření vyletí jiskry, bez ohně stoupá kouř. Přísada hozená během vaření počká a přidá se sama; co nic neuvaří (nebo do prázdného kotle) kotel vyhodí ven a napíše proč. (`GreatKettleRenderer`, `GreatKettle.ingredientIn`, testy `KettleTest.somethingThatBrewsNothingIsThrownOut`, `KettleTest.anIngredientThrownWhileBrewingWaitsItsTurn`, klientský test snímky `kettle-*`)
+- **Potřená zbraň:** lektvar kliknutý na meč, sekeru, kopí, palcát nebo trojzubec. Každý zásah dá cíli 3 s účinku, až do délky lektvaru. Voda nebo mléko nátěr smyje. (`WeaponCoating`, `WeaponCoatingClickMixin`, testy `CoatingTest.*`)
+- **Kadidelnice:** z leštěného černokamene, až 3 lahve jednoho lektvaru a ohnivý prach (1 kus = 4 min). Pitný dělá sloup dýmu, vrhací šplíchá kolem, doznívající drží stálý mrak. Dosah 2, 4 nebo 6 bloků; na koho: podle lektvaru, nebo na všechny. Redstone ji vypne, rozbitá si nechá obsah a v druhé ruce kouří kolem hráče. (`Censer`, `CenserBlockEntity`, `HeldCenser`, testy `CenserTest.*`)
+- **Kreativní záložka** „Meow – Alchymie“ se vším z modu. (`AlchemyCreativeTab`)
+
+## S dalšími mody
+
+Všechno je volitelné: mod bez nich běží (`suggests` ve `fabric.mod.json`, API jen `clientCompileOnly`).
+
+| Mod (id) | Co se změní | Napojení | Kód | Test | Od verze |
+|---|---|---|---|---|---|
+| JEI (`jei`) | recepty modu ve vaření (JEI je čte samo), kategorie Plánky stojanu (Silnější, Míchání), mohutné výpary ve vaření, popisy vybavení z knihy, popisy 7 účinků u lahví a šípů; JEI se nepřekrývá se záložkami a poznámkou stojanu, pouzdra a kadidelnice | entrypoint `jei_mod_plugin` | `client/compat/jei/AlchemyJeiPlugin`, `PlanCategory`, `client/gui/ExtraAreas` | `JeiCheck` v `AlchemyClientTest` s `-PwithJei` | 0.3.0 (účinky 0.3.1) |
+| Jade (`jade`) | pod velkým kotlem (i jeho ohněm): lektvar a dávky, co se vaří a jak dlouho ještě, nebo že oheň nehoří; pod kotlíkem s lektvarem: lektvar, úroveň a účinky; pod kadidelnicí: stav, dosah a účinky; pod proměněným tvorem „Proměna: …“ | entrypoint `jade`, jen klientská část (vše zná klient) | `client/compat/LookTooltip`, `JadePlugin` | `AlchemyClientTest.lookLines`, snímky `censer-world`, `kettle-look` | 0.3.1 |
+| WTHIT (`wthit`) | tytéž řádky jako v Jade | `waila_plugins.json`, klientský entrypoint | `client/compat/WthitPlugin` | totéž (test běží s Jade i WTHIT) | 0.3.1 |
+| Mody s popisy účinků (např. JEED) | najdou popis v klíči `effect.meow_alchemy.<účinek>.description` | jen lang | `assets/meow_alchemy/lang` | – (JEED pro 26.4 zatím nevyšel) | 0.3.1 |
+
+**Známé problémy a co se úmyslně nemění**
+
+- Obsah kadidelnice (lahve, ohnivý prach) vypisuje Jade a WTHIT samo; naše řádky ho neopakují.
+- U kadidelnice se u účinků neukazuje čas: kadidelnice dávkuje jinak než lahev, čas lahve by mátl.
+- S Jade i WTHIT najednou se kreslí oba popisky přes sebe (v testu jsou oba schválně); hráč obvykle má jen jeden.
+- Velký kotel s Jade/WTHIT jde zaměřit jen zblízka (dosah ruky); přes hladinu z dálky popisek nebude.
+
+## S ostatními Meow mody
+
+- **Animal Genetics:** s ním přibude Lektvar změny pohlaví (chorusové ovoce). Alchemy registruje účinek `meow_alchemy:sex_change` a recept, jen když je `meow_genetics` načtený; Genetics ho pozná podle id (`AlchemySexChange` na jeho straně) a klisnu natrvalo změní v hřebce a naopak. Žádný z modů druhý nepotřebuje. Lektvary pro zvířata (Růst, Plodnost, Omlazení, proměny) působí i na koně z Genetics (jsou to vanilla koně; netestováno spolu). (`AnimalPotions.SEX_CHANGE`, test `AnimalPotionsTest.animalPotionsHaveRecipes`)
+- **Fletching Table:** kód na Fletching neodkazuje, okno stojanu je jen postavené podle stolu. Kotlík s lektvarem máčí jen `minecraft:arrow` a vodní kotlík nemění (Fletching v něm myje toulec). Šípy s lektvarem jsou běžný `PotionContents`, takže jdou do toulce i na stůl.
+- **Archaeology, Mob Variants:** žádné napojení v kódu.
+
+## Možná později
+
+Plán: [`../Vydani/kompatibilita-plan.md`](../Vydani/kompatibilita-plan.md)
