@@ -67,6 +67,8 @@ Works alongside the other Meow Enhancements mods without requiring them.
 
 **Settings**: brewing times of the great kettle, brews needed for the Chain, coating, censer fuel, potion cauldron time and whether transformations affect players. Open them from Mod Menu or the "Alchemy…" button in Options; on a server, the server's gameplay values apply. Cloth Config is bundled.
 
+**Farmer's Delight** (optional): the great kettle cooks the meals of its cooking pot, a whole kettle at once. Throw a recipe's ingredients into water, one set for each serving (9 sets fill 9 bowls); they float on the surface until there are enough, then the kettle cooks. Take the meal out with a bowl or the recipe's other container.
+
 **Shulker Box Tooltip** (optional): a potion pouch previews its bottles. **Controlify** (optional): a gamepad cursor stops on the stand's tabs and plan sockets, the censer and pouch buttons and the book's rows. **Item Scroller** and similar mods: Alt + wheel over a pouch still picks a bottle and moves nothing.
 
 **Structure mods** (optional): Dungeons and Taverns, Moog's End/Voyager/Soaring Structures, Formations, Villages and Pillages and Towers of the Wild chests may hold a stand plan that fits the room, from a witch's brewing room to a library. Recipes accept `c:` tags, so ingredients from other mods work too.

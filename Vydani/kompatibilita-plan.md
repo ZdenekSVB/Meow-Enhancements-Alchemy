@@ -16,12 +16,12 @@ Stav k 13. 12. 2026 (Minecraft 26.4, Fabric). Pravidla jsou ve Standardu série,
 | P8-A Controlify: body pro kurzor gamepadu | 0.4.0 |
 | P10-A, P11-A: testy s 225 mody, Alt + kolečko nad pouzdrem před Item Scrollerem | 0.4.0 |
 | P13-A Lootr a Healing Campfire ověřené, chování popsané ve funkce.md | 0.4.0 |
+| P2-C Farmer's Delight: velký kotel vaří jídla jejich hrnce, jedna sada surovin na porci (výběr „A: sada na misku“) | 0.5.0 |
 
 ## Rozhodnuto, čeká na práci
 
 Ze společných rozhodnutí série (`SERIE S1-A … S7-B`, `POP P1-A … P13-A`):
 
-- **P2-A Farmer's Delight Refabricated:** „velký kotel přijme jejich suroviny a vývary“; co přesně má kotel s nimi dělat, čeká na výběr (kotel teď bere jen přísady varného stojanu).
 - **Sodium, Iris, Lithium (S3-A):** zkouší uživatel ručně v testovací instanci `meow-kompatibilita`.
 
 ## Možná později (pro 26.4 zatím nevyšlo)

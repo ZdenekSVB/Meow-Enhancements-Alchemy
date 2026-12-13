@@ -13,6 +13,7 @@
       "dev.meow.alchemy.FlaskTest",
       "dev.meow.alchemy.CauldronTest",
       "dev.meow.alchemy.KettleTest",
+      "dev.meow.alchemy.KettleCookingTest",
       "dev.meow.alchemy.CoatingTest",
       "dev.meow.alchemy.BookTest",
       "dev.meow.alchemy.VaporsTest",

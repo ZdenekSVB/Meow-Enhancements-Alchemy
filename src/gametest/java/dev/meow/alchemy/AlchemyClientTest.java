@@ -368,6 +368,64 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         context.runOnClient(client -> System.out.println("[Look] crosshair " + client.hitResult.getType() + " "
             + (client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit ? client.level.getBlockState(hit.getBlockPos()) : "")));
         context.takeScreenshot("kettle-look");
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) cooking(context, world, nw[0].offset(5, 0, 0));
+    }
+
+    /** P2-C: with Farmer's Delight a second kettle gathers the ingredients of beef stew, cooks it and holds 9 servings. */
+    private static void cooking(ClientGameTestContext context, TestSingleplayerContext world, net.minecraft.core.BlockPos nw) {
+        var stew = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("farmersdelight", "beef_stew"));
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            var level = player.level();
+            for (var part : dev.meow.alchemy.cauldron.GreatKettle.Part.values()) {
+                var at = nw.offset(part.dx, 0, part.dz);
+                level.setBlock(at.below(), net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE.defaultBlockState(), 3);
+                level.setBlock(at, net.minecraft.world.level.block.Blocks.CAULDRON.defaultBlockState(), 3);
+                dev.meow.alchemy.cauldron.GreatKettle.placed(level, at, level.getBlockState(at));
+            }
+            var kettle = (dev.meow.alchemy.cauldron.GreatKettleBlockEntity) level.getBlockEntity(nw);
+            kettle.set(potion(Potions.WATER), 9);
+            drop(level, nw, new ItemStack(Items.BEEF, 4));
+            drop(level, nw, new ItemStack(Items.CARROT, 6));
+            drop(level, nw, new ItemStack(Items.POTATO, 3));
+            player.teleportTo(level, nw.getX() + 1, nw.getY() + 1.6, nw.getZ() + 3.4, java.util.Set.of(), 180f, 45f, false);
+        });
+        context.waitTicks(30);
+        world.getConnection().waitForChunksRender();
+        context.runOnClient(client -> {
+            var kettle = (dev.meow.alchemy.cauldron.GreatKettleBlockEntity) client.level.getBlockEntity(nw);
+            if (kettle == null || kettle.gathered().size() != 3) throw new AssertionError("The client does not see the gathered ingredients");
+            var lines = dev.meow.alchemy.client.compat.LookTooltip.block(client.level, nw, client.level.getBlockState(nw));
+            System.out.println("[Cooking] gathering " + lines.stream().map(net.minecraft.network.chat.Component::getString).toList());
+        });
+        context.takeScreenshot("kettle-gathering");
+        world.getServer().runOnServer(server -> {
+            var level = server.getPlayerList().getPlayers().getFirst().level();
+            drop(level, nw, new ItemStack(Items.BEEF, 5));
+            drop(level, nw, new ItemStack(Items.CARROT, 3));
+            drop(level, nw, new ItemStack(Items.POTATO, 6));
+        });
+        context.waitFor(client -> client.level.getBlockEntity(nw) instanceof dev.meow.alchemy.cauldron.GreatKettleBlockEntity k && k.cooking(), 200);
+        context.waitTicks(20);
+        context.runOnClient(client -> {
+            var lines = dev.meow.alchemy.client.compat.LookTooltip.block(client.level, nw, client.level.getBlockState(nw));
+            System.out.println("[Cooking] cooking " + lines.stream().map(net.minecraft.network.chat.Component::getString).toList());
+        });
+        context.takeScreenshot("kettle-cooking");
+        context.waitFor(client -> client.level.getBlockEntity(nw) instanceof dev.meow.alchemy.cauldron.GreatKettleBlockEntity k
+            && !k.brewing() && k.liquid().is(stew), 1200);
+        context.waitTicks(10);
+        context.runOnClient(client -> {
+            var lines = dev.meow.alchemy.client.compat.LookTooltip.block(client.level, nw, client.level.getBlockState(nw));
+            System.out.println("[Cooking] done " + lines.stream().map(net.minecraft.network.chat.Component::getString).toList());
+        });
+        context.takeScreenshot("kettle-stew");
+    }
+
+    private static void drop(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos nw, ItemStack stack) {
+        var item = new net.minecraft.world.entity.item.ItemEntity(level, nw.getX() + 1, nw.getY() + 1.2, nw.getZ() + 1, stack);
+        item.setDeltaMovement(0, 0, 0);
+        level.addFreshEntity(item);
     }
 
     /** The lines Jade and WTHIT show for the block (S1-A), by their translation keys, in order. */

@@ -201,10 +201,29 @@ public final class GreatKettle {
         boolean bucket = stack.is(Items.WATER_BUCKET), bottle = stack.is(Items.GLASS_BOTTLE), potion = isPotion(stack);
         int doses = kettle.doses();
         var liquid = kettle.liquid();
+        var container = kettle.container();
+        if (!container.isEmpty()) {
+            // P2-C: a cooked meal is taken out a serving at a time with its container (a bowl, a bottle, a pumpkin).
+            if (stack.is(container.getItem())) {
+                if (level.isClientSide()) return InteractionResult.SUCCESS;
+                swap(player, hand, stack, liquid.copyWithCount(1));
+                kettle.set(liquid, doses - 1);
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 0.8F);
+                level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
+                return InteractionResult.SUCCESS;
+            }
+            if (!bucket && !bottle && !potion && !WeaponCoating.coatable(stack)) return InteractionResult.TRY_WITH_EMPTY_HAND;
+            tell(player, "block.meow_alchemy.great_kettle.meal");
+            return InteractionResult.FAIL;
+        }
         boolean weapon = WeaponCoating.coatable(stack) && doses > 0 && WeaponCoating.coatsWith(liquid.get(DataComponents.POTION_CONTENTS));
         if (!bucket && !bottle && !potion && !weapon) return InteractionResult.TRY_WITH_EMPTY_HAND;
         if (kettle.brewing()) {
             tell(player, "block.meow_alchemy.great_kettle.brewing");
+            return InteractionResult.FAIL;
+        }
+        if (!kettle.gathered().isEmpty()) {
+            tell(player, "block.meow_alchemy.great_kettle.gathering");
             return InteractionResult.FAIL;
         }
         if (weapon) {
@@ -252,6 +271,51 @@ public final class GreatKettle {
         return InteractionResult.SUCCESS;
     }
 
+    /** An empty hand fishes the gathered ingredients of a meal back out of the kettle (P2-C). */
+    public static InteractionResult useEmpty(Level level, BlockPos pos, Player player) {
+        var kettle = kettle(level, pos);
+        if (kettle == null || kettle.gathered().isEmpty() || kettle.brewing()) return InteractionResult.PASS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        for (var stack : kettle.takeGathered()) player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+        level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5F, 1.4F);
+        return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * The gathered ingredients make a meal (P2-C): it starts cooking as soon as they fill one recipe for every serving
+     * and could become nothing else, or after a moment without a new ingredient when a larger recipe could still grow
+     * from them. Gathered ingredients that no recipe takes any more (after a /reload) are thrown back out.
+     */
+    static void settle(ServerLevel level, GreatKettleBlockEntity kettle) {
+        var meals = dev.meow.alchemy.compat.KettleCooking.meals(level);
+        var gathered = kettle.gathered();
+        int servings = kettle.doses();
+        var candidates = dev.meow.alchemy.compat.KettleCooking.candidates(meals, gathered, servings);
+        var pos = kettle.getBlockPos();
+        if (candidates.isEmpty() || !isWater(kettle.liquid())) {
+            for (var stack : kettle.takeGathered()) net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 1, pos.getY() + 1.2, pos.getZ() + 1, stack);
+            return;
+        }
+        kettle.setTarget(candidates.size() == 1 ? candidates.getFirst().result() : ItemStack.EMPTY);
+        boolean settled = candidates.size() == 1
+            || level.getGameTime() - kettle.lastGathered() >= dev.meow.alchemy.compat.KettleCooking.SETTLE_TICKS;
+        if (!settled) return;
+        for (var meal : candidates) {
+            if (!dev.meow.alchemy.compat.KettleCooking.complete(meal, gathered, servings)) continue;
+            // What the ingredients leave behind (the bucket of the milk) comes back out over the rim.
+            for (var stack : gathered) {
+                var rest = stack.getCraftingRemainder();
+                if (rest == null) continue;
+                var back = rest.create();
+                back.setCount(back.getCount() * stack.getCount());
+                net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 1, pos.getY() + 1.2, pos.getZ() + 1, back);
+            }
+            kettle.startCooking(meal);
+            level.playSound(null, pos.offset(1, 0, 1), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.7F, 0.9F);
+            return;
+        }
+    }
+
     /** Ticks an idle kettle gives the ingredients waiting in it to start the next brew before the useless ones are thrown out. */
     public static final int WAIT_TICKS = 10;
     private static final String QUEUED = "meow_alchemy.kettle_queued", REJECTED = "meow_alchemy.kettle_rejected";
@@ -270,7 +334,15 @@ public final class GreatKettle {
             reject(server, kettle, item, "block.meow_alchemy.great_kettle.empty");
             return;
         }
-        if (!AlchemyChain.reagents(server).contains(stack.getItem())) {
+        if (!kettle.container().isEmpty()) {
+            reject(server, kettle, item, "block.meow_alchemy.great_kettle.meal");
+            return;
+        }
+        // P2-C: with Farmer's Delight, ingredients of its cooking pot's meals are gathered on plain water.
+        var meals = isWater(kettle.liquid()) ? dev.meow.alchemy.compat.KettleCooking.meals(server) : java.util.List.<dev.meow.alchemy.compat.KettleCooking.Meal>of();
+        boolean food = dev.meow.alchemy.compat.KettleCooking.ingredient(meals, stack);
+        boolean reagent = AlchemyChain.reagents(server).contains(stack.getItem());
+        if (!reagent && !food) {
             reject(server, kettle, item, "block.meow_alchemy.great_kettle.nothing");
             return;
         }
@@ -279,7 +351,22 @@ public final class GreatKettle {
                 player.sendOverlayMessage(Component.translatable("block.meow_alchemy.great_kettle.queued"));
             return;
         }
-        var result = AlchemyBrewing.result(server, null, kettle.liquid(), stack.copyWithCount(1));
+        var result = kettle.gathered().isEmpty() && reagent ? AlchemyBrewing.result(server, null, kettle.liquid(), stack.copyWithCount(1)) : null;
+        if (food && (result == null || result.isEmpty())) {
+            // One ingredient for every serving of the meal: as many as still fit go in, the rest waits or is thrown out.
+            int fit = dev.meow.alchemy.compat.KettleCooking.accepts(meals, kettle.gathered(), stack, kettle.doses());
+            if (fit == 0) {
+                if (kettle.idleTicks() >= WAIT_TICKS) reject(server, kettle, item, kettle.gathered().isEmpty()
+                    ? "block.meow_alchemy.great_kettle.nothing" : "block.meow_alchemy.great_kettle.no_meal");
+                return;
+            }
+            kettle.gather(stack.copyWithCount(fit));
+            stack.shrink(fit);
+            if (stack.isEmpty()) item.discard();
+            else item.setItem(stack);
+            level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4F, 1.4F);
+            return;
+        }
         if (result == null || result.isEmpty()) {
             // Another ingredient waiting here may brew first and make this one fit: only then is it thrown out.
             if (kettle.idleTicks() >= WAIT_TICKS) reject(server, kettle, item, "block.meow_alchemy.great_kettle.nothing");

@@ -1,5 +1,12 @@
 # Změny – Meow Enhancements Alchemy
 
+## 0.5.0 · Velký kotel vaří jídla z Farmer's Delight
+
+- S modem Farmer's Delight uvaří velký kotel všechno, co jejich hrnec: guláše, polévky, rýži, těstoviny, kakao, mošt i plněnou dýni. Do vody hoď suroviny receptu, jednu sadu na každou porci, z plného kotle je 9 porcí. Suroviny plavou na hladině, dokud jich není dost, a prázdnou rukou je vylovíš. Pak kotel vaří jako lektvar (60 s, nad duším ohněm 40 s).
+- Hotové jídlo nabíráš miskou nebo jinou nádobou z receptu. Po dovaření vypadnou zkušenosti a kbelík od mléka se vrátí. Hladina má barvu jídla.
+- Jade a WTHIT u kotle ukážou nasbírané suroviny, co z nich bude, co se vaří a čím jídlo nabírat.
+- Bez Farmer's Delight se kotel nemění.
+
 ## 0.4.0 · Nastavení a další mody
 
 - Nastavení: čas vaření ve velkém kotli, kolikrát uvařit lektvar pro Řetěz, délka účinku potřené zbraně, jak dlouho hoří ohnivý prach v kadidelnici a vydrží úroveň kotlíku s lektvarem, jestli proměny působí na hráče, bublinky nad kotlem a řada lahví nad lištou. Otevře se z Mod Menu nebo tlačítkem „Alchymie…“ v Možnostech. Na serveru platí hodnoty serveru. Cloth Config je v modu přibalený.

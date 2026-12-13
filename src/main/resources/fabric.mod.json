@@ -43,7 +43,8 @@
     "wthit": "*",
     "modmenu": "*",
     "shulkerboxtooltip": "*",
-    "controlify": "*"
+    "controlify": "*",
+    "farmersdelight": "*"
   },
   "mixins": [
     "meow_alchemy.mixins.json",

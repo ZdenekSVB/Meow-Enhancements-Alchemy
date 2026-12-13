@@ -57,6 +57,19 @@ public final class LookTooltip {
         if (kettle.doses() == 0) lines.add(gray(Component.translatable("meow_alchemy.look.kettle.empty")));
         else lines.add(gray(Component.translatable("meow_alchemy.look.kettle.liquid", liquidName(kettle.liquid()), kettle.doses(), GreatKettle.MAX_DOSES)));
         boolean lit = GreatKettle.brewTicks(level, kettle.getBlockPos()) > 0;
+        if (!kettle.container().isEmpty())
+            lines.add(dark(Component.translatable("meow_alchemy.look.kettle.serve", kettle.container().getHoverName())));
+        if (!kettle.brewing() && !kettle.gathered().isEmpty()) {
+            // P2-C: the ingredients of a meal gathered so far, and the meal when they can become only one.
+            if (!kettle.target().isEmpty()) lines.add(dark(Component.translatable("meow_alchemy.look.kettle.meal", kettle.target().getHoverName())));
+            var list = Component.empty();
+            for (int i = 0; i < kettle.gathered().size(); i++) {
+                var stack = kettle.gathered().get(i);
+                if (i > 0) list.append(", ");
+                list.append(Component.literal(stack.getCount() + "× ")).append(stack.getHoverName());
+            }
+            lines.add(dark(Component.translatable("meow_alchemy.look.kettle.gathered", list)));
+        }
         if (kettle.brewing()) {
             var ingredient = kettle.ingredient().getHoverName();
             lines.add(dark(lit

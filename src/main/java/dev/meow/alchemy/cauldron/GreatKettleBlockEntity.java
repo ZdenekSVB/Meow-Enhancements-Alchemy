@@ -30,6 +30,15 @@ public class GreatKettleBlockEntity extends BlockEntity {
     private int brewTotal, resultColor = PotionCauldron.WATER_COLOR;
     /** Game time the last brew ended; ingredients waiting in the kettle get a moment to start the next one ("Info N-C"). */
     private long idleSince = Long.MIN_VALUE / 2;
+    /** P2-C (Farmer's Delight): ingredients of a meal gathered on the water, and when the last of them came in. */
+    private final java.util.List<ItemStack> gathered = new java.util.ArrayList<>();
+    private long lastGathered;
+    /** The one meal the gathered ingredients can still become (empty while it could be several), for the look info. */
+    private ItemStack target = ItemStack.EMPTY;
+    /** The brew is a meal (the ingredient is the meal itself); the meal is taken out with the container; experience of one serving. */
+    private boolean cooking;
+    private ItemStack container = ItemStack.EMPTY;
+    private float experience;
 
     public GreatKettleBlockEntity(BlockPos pos, BlockState state) {
         super(GreatKettle.BLOCK_ENTITY, pos, state);
@@ -50,6 +59,54 @@ public class GreatKettleBlockEntity extends BlockEntity {
 
     public int resultColor() { return resultColor; }
 
+    /** The ingredients of a meal gathered so far (P2-C). */
+    public java.util.List<ItemStack> gathered() { return gathered; }
+
+    public ItemStack target() { return target; }
+
+    /** The brew in progress is a meal. */
+    public boolean cooking() { return cooking && brewing(); }
+
+    /** The kettle holds a cooked meal, taken out with this container; empty when it holds a potion or water. */
+    public ItemStack container() { return doses > 0 && !brewing() ? container : ItemStack.EMPTY; }
+
+    long lastGathered() { return lastGathered; }
+
+    void gather(ItemStack stack) {
+        var merged = dev.meow.alchemy.compat.KettleCooking.with(gathered, stack);
+        gathered.clear();
+        gathered.addAll(merged);
+        lastGathered = level == null ? 0 : level.getGameTime();
+        sync();
+    }
+
+    /** Takes all gathered ingredients out of the kettle. */
+    java.util.List<ItemStack> takeGathered() {
+        var taken = new java.util.ArrayList<>(gathered);
+        gathered.clear();
+        target = ItemStack.EMPTY;
+        sync();
+        return taken;
+    }
+
+    void setTarget(ItemStack target) {
+        if (ItemStack.isSameItemSameComponents(target, this.target)) return;
+        this.target = target.copyWithCount(1);
+        sync();
+    }
+
+    /** The gathered ingredients make the meal: the cooking starts like a brew, with the meal floating on the surface. */
+    void startCooking(dev.meow.alchemy.compat.KettleCooking.Meal meal) {
+        gathered.clear();
+        target = ItemStack.EMPTY;
+        cooking = true;
+        container = meal.container().copyWithCount(1);
+        experience = meal.experience();
+        startBrew(meal.result().copyWithCount(1), ItemStack.EMPTY);
+        resultColor = dev.meow.alchemy.compat.KettleCooking.color(meal.result().getItem());
+        sync();
+    }
+
     /** The kettle has been without a brew for this many ticks (a large number when it never brewed since it was loaded). */
     public long idleTicks() { return brewing() || level == null ? 0 : level.getGameTime() - idleSince; }
 
@@ -57,6 +114,7 @@ public class GreatKettleBlockEntity extends BlockEntity {
     public void set(ItemStack liquid, int doses) {
         this.doses = Math.max(0, Math.min(doses, GreatKettle.MAX_DOSES));
         this.liquid = this.doses == 0 ? ItemStack.EMPTY : liquid.copyWithCount(1);
+        if (this.doses == 0) container = ItemStack.EMPTY;
         updateParts();
         sync();
     }
@@ -74,6 +132,8 @@ public class GreatKettleBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, GreatKettleBlockEntity kettle) {
         if (level.getGameTime() % 20 == 0) GreatKettle.ensureFire(level, pos);
+        if (!kettle.brewing() && !kettle.gathered.isEmpty() && level.getGameTime() % 5 == 0 && level instanceof ServerLevel server)
+            GreatKettle.settle(server, kettle);
         if (!kettle.brewing() || !(level instanceof ServerLevel server)) return;
         int full = GreatKettle.brewTicks(level, pos);
         boolean heated = full > 0;
@@ -86,9 +146,17 @@ public class GreatKettleBlockEntity extends BlockEntity {
         }
         if (heated != state.getValue(GreatKettleBlock.BREWING)) kettle.updateParts(heated);
         if (kettle.brewLeft > 0) return;
-        var result = GreatKettle.brewResult(server, kettle.liquid, kettle.ingredient);
-        if (result == null) Containers.dropItemStack(level, pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1, kettle.ingredient);
-        else kettle.liquid = result.copyWithCount(1);
+        if (kettle.cooking) {
+            // P2-C: the water has become the meal, one serving for every dose; the cook's experience floats up.
+            kettle.liquid = kettle.ingredient.copyWithCount(1);
+            kettle.cooking = false;
+            int xp = Math.round(kettle.experience * kettle.doses);
+            if (xp > 0) net.minecraft.world.entity.ExperienceOrb.award(server, net.minecraft.world.phys.Vec3.atCenterOf(pos.offset(1, 1, 1)), xp);
+        } else {
+            var result = GreatKettle.brewResult(server, kettle.liquid, kettle.ingredient);
+            if (result == null) Containers.dropItemStack(level, pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1, kettle.ingredient);
+            else kettle.liquid = result.copyWithCount(1);
+        }
         kettle.ingredient = ItemStack.EMPTY;
         kettle.brewLeft = 0;
         kettle.idleSince = level.getGameTime();
@@ -124,6 +192,7 @@ public class GreatKettleBlockEntity extends BlockEntity {
     /** The liquid colour for the client tint of all four quarters. */
     @Override
     public Object getRenderData() {
+        if (!container().isEmpty()) return dev.meow.alchemy.compat.KettleCooking.color(liquid.getItem());
         var contents = liquid.get(DataComponents.POTION_CONTENTS);
         return contents == null ? PotionCauldron.WATER_COLOR : contents.getColorOr(PotionCauldron.WATER_COLOR);
     }
@@ -137,6 +206,13 @@ public class GreatKettleBlockEntity extends BlockEntity {
         brewLeft = input.getIntOr("brew_left", 0);
         brewTotal = input.getIntOr("brew_total", brewLeft);
         resultColor = input.getIntOr("result_color", PotionCauldron.WATER_COLOR);
+        gathered.clear();
+        input.read("gathered", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(list -> list.stream().filter(s -> !s.isEmpty()).forEach(gathered::add));
+        lastGathered = input.getLongOr("last_gathered", 0L);
+        target = input.read("target", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        cooking = input.getBooleanOr("cooking", false);
+        container = input.read("container", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        experience = input.getFloatOr("experience", 0F);
         // On the client: redraw all four quarters when the colour of what arrived is another (not on every progress update).
         int color = (int) getRenderData();
         if (color != shownColor) {
@@ -165,6 +241,12 @@ public class GreatKettleBlockEntity extends BlockEntity {
         output.putInt("brew_left", brewLeft);
         output.putInt("brew_total", brewTotal);
         output.putInt("result_color", resultColor);
+        if (!gathered.isEmpty()) output.store("gathered", ItemStack.OPTIONAL_CODEC.listOf(), java.util.List.copyOf(gathered));
+        output.putLong("last_gathered", lastGathered);
+        output.store("target", ItemStack.OPTIONAL_CODEC, target);
+        output.putBoolean("cooking", cooking);
+        output.store("container", ItemStack.OPTIONAL_CODEC, container);
+        output.putFloat("experience", experience);
     }
 
     @Override

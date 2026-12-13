@@ -97,6 +97,11 @@ public class GreatKettleBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        return GreatKettle.useEmpty(level, pos, player);
+    }
+
+    @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean intersects) {
         if (entity instanceof ItemEntity item) GreatKettle.ingredientIn(level, pos, item);
     }
