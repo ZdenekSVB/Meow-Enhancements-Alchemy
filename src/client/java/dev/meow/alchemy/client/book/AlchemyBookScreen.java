@@ -47,6 +47,11 @@ public final class AlchemyBookScreen extends Screen {
 
     private record Hit(int x, int y, ItemStack stack) {}
 
+    /** Where the book was left ("Info Z-A"): kept until the game is closed, the potion by what it is, not by its row. */
+    private record Place(boolean equipment, ItemStack potion, int tool, int listScroll, int contentScroll) {}
+
+    private static Place last;
+
     public AlchemyBookScreen(InteractionHand hand, List<RecipeBook.Step> steps) {
         super(Component.translatable("gui.meow_alchemy.book"));
         this.hand = hand;
@@ -61,6 +66,26 @@ public final class AlchemyBookScreen extends Screen {
             new Tool("censer", new ItemStack(dev.meow.alchemy.censer.Censer.ITEM)),
             new Tool("plans", new ItemStack(StandPlan.STORAGE.item())),
             new Tool("notebook", new ItemStack(AlchemyNotebook.ITEM)));
+        restore();
+    }
+
+    /** Opens where the book was closed: the same chapter, entry and scrolling. */
+    private void restore() {
+        if (last == null) return;
+        equipment = last.equipment();
+        tool = Math.clamp(last.tool(), 0, tools.size() - 1);
+        int page = last.potion().isEmpty() ? -1 : index.pageOf(last.potion());
+        potion = Math.max(0, page);
+        listScroll = Math.clamp(last.listScroll(), 0, Math.max(0, size() - ROWS));
+        // The page may have grown shorter (fewer branches): the scrolling is clamped once it is drawn.
+        contentScroll = page < 0 && !equipment ? 0 : Math.max(0, last.contentScroll());
+    }
+
+    @Override
+    public void removed() {
+        var page = index.pages().isEmpty() ? ItemStack.EMPTY : index.pages().get(potion).potion();
+        last = new Place(equipment, page.copy(), tool, listScroll, contentScroll);
+        super.removed();
     }
 
     @Override
@@ -101,6 +126,7 @@ public final class AlchemyBookScreen extends Screen {
         else end = potionPage(g, index.pages().get(potion), y);
         g.disableScissor();
         contentHeight = end + contentScroll - (top + CONTENT_Y);
+        contentScroll = Math.min(contentScroll, Math.max(0, contentHeight - CONTENT_H));
         scrollbar(g, left + RIGHT_X + PAGE_W - 4, top + CONTENT_Y, CONTENT_H, contentScroll, Math.max(0, contentHeight - CONTENT_H), CONTENT_H);
         if (inContent(mouseX, mouseY)) {
             for (var hit : hits) {

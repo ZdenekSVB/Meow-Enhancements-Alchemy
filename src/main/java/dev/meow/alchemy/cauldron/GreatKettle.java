@@ -1,12 +1,14 @@
 package dev.meow.alchemy.cauldron;
 
 import dev.meow.alchemy.AlchemyBrewing;
+import dev.meow.alchemy.AlchemyChain;
 import dev.meow.alchemy.MeowAlchemy;
 import dev.meow.alchemy.coating.WeaponCoating;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -248,18 +250,64 @@ public final class GreatKettle {
         return InteractionResult.SUCCESS;
     }
 
-    /** An item thrown into the kettle: one of it starts a brew when the stand would brew it with what is inside. */
+    /** Ticks an idle kettle gives the ingredients waiting in it to start the next brew before the useless ones are thrown out. */
+    public static final int WAIT_TICKS = 10;
+    private static final String QUEUED = "meow_alchemy.kettle_queued", REJECTED = "meow_alchemy.kettle_rejected";
+
+    /**
+     * An item thrown into the kettle ("Info N-C"): one of it starts a brew when the stand would brew it with what is
+     * inside. While the kettle brews, a brewing ingredient waits on the surface and goes in by itself once the brew
+     * is done; anything that brews nothing is thrown back out and the thrower is told why.
+     */
     public static void ingredientIn(Level level, BlockPos pos, ItemEntity item) {
-        if (!(level instanceof ServerLevel server) || item.isRemoved()) return;
+        if (!(level instanceof ServerLevel server) || item.isRemoved() || item.entityTags().contains(REJECTED)) return;
         var kettle = kettle(level, pos);
-        if (kettle == null || kettle.doses() == 0 || kettle.brewing()) return;
+        if (kettle == null) return;
         var stack = item.getItem();
-        if (AlchemyBrewing.result(server, null, kettle.liquid(), stack.copyWithCount(1)) == null) return;
-        kettle.startBrew(stack.copyWithCount(1));
+        if (kettle.doses() == 0) {
+            reject(server, kettle, item, "block.meow_alchemy.great_kettle.empty");
+            return;
+        }
+        if (!AlchemyChain.reagents(server).contains(stack.getItem())) {
+            reject(server, kettle, item, "block.meow_alchemy.great_kettle.nothing");
+            return;
+        }
+        if (kettle.brewing()) {
+            if (item.addTag(QUEUED) && item.getOwner() instanceof ServerPlayer player)
+                player.sendOverlayMessage(Component.translatable("block.meow_alchemy.great_kettle.queued"));
+            return;
+        }
+        var result = AlchemyBrewing.result(server, null, kettle.liquid(), stack.copyWithCount(1));
+        if (result == null || result.isEmpty()) {
+            // Another ingredient waiting here may brew first and make this one fit: only then is it thrown out.
+            if (kettle.idleTicks() >= WAIT_TICKS) reject(server, kettle, item, "block.meow_alchemy.great_kettle.nothing");
+            return;
+        }
+        kettle.startBrew(stack.copyWithCount(1), result);
         stack.shrink(1);
         if (stack.isEmpty()) item.discard();
         else item.setItem(stack);
         level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5F, 1.2F);
+    }
+
+    /** Throws the item up and out over the rim, away from the kettle's middle, with a puff, and tells the thrower why. */
+    private static void reject(ServerLevel level, GreatKettleBlockEntity kettle, ItemEntity item, String why) {
+        item.addTag(REJECTED);
+        var middle = kettle.getBlockPos();
+        double dx = item.getX() - (middle.getX() + 1), dz = item.getZ() - (middle.getZ() + 1);
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 0.05) {
+            double angle = level.getRandom().nextDouble() * Math.PI * 2;
+            dx = Math.cos(angle);
+            dz = Math.sin(angle);
+            length = 1;
+        }
+        item.setDeltaMovement(dx / length * 0.14, 0.55, dz / length * 0.14);
+        item.setPickUpDelay(10);
+        level.sendParticles(ParticleTypes.POOF, item.getX(), item.getY() + 0.2, item.getZ(), 6, 0.1, 0.1, 0.1, 0.02);
+        level.playSound(null, item.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.6F);
+        if (item.getOwner() instanceof ServerPlayer player && player.distanceToSqr(item) < 32 * 32)
+            player.sendOverlayMessage(Component.translatable(why));
     }
 
     /** The brew is done: every dose becomes what the stand would make of one bottle. */

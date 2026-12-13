@@ -2,6 +2,7 @@ package dev.meow.alchemy.cauldron;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -112,13 +113,31 @@ public class GreatKettleBlock extends Block implements EntityBlock {
         return state;
     }
 
+    /**
+     * "Info I-B": while it brews over a lit fire, bubbles in the colour of what the brew will make rise from the
+     * surface; while a brew waits for the fire, smoke rises instead.
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(BREWING) || state.getValue(LEVEL) == 0 || random.nextInt(3) != 0) return;
-        double y = pos.getY() + (2 * state.getValue(LEVEL) - 4) / 16.0;
-        level.addParticle(ParticleTypes.BUBBLE_POP, pos.getX() + 0.15 + random.nextDouble() * 0.7, y,
-            pos.getZ() + 0.15 + random.nextDouble() * 0.7, 0, 0.04, 0);
+        int fill = state.getValue(LEVEL);
+        if (fill == 0) return;
+        double y = pos.getY() + (2 * fill - 4) / 16.0;
+        if (state.getValue(BREWING)) {
+            var kettle = GreatKettle.kettle(level, pos);
+            level.addParticle(ParticleTypes.BUBBLE_POP, x(pos, random), y, z(pos, random), 0, 0.04, 0);
+            if (kettle == null) return;
+            var color = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | kettle.resultColor());
+            for (int i = 0; i < 3; i++) level.addParticle(color, x(pos, random), y + 0.05, z(pos, random), 0, 0, 0);
+        } else {
+            var kettle = GreatKettle.kettle(level, pos);
+            if (kettle == null || !kettle.brewing()) return;
+            for (int i = 0; i < 2; i++) level.addParticle(ParticleTypes.SMOKE, x(pos, random), y + 0.05, z(pos, random), 0, 0.03, 0);
+        }
     }
+
+    private static double x(BlockPos pos, RandomSource random) { return pos.getX() + 0.15 + random.nextDouble() * 0.7; }
+
+    private static double z(BlockPos pos, RandomSource random) { return pos.getZ() + 0.15 + random.nextDouble() * 0.7; }
 
     @Override
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {

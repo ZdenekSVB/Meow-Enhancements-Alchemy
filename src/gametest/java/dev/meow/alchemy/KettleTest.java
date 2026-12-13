@@ -136,6 +136,36 @@ public final class KettleTest {
         });
     }
 
+    @GameTest
+    public void somethingThatBrewsNothingIsThrownOut(GameTestHelper test) {
+        var kettle = merged(test);
+        kettle.set(PotionContents.createItemStack(Items.POTION, Potions.WATER), 3);
+        test.spawnItem(Items.DIRT, new Vec3(2, 2.6, 2));
+        test.succeedWhen(() -> {
+            var items = test.getEntities(EntityTypes.ITEM);
+            test.assertTrue(items.size() == 1 && items.getFirst().entityTags().contains("meow_alchemy.kettle_rejected")
+                && items.getFirst().getDeltaMovement().y > 0, "The dirt is thrown up out of the kettle");
+            test.assertFalse(kettle.brewing(), "Nothing brews");
+        });
+    }
+
+    @GameTest(maxTicks = 2800)
+    public void anIngredientThrownWhileBrewingWaitsItsTurn(GameTestHelper test) {
+        var kettle = merged(test);
+        kettle.set(PotionContents.createItemStack(Items.POTION, Potions.WATER), 9);
+        test.spawnItem(Items.NETHER_WART, new Vec3(2, 2.6, 2));
+        test.runAfterDelay(40, () -> {
+            test.assertTrue(kettle.brewing(), "The wart brews");
+            test.spawnItem(Items.SUGAR, new Vec3(2, 2.6, 2));
+        });
+        test.runAfterDelay(100, () -> test.assertTrue(test.getEntities(EntityTypes.ITEM).size() == 1, "The sugar waits on the surface"));
+        test.succeedWhen(() -> {
+            var contents = kettle.liquid().get(DataComponents.POTION_CONTENTS);
+            test.assertTrue(contents != null && contents.is(Potions.SWIFTNESS) && !kettle.brewing(), "Then the sugar made swiftness");
+            test.assertTrue(test.getEntities(EntityTypes.ITEM).isEmpty(), "Nothing is left over");
+        });
+    }
+
     @GameTest(maxTicks = 1600)
     public void gunpowderMakesSplashPotions(GameTestHelper test) {
         var kettle = merged(test);

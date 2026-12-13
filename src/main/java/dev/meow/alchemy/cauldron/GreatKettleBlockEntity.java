@@ -2,6 +2,7 @@ package dev.meow.alchemy.cauldron;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -25,6 +26,10 @@ public class GreatKettleBlockEntity extends BlockEntity {
     private int doses;
     private ItemStack ingredient = ItemStack.EMPTY;
     private int brewLeft;
+    /** Ticks the brew takes in all, and the colour of what it will make: the bubbles show it ("Info I-B"). */
+    private int brewTotal, resultColor = PotionCauldron.WATER_COLOR;
+    /** Game time the last brew ended; ingredients waiting in the kettle get a moment to start the next one ("Info N-C"). */
+    private long idleSince = Long.MIN_VALUE / 2;
 
     public GreatKettleBlockEntity(BlockPos pos, BlockState state) {
         super(GreatKettle.BLOCK_ENTITY, pos, state);
@@ -38,6 +43,16 @@ public class GreatKettleBlockEntity extends BlockEntity {
 
     public int brewLeft() { return brewLeft; }
 
+    /** How far the brew has got, 0 at the start and 1 when done. */
+    public float progress() { return brewing() && brewTotal > 0 ? Math.clamp(1 - (float) brewLeft / brewTotal, 0F, 1F) : 0F; }
+
+    public ItemStack ingredient() { return ingredient; }
+
+    public int resultColor() { return resultColor; }
+
+    /** The kettle has been without a brew for this many ticks (a large number when it never brewed since it was loaded). */
+    public long idleTicks() { return brewing() || level == null ? 0 : level.getGameTime() - idleSince; }
+
     /** Sets the liquid and doses; 0 doses empties the kettle. Updates the level shown by all four quarters. */
     public void set(ItemStack liquid, int doses) {
         this.doses = Math.max(0, Math.min(doses, GreatKettle.MAX_DOSES));
@@ -46,10 +61,13 @@ public class GreatKettleBlockEntity extends BlockEntity {
         sync();
     }
 
-    void startBrew(ItemStack ingredient) {
+    void startBrew(ItemStack ingredient, ItemStack result) {
         this.ingredient = ingredient;
         int ticks = GreatKettle.brewTicks(level, worldPosition);
         brewLeft = ticks > 0 ? ticks : GreatKettle.BREW_TICKS;
+        brewTotal = brewLeft;
+        var contents = result.get(DataComponents.POTION_CONTENTS);
+        resultColor = contents == null ? PotionCauldron.WATER_COLOR : contents.getColorOr(PotionCauldron.WATER_COLOR);
         updateParts();
         sync();
     }
@@ -63,6 +81,8 @@ public class GreatKettleBlockEntity extends BlockEntity {
             // A fire relit after the brew started never makes it wait longer than a full brew there.
             kettle.brewLeft = Math.min(kettle.brewLeft - 1, full);
             kettle.setChanged();
+            // The ingredient on the surface shrinks as the brew goes on: the clients hear how far it is once a second.
+            if (kettle.brewLeft > 0 && kettle.brewLeft % 20 == 0) kettle.sync();
         }
         if (heated != state.getValue(GreatKettleBlock.BREWING)) kettle.updateParts(heated);
         if (kettle.brewLeft > 0) return;
@@ -71,9 +91,13 @@ public class GreatKettleBlockEntity extends BlockEntity {
         else kettle.liquid = result.copyWithCount(1);
         kettle.ingredient = ItemStack.EMPTY;
         kettle.brewLeft = 0;
+        kettle.idleSince = level.getGameTime();
         kettle.updateParts();
         kettle.sync();
         level.playSound(null, pos.offset(1, 0, 1), SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 0.8F);
+        // Done: sparkles rise from the surface.
+        double surface = pos.getY() + (2 * GreatKettle.fillLevel(kettle.doses) - 4) / 16.0 + 0.1;
+        server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 1, surface, pos.getZ() + 1, 14, 0.4, 0.05, 0.4, 0.03);
     }
 
     private void updateParts() {
@@ -111,8 +135,21 @@ public class GreatKettleBlockEntity extends BlockEntity {
         doses = input.getIntOr("doses", 0);
         ingredient = input.read("ingredient", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         brewLeft = input.getIntOr("brew_left", 0);
-        // On the client: redraw all four quarters in the colour of what arrived.
-        if (level != null && level.isClientSide())
+        brewTotal = input.getIntOr("brew_total", brewLeft);
+        resultColor = input.getIntOr("result_color", PotionCauldron.WATER_COLOR);
+        // On the client: redraw all four quarters when the colour of what arrived is another (not on every progress update).
+        int color = (int) getRenderData();
+        if (color != shownColor) {
+            shownColor = color;
+            if (level != null && level.isClientSide()) redraw();
+        }
+    }
+
+    /** The liquid colour the client last drew the quarters in. */
+    private int shownColor = Integer.MIN_VALUE;
+
+    private void redraw() {
+        if (level != null)
             for (var part : GreatKettle.Part.values()) {
                 var at = worldPosition.offset(part.dx, 0, part.dz);
                 level.sendBlockUpdated(at, level.getBlockState(at), level.getBlockState(at), Block.UPDATE_ALL);
@@ -126,6 +163,8 @@ public class GreatKettleBlockEntity extends BlockEntity {
         output.putInt("doses", doses);
         output.store("ingredient", ItemStack.OPTIONAL_CODEC, ingredient);
         output.putInt("brew_left", brewLeft);
+        output.putInt("brew_total", brewTotal);
+        output.putInt("result_color", resultColor);
     }
 
     @Override
