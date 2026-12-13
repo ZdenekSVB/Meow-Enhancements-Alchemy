@@ -1,5 +1,9 @@
 # Vydání Alchemy
 
+**0.5.0** (alfa) pro Minecraft 26.4 na Fabricu bylo nahráno 13. prosince 2026. S modem Farmer's Delight vaří velký kotel jídla jejich hrnce, jednu sadu surovin na každou porci, až 9 porcí najednou; Farmer's Delight je volitelná závislost. Otisk JAR na Modrinthu odpovídá místnímu souboru. [Stáhnout JAR 0.5.0](https://cdn.modrinth.com/data/HRNQB21C/versions/pPVrzcnV/meow-alchemy-0.5.0%2B26.4.jar) · [JAR v archivu](meow-alchemy-0.5.0+26.4.jar) · [CHANGELOG](../CHANGELOG.md) · [Funkce](../Dokumentace/funkce.md)
+
+Modrinth: verze `pPVrzcnV`, závislosti jako 0.4.0 a navíc volitelně Farmer's Delight Refabricated (`7vxePowz`).
+
 **0.4.0** (alfa) pro Minecraft 26.4 na Fabricu bylo nahráno 13. prosince 2026. Přidává nastavení (Cloth Config přibalený, Mod Menu, tlačítko v Možnostech, hratelnost ze serveru), tagy `c:` v receptech, plánky v truhlách modů se stavbami, náhled pouzdra pro Shulker Box Tooltip, body kurzoru pro Controlify a Alt + kolečko nad pouzdrem před Item Scrollerem. Otisk JAR na Modrinthu odpovídá místnímu souboru. [Stáhnout JAR 0.4.0](https://cdn.modrinth.com/data/HRNQB21C/versions/ieymgZs5/meow-alchemy-0.4.0%2B26.4.jar) · [JAR v archivu](meow-alchemy-0.4.0+26.4.jar) · [CHANGELOG](../CHANGELOG.md) · [Funkce](../Dokumentace/funkce.md)
 
 Modrinth: verze `ieymgZs5`, přibalený Cloth Config (`9s6osm5g`), volitelné závislosti Mod Menu (`mOgUt4GM`), JEI (`u6dRKJwZ`), Jade (`nvQzSEkH`), WTHIT (`6AQIaxuO`), Shulker Box Tooltip (`2M01OLQq`), Controlify (`DOUdJVEm`).
