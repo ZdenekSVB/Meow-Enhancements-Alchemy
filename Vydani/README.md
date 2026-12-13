@@ -1,5 +1,9 @@
 # Vydání Alchemy
 
+**0.3.0** (alfa) pro Minecraft 26.4 na Fabricu bylo nahráno 13. prosince 2026. Velký kotel ukáže, co vaří (přísada na hladině, barevné bublinky, jiskry, kouř bez ohně), přísady čekají na řadu a nepoužitelné kotel vyhodí, kniha receptů si pamatuje místo a mod má volitelný plugin pro JEI (JEI jako volitelná závislost). Otisk JAR na Modrinthu odpovídá místnímu souboru. [Stáhnout JAR 0.3.0](https://cdn.modrinth.com/data/HRNQB21C/versions/4NW770LD/meow-alchemy-0.3.0%2B26.4.jar) · [JAR v archivu](meow-alchemy-0.3.0+26.4.jar) · [CHANGELOG](../CHANGELOG.md)
+
+Modrinth: verze `4NW770LD`, volitelná závislost JEI (`u6dRKJwZ`).
+
 **0.2.1** (alfa) pro Minecraft 26.4 na Fabricu bylo nahráno 12. prosince 2026. Jen převod na 26.4 (Fabric API 0.169.3+26.4), hratelnost se nemění. Pro 26.3 zůstává 0.2.0. Otisk JAR na Modrinthu odpovídá místnímu souboru. [Stáhnout JAR 0.2.1](https://cdn.modrinth.com/data/HRNQB21C/versions/TvB6BcIt/meow-alchemy-0.2.1%2B26.4.jar) · [JAR v archivu](meow-alchemy-0.2.1+26.4.jar) · [CHANGELOG](../CHANGELOG.md)
 
 Modrinth: verze `TvB6BcIt`.

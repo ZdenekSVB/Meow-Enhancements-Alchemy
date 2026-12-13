@@ -1,5 +1,12 @@
 # Změny – Meow Enhancements Alchemy
 
+## 0.3.0 · Velký kotel ukáže, co vaří, a JEI
+
+- Velký kotel ukáže, co se v něm děje: přísada plave na hladině a s vařením se zmenšuje, bublinky mají barvu toho, co vznikne, a po dovaření vyletí jiskry. Když oheň nehoří, stoupá místo bublinek kouř.
+- Přísada hozená do kotle, který ještě vaří, počká na hladině a přidá se sama po dovaření. Co nic neuvaří (nebo když je kotel prázdný), kotel vyhodí ven a nad lištou napíše proč.
+- Kniha receptů se otevře tam, kde jsi ji zavřel: na stejné záložce, stránce a posunu (do vypnutí hry).
+- Podpora JEI (volitelná): recepty modu jsou vidět v kategorii vaření, nová kategorie Plánky stojanu ukazuje lektvary III s plánkem Silnější a míchání, mohutné výpary jsou ve vaření a předměty modu mají v JEI popis z knihy. JEI se nepřekrývá se záložkami a poznámkou stojanu, pouzdra a kadidelnice.
+
 ## 0.2.1 · Minecraft 26.4
 
 - Mod běží na Minecraftu 26.4 (Fabric API 0.169.3+26.4). Pro 26.3 zůstává verze 0.2.0.

@@ -51,7 +51,7 @@ The notebook counts the bottles you take out of the stand. Brew a potion often e
 - **Potion Pouch** — leather holds 4 potions, iron 6, gold 9. Sneak + right-click drinks the selected one, Alt + scroll selects. The Self-Drinking plan makes it drink for you at low health or in battle and adds key sets.
 - **Flask** — 3 doses of one drinkable potion, brewed whole in the stand.
 - **Potion Cauldron** — pour a potion into an empty cauldron. Dip arrows to tip them, dip a weapon to coat it, or stand in it to take its effects.
-- **Great Kettle** — place 4 empty cauldrons in a 2×2 square on 4 campfires and they merge into one great kettle over one fire. It holds 9 doses; throw an ingredient in and it brews all of them at once. A shovel puts the fire out and flint and steel lights it.
+- **Great Kettle** — place 4 empty cauldrons in a 2×2 square on 4 campfires and they merge into one great kettle over one fire. It holds 9 doses; throw an ingredient in and it brews all of them at once. The ingredient floats on the surface while it brews and the bubbles take the colour of the result. Throw the next ingredient in early and it waits its turn; anything that brews nothing is tossed back out. A shovel puts the fire out and flint and steel lights it.
 - **Coated weapons** — click a potion onto a sword, axe, spear, mace or trident. Each hit passes a little of the potion to the target. Water or milk washes the coating off.
 - **Censer** — a blackstone urn that spreads a potion around it: a column of smoke, splashes or a steady cloud. It burns blaze powder and stops on a redstone signal.
 
@@ -60,6 +60,8 @@ All of it is in the **Meow – Alchemy** creative tab.
 ## Compatibility
 
 Works alongside the other Meow Enhancements mods without requiring them.
+
+**JEI** (optional): the mod's brews show in JEI's brewing category, a Stand Plans category shows Potency and Mixing, potent lingering potions are listed, and the mod's items have information pages.
 
 This is an early alpha: please report anything that misbehaves.
 
