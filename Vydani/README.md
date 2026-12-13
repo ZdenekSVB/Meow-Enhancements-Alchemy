@@ -1,5 +1,9 @@
 # Vydání Alchemy
 
+**0.4.0** (alfa) pro Minecraft 26.4 na Fabricu bylo nahráno 13. prosince 2026. Přidává nastavení (Cloth Config přibalený, Mod Menu, tlačítko v Možnostech, hratelnost ze serveru), tagy `c:` v receptech, plánky v truhlách modů se stavbami, náhled pouzdra pro Shulker Box Tooltip, body kurzoru pro Controlify a Alt + kolečko nad pouzdrem před Item Scrollerem. Otisk JAR na Modrinthu odpovídá místnímu souboru. [Stáhnout JAR 0.4.0](https://cdn.modrinth.com/data/HRNQB21C/versions/ieymgZs5/meow-alchemy-0.4.0%2B26.4.jar) · [JAR v archivu](meow-alchemy-0.4.0+26.4.jar) · [CHANGELOG](../CHANGELOG.md) · [Funkce](../Dokumentace/funkce.md)
+
+Modrinth: verze `ieymgZs5`, přibalený Cloth Config (`9s6osm5g`), volitelné závislosti Mod Menu (`mOgUt4GM`), JEI (`u6dRKJwZ`), Jade (`nvQzSEkH`), WTHIT (`6AQIaxuO`), Shulker Box Tooltip (`2M01OLQq`), Controlify (`DOUdJVEm`).
+
 **0.3.1** (alfa) pro Minecraft 26.4 na Fabricu bylo nahráno 13. prosince 2026. Přidává řádky pro Jade a WTHIT (velký kotel, kotlík s lektvarem, kadidelnice, proměněný tvor) a popisy 7 vlastních účinků, které JEI ukáže u lahví a šípů. Jade a WTHIT jsou volitelné závislosti. Otisk JAR na Modrinthu odpovídá místnímu souboru. [Stáhnout JAR 0.3.1](https://cdn.modrinth.com/data/HRNQB21C/versions/EXo4tRl8/meow-alchemy-0.3.1%2B26.4.jar) · [JAR v archivu](meow-alchemy-0.3.1+26.4.jar) · [CHANGELOG](../CHANGELOG.md) · [Funkce](../Dokumentace/funkce.md)
 
 Modrinth: verze `EXo4tRl8`, volitelné závislosti JEI (`u6dRKJwZ`), Jade (`nvQzSEkH`), WTHIT (`6AQIaxuO`).
