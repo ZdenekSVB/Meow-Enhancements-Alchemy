@@ -42,6 +42,7 @@ public final class AlchemyClientTest implements FabricClientGameTest {
             context.waitFor(client -> client.player != null && client.level != null);
             context.runOnClient(client -> client.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN));
             world.getConnection().waitForChunksRender();
+            if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jei")) JeiCheck.run(context);
             book(context, world);
             censer(context, world);
             stand(context, world);
@@ -90,6 +91,16 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         context.takeScreenshot("book-kettle");
         click(context, 8 + 40, 27 + 5 * 18 + 9);
         context.takeScreenshot("book-plans");
+        context.setScreen(() -> null);
+        context.waitTicks(2);
+        // Opened again, the book is where it was left: the Equipment tab on its sixth entry ("Info Z-A").
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND);
+        });
+        context.waitForScreen(AlchemyBookScreen.class);
+        context.waitTicks(5);
+        context.takeScreenshot("book-reopened");
         context.setScreen(() -> null);
     }
 
@@ -276,6 +287,24 @@ public final class AlchemyClientTest implements FabricClientGameTest {
             if (lvl != 5) throw new AssertionError("The client shows level " + lvl);
         });
         context.takeScreenshot("kettle-five-doses");
+        // "Info I-B": redstone thrown in floats on the surface while it brews, the bubbles in the colour of the result.
+        world.getServer().runOnServer(server -> {
+            var level = server.getPlayerList().getPlayers().getFirst().level();
+            var item = new net.minecraft.world.entity.item.ItemEntity(level, nw[0].getX() + 1, nw[0].getY() + 1.2, nw[0].getZ() + 1, new ItemStack(Items.REDSTONE));
+            item.setDeltaMovement(0, 0, 0);
+            level.addFreshEntity(item);
+        });
+        context.waitTicks(40);
+        context.runOnClient(client -> {
+            var kettle = (dev.meow.alchemy.cauldron.GreatKettleBlockEntity) client.level.getBlockEntity(nw[0]);
+            if (kettle == null || !kettle.brewing() || !kettle.ingredient().is(Items.REDSTONE)) throw new AssertionError("The client does not see the brew");
+        });
+        context.takeScreenshot("kettle-brewing");
+        // The fire put out: the brew waits and smoke rises instead of bubbles.
+        world.getServer().runOnServer(server -> dev.meow.alchemy.cauldron.GreatKettle.setLit(
+            server.getPlayerList().getPlayers().getFirst().level(), nw[0].below(), false));
+        context.waitTicks(40);
+        context.takeScreenshot("kettle-fire-out");
     }
 
     /** The "Meow – Alchemy" tab opens and holds the mod's items and its potions, the animal ones included. */

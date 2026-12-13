@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
  * left (locked until the Self-drinking plan), the bottles in sockets with small marks of their modes, the open
  * mode's settings beside them and what it drinks on the note. In a mode tab a click on a bottle marks it.
  */
-public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
+public final class PouchScreen extends AbstractContainerScreen<PouchMenu> implements dev.meow.alchemy.client.gui.ExtraAreas {
     private static final int RESCUE_COLOR = 0xFFD03030, BATTLE_COLOR = 0xFFE08020;
     private static final int[] SET_COLORS = {0xFF3A6ED8, 0xFF3AA83A, 0xFFA050D0};
     private static final int BOTTLES = -1;
@@ -266,6 +266,18 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> {
         else PouchKeys.set(capturing, event);
         capturing = -1;
         return true;
+    }
+
+    @Override
+    public java.util.List<net.minecraft.client.renderer.Rect2i> extraAreas() {
+        var areas = new java.util.ArrayList<net.minecraft.client.renderer.Rect2i>();
+        if (tabCount() > 0) {
+            int tabW = dev.meow.alchemy.client.gui.StoneGui.tabWidth(leftPos) + 3, y = dev.meow.alchemy.client.gui.StoneGui.tabY(topPos, 0);
+            areas.add(new net.minecraft.client.renderer.Rect2i(leftPos - tabW, y, tabW,
+                dev.meow.alchemy.client.gui.StoneGui.tabY(topPos, tabCount() - 1) + dev.meow.alchemy.client.gui.StoneGui.TAB_H - y));
+        }
+        areas.add(new net.minecraft.client.renderer.Rect2i(leftPos + NOTE_X, topPos + NOTE_Y, NOTE_W, 100));
+        return areas;
     }
 
     @Override

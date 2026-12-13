@@ -12,6 +12,9 @@
     ],
     "client": [
       "dev.meow.alchemy.client.MeowAlchemyClient"
+    ],
+    "jei_mod_plugin": [
+      "dev.meow.alchemy.client.compat.jei.AlchemyJeiPlugin"
     ]
   },
   "depends": {
@@ -21,7 +24,8 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "meow_genetics": "*"
+    "meow_genetics": "*",
+    "jei": "*"
   },
   "mixins": [
     "meow_alchemy.mixins.json",

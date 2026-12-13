@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
  * The censer built like the Fletching Table ("GUI V-D L-A"): bottles and fuel on the board, range and targets
  * beside them, and on the note what it does now: smoking, stopped or what it waits for.
  */
-public final class CenserScreen extends AbstractContainerScreen<CenserMenu> {
+public final class CenserScreen extends AbstractContainerScreen<CenserMenu> implements dev.meow.alchemy.client.gui.ExtraAreas {
     private static final int SET_X = 86, RANGE_Y = 28, RANGE_W = 24, TARGETS_Y = 58, TARGETS_W = 76, BUTTON_H = 12;
     /** Made on first use: item components are not bound yet when client classes load. */
     private static ItemStack fuel;
@@ -132,6 +132,11 @@ public final class CenserScreen extends AbstractContainerScreen<CenserMenu> {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public java.util.List<net.minecraft.client.renderer.Rect2i> extraAreas() {
+        return java.util.List.of(new net.minecraft.client.renderer.Rect2i(leftPos + NOTE_X, topPos + NOTE_Y, NOTE_W, 44));
     }
 
     @Override

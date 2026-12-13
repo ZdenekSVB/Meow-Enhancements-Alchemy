@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
  * left, Storage and Chain locked behind a padlock until their plan is put in, the three passive plans in sockets
  * beside the stand, and a note on the right with the result of the next round or the Chain's route.
  */
-public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu> {
+public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu> implements dev.meow.alchemy.client.gui.ExtraAreas {
     private static final int TABS = 3;
     /** Chain page parts, relative to the window. */
     private static final int GRID_X = 45, GRID_Y = 23, CELL = 20, COLUMNS = 4, ROWS = 3;
@@ -402,6 +402,14 @@ public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu
             return true;
         }
         return super.mouseScrolled(x, y, scrollX, scrollY);
+    }
+
+    @Override
+    public java.util.List<net.minecraft.client.renderer.Rect2i> extraAreas() {
+        int tabW = StoneGui.tabWidth(leftPos) + 3;
+        return java.util.List.of(
+            new net.minecraft.client.renderer.Rect2i(leftPos - tabW, StoneGui.tabY(topPos, 0), tabW, StoneGui.tabY(topPos, TABS - 1) + StoneGui.TAB_H - StoneGui.tabY(topPos, 0)),
+            new net.minecraft.client.renderer.Rect2i(leftPos + NOTE_X, topPos + NOTE_Y, NOTE_W, 110));
     }
 
     @Override
