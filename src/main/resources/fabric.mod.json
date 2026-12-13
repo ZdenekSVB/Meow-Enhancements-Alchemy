@@ -18,19 +18,32 @@
     ],
     "jade": [
       "dev.meow.alchemy.client.compat.JadePlugin"
+    ],
+    "modmenu": [
+      "dev.meow.alchemy.client.settings.AlchemyModMenu"
+    ],
+    "shulkerboxtooltip": [
+      "dev.meow.alchemy.compat.ShulkerBoxTooltipPlugin"
+    ],
+    "controlify": [
+      "dev.meow.alchemy.client.compat.ControlifyPlugin"
     ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "26.4",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "cloth-config": "*"
   },
   "suggests": {
     "meow_genetics": "*",
     "jei": "*",
     "jade": "*",
-    "wthit": "*"
+    "wthit": "*",
+    "modmenu": "*",
+    "shulkerboxtooltip": "*",
+    "controlify": "*"
   },
   "mixins": [
     "meow_alchemy.mixins.json",

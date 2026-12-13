@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
  * The censer built like the Fletching Table ("GUI V-D L-A"): bottles and fuel on the board, range and targets
  * beside them, and on the note what it does now: smoking, stopped or what it waits for.
  */
-public final class CenserScreen extends AbstractContainerScreen<CenserMenu> implements dev.meow.alchemy.client.gui.ExtraAreas {
+public final class CenserScreen extends AbstractContainerScreen<CenserMenu> implements dev.meow.alchemy.client.gui.ExtraAreas, dev.meow.alchemy.client.gui.SnapPoints {
     private static final int SET_X = 86, RANGE_Y = 28, RANGE_W = 24, TARGETS_Y = 58, TARGETS_W = 76, BUTTON_H = 12;
     /** Made on first use: item components are not bound yet when client classes load. */
     private static ItemStack fuel;
@@ -65,7 +65,7 @@ public final class CenserScreen extends AbstractContainerScreen<CenserMenu> impl
         int barW = 2 * CenserMenu.BOTTLE_STEP + 16;
         bar(g, x + CenserMenu.BOTTLE_X, y + CenserMenu.BOTTLE_Y + 19, barW, 3,
             menu.bottle() / (float) Censer.BOTTLE_TICKS[range()], AMETHYST);
-        bar(g, x + CenserMenu.FUEL_X + 20, y + CenserMenu.FUEL_Y, 3, 16, menu.fuel() / (float) Censer.FUEL_TICKS, 0xFFE0962E);
+        bar(g, x + CenserMenu.FUEL_X + 20, y + CenserMenu.FUEL_Y, 3, 16, menu.fuel() / (float) Censer.fuelTicks(), 0xFFE0962E);
 
         small(g, font, Component.translatable("gui.meow_alchemy.censer.range"), x + SET_X, y + RANGE_Y - 9, INK);
         for (int i = 0; i < Censer.RANGES.length; i++) {
@@ -144,5 +144,14 @@ public final class CenserScreen extends AbstractContainerScreen<CenserMenu> impl
         int xo = leftPos, yo = topPos;
         if (inside(mx, my, xo + NOTE_X, yo + NOTE_Y, NOTE_W, 44)) return false;
         return super.hasClickedOutside(mx, my);
+    }
+
+    @Override
+    public java.util.List<int[]> snapPoints() {
+        var points = new java.util.ArrayList<int[]>();
+        for (int i = 0; i < Censer.RANGES.length; i++)
+            points.add(new int[] {leftPos + SET_X + i * (RANGE_W + 2) + RANGE_W / 2, topPos + RANGE_Y + BUTTON_H / 2});
+        points.add(new int[] {leftPos + SET_X + TARGETS_W / 2, topPos + TARGETS_Y + BUTTON_H / 2});
+        return points;
     }
 }

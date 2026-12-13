@@ -120,7 +120,7 @@ public class GreatKettleBlock extends Block implements EntityBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int fill = state.getValue(LEVEL);
-        if (fill == 0) return;
+        if (fill == 0 || !dev.meow.alchemy.AlchemyConfig.local().client.kettleParticles) return;
         double y = pos.getY() + (2 * fill - 4) / 16.0;
         if (state.getValue(BREWING)) {
             var kettle = GreatKettle.kettle(level, pos);

@@ -2,10 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": "minecraft:glowstone_dust",
+    "D": "#c:dusts/glowstone",
     "P": "minecraft:paper",
     "G": "minecraft:glowstone",
-    "A": "minecraft:amethyst_shard"
+    "A": "#c:gems/amethyst"
   },
   "pattern": [
     "DDD",

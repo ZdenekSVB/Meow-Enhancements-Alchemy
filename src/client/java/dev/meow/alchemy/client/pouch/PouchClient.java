@@ -40,6 +40,15 @@ public final class PouchClient {
 
     private PouchClient() {}
 
+    /** The inventory slot of the pouch that Alt + scroll over this slot picks from, or -1 (a pouch, or a bottle of an open pouch). */
+    public static int scrollTarget(net.minecraft.world.entity.player.Inventory inventory, net.minecraft.world.inventory.Slot slot) {
+        if (slot == null || !slot.isActive()) return net.minecraft.world.entity.player.Inventory.NOT_FOUND_INDEX;
+        if (inventory.player.containerMenu instanceof PouchMenu menu && slot.index < menu.bottleSlots())
+            return menu.inventorySlot();
+        if (slot.container != inventory || !PotionPouch.isPouch(slot.getItem())) return net.minecraft.world.entity.player.Inventory.NOT_FOUND_INDEX;
+        return slot.getContainerSlot();
+    }
+
     public static void init() {
         PouchKeys.load();
         dev.meow.alchemy.client.MeowAlchemyClient.registerScreen(PouchMenu.TYPE, PouchScreen::new);
@@ -97,6 +106,7 @@ public final class PouchClient {
     }
 
     private static void hud(GuiGraphicsExtractor g) {
+        if (!dev.meow.alchemy.AlchemyConfig.local().client.pouchRow) return;
         var client = Minecraft.getInstance();
         if (client.player == null || client.gui.screen() != null) return;
         int center = g.guiWidth() / 2;

@@ -65,6 +65,12 @@ Works alongside the other Meow Enhancements mods without requiring them.
 
 **Jade / WTHIT** (optional): look at the great kettle to see its potion, doses and the brew's time left; at a potion cauldron or the censer to see its potion and effects; at a transformed animal or player to see its form.
 
+**Settings**: brewing times of the great kettle, brews needed for the Chain, coating, censer fuel, potion cauldron time and whether transformations affect players. Open them from Mod Menu or the "Alchemy…" button in Options; on a server, the server's gameplay values apply. Cloth Config is bundled.
+
+**Shulker Box Tooltip** (optional): a potion pouch previews its bottles. **Controlify** (optional): a gamepad cursor stops on the stand's tabs and plan sockets, the censer and pouch buttons and the book's rows. **Item Scroller** and similar mods: Alt + wheel over a pouch still picks a bottle and moves nothing.
+
+**Structure mods** (optional): Dungeons and Taverns, Moog's End/Voyager/Soaring Structures, Formations, Villages and Pillages and Towers of the Wild chests may hold a stand plan that fits the room, from a witch's brewing room to a library. Recipes accept `c:` tags, so ingredients from other mods work too.
+
 This is an early alpha: please report anything that misbehaves.
 
 **Minecraft Java 26.4 · Fabric · Requires Fabric API on client and server.** English and Czech included.

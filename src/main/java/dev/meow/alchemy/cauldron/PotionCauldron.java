@@ -174,7 +174,7 @@ public final class PotionCauldron {
                 }
             }
         }
-        if (cauldron.countBathTick(level.getGameTime()) >= BATH_TICKS_PER_LEVEL) {
+        if (cauldron.countBathTick(level.getGameTime()) >= 20 * dev.meow.alchemy.AlchemyConfig.gameplay().bathSecondsPerLevel) {
             cauldron.resetBath();
             LayeredCauldronBlock.lowerFillLevel(state, level, pos);
         }

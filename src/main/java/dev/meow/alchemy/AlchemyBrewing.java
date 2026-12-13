@@ -104,7 +104,7 @@ public final class AlchemyBrewing {
     }
 
     private static boolean mixes(StandUpgrades upgrades, ItemStack ingredient, int bottle, ItemStack potion) {
-        return upgrades.has(StandPlan.MIX) && ingredient.is(Items.SLIME_BALL) && isMixable(potion)
+        return upgrades.has(StandPlan.MIX) && ingredient.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.SLIME_BALLS) && isMixable(potion)
             && !upgrades.addition(bottle).isEmpty();
     }
 

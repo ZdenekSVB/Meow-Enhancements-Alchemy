@@ -248,6 +248,57 @@ public final class AlchemyClientTest implements FabricClientGameTest {
         context.takeScreenshot("pouch-rescue");
         // Closed as Esc would, so the server closes the pouch too and does not shut a later screen.
         context.runOnClient(client -> client.player.closeContainer());
+        context.waitFor(client -> client.gui.screen() == null);
+        pouchScroll(context, world);
+    }
+
+    /**
+     * Alt + wheel over the pouch in the inventory picks the next bottle and moves nothing, also beside inventory mods
+     * that take the wheel to move items (Item Scroller with -PwithMods).
+     */
+    private static void pouchScroll(ClientGameTestContext context, TestSingleplayerContext world) {
+        // The survival inventory: in creative, E opens the creative inventory instead.
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
+        context.waitFor(client -> client.gameMode.getPlayerMode() == net.minecraft.world.level.GameType.SURVIVAL);
+        context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_E);
+        context.waitForScreen(net.minecraft.client.gui.screens.inventory.InventoryScreen.class);
+        int before = context.computeOnClient(client -> dev.meow.alchemy.pouch.PotionPouch.selected(client.player.getMainHandItem()));
+        var cursor = context.computeOnClient(client -> {
+            try {
+                var screen = client.gui.screen();
+                var left = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("leftPos");
+                var top = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("topPos");
+                left.setAccessible(true);
+                top.setAccessible(true);
+                var slot = client.player.inventoryMenu.getSlot(36 + client.player.getInventory().getSelectedSlot());
+                double scale = client.getWindow().getGuiScale();
+                return new double[] {(left.getInt(screen) + slot.x + 8) * scale, (top.getInt(screen) + slot.y + 8) * scale};
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        });
+        context.getInput().setCursorPos(cursor[0], cursor[1]);
+        context.waitTicks(4);
+        int alt = com.mojang.blaze3d.platform.InputConstants.KEY_LALT;
+        context.getInput().holdKey(alt);
+        try {
+            context.getInput().scroll(-1);
+        } finally {
+            context.getInput().releaseKey(alt);
+        }
+        context.waitFor(client -> dev.meow.alchemy.pouch.PotionPouch.selected(client.player.getMainHandItem()) != before);
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            var pouch = client.player.getMainHandItem();
+            long bottles = dev.meow.alchemy.pouch.PotionPouch.contents(pouch).stream().filter(stack -> !stack.isEmpty()).count();
+            if (!dev.meow.alchemy.pouch.PotionPouch.isPouch(pouch) || bottles != 6 || !client.player.containerMenu.getCarried().isEmpty())
+                throw new AssertionError("Alt + wheel must only pick a bottle, the pouch holds " + bottles);
+            System.out.println("[Pouch] Alt + wheel in the inventory picked bottle " + dev.meow.alchemy.pouch.PotionPouch.selected(pouch));
+        });
+        context.runOnClient(client -> client.player.closeContainer());
+        context.waitFor(client -> client.gui.screen() == null);
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+        context.waitFor(client -> client.gameMode.getPlayerMode() == net.minecraft.world.level.GameType.CREATIVE);
     }
 
     /** The great kettle merges by itself when the last cauldron is placed; empty, then with 5 doses. */

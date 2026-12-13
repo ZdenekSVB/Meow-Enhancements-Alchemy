@@ -43,7 +43,10 @@ import net.minecraft.world.item.alchemy.Potions;
 public final class WeaponCoating {
     public static final int CLICK_HITS = 8, DIP_HITS = 16, MAX_HITS = 16;
     /** Ticks of each effect one hit adds. */
+    /** Default; the time in force comes from {@link #ticksPerHit()}. */
     public static final int TICKS_PER_HIT = 60;
+
+    public static int ticksPerHit() { return 20 * dev.meow.alchemy.AlchemyConfig.gameplay().coatingSecondsPerHit; }
 
     public record Coating(PotionContents potion, int hits) {
         public static final Codec<Coating> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -162,7 +165,7 @@ public final class WeaponCoating {
             int left = has != null && has.getAmplifier() == effect.getAmplifier() ? has.getDuration() : 0;
             if (effect.isInfiniteDuration()) left = 0;
             int full = effect.isInfiniteDuration() ? Integer.MAX_VALUE : effect.getDuration();
-            int duration = Math.min(full, left + TICKS_PER_HIT);
+            int duration = Math.min(full, left + ticksPerHit());
             if (duration <= left) continue;
             target.addEffect(new MobEffectInstance(type, duration, effect.getAmplifier(), effect.isAmbient(), effect.isVisible()), attacker);
         }

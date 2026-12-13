@@ -18,6 +18,7 @@ public final class MeowAlchemy implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        AlchemyConfig.init();
         AlchemyPotions.init();
         dev.meow.alchemy.animal.AnimalPotions.init();
         StandPlan.register();
@@ -33,6 +34,7 @@ public final class MeowAlchemy implements ModInitializer {
         dev.meow.alchemy.vapors.PotentVapors.init();
         dev.meow.alchemy.censer.Censer.init();
         AlchemyCreativeTab.init();
+        dev.meow.alchemy.compat.StructureLoot.init();
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> {
             for (var plan : StandPlan.values()) entries.accept(plan.item());
             entries.accept(PotionPouch.PLAN);

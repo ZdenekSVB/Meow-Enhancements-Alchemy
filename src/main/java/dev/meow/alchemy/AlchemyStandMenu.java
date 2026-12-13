@@ -114,7 +114,7 @@ public class AlchemyStandMenu extends BrewingStandMenu {
         replace(INGREDIENT, new Slot(stand, INGREDIENT, INGREDIENT_X, INGREDIENT_Y, Slot.Section.INPUT) {
             @Override public boolean isActive() { return brewing(); }
             @Override public boolean mayPlace(ItemStack stack) {
-                return reagents.test(stack) || stack.is(Items.SLIME_BALL) && has(StandPlan.MIX);
+                return reagents.test(stack) || stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.SLIME_BALLS) && has(StandPlan.MIX);
             }
         });
         replace(4, new Slot(stand, 4, FUEL_X, FUEL_Y, Slot.Section.FUEL) {
@@ -223,7 +223,7 @@ public class AlchemyStandMenu extends BrewingStandMenu {
             var bottle = stand.getItem(i);
             if (bottle.isEmpty()) continue;
             ItemStack result;
-            if (ingredient.is(Items.SLIME_BALL) && serverUpgrades.has(StandPlan.MIX) && !serverUpgrades.addition(i).isEmpty())
+            if (ingredient.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.SLIME_BALLS) && serverUpgrades.has(StandPlan.MIX) && !serverUpgrades.addition(i).isEmpty())
                 result = AlchemyBrewing.mix(bottle, serverUpgrades.addition(i));
             else if (dev.meow.alchemy.flask.AlchemyFlask.isFlask(bottle)) result = AlchemyBrewing.flaskResult(level, serverUpgrades, bottle, ingredient);
             else result = AlchemyBrewing.result(level, serverUpgrades, bottle, ingredient);
@@ -303,7 +303,7 @@ public class AlchemyStandMenu extends BrewingStandMenu {
     }
 
     public boolean canPour(int bottle) {
-        return has(StandPlan.MIX) && stand.getItem(INGREDIENT).is(Items.SLIME_BALL)
+        return has(StandPlan.MIX) && stand.getItem(INGREDIENT).is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.SLIME_BALLS)
             && AlchemyBrewing.isMixable(getCarried()) && AlchemyBrewing.isMixable(stand.getItem(bottle))
             && addition(bottle).isEmpty();
     }
@@ -319,7 +319,7 @@ public class AlchemyStandMenu extends BrewingStandMenu {
                 if (serverUpgrades != null && install(plan, stack)) slots.get(slotIndex).setChanged();
                 return ItemStack.EMPTY;
             }
-            if (stack.is(Items.SLIME_BALL) && has(StandPlan.MIX)) return moveTo(slotIndex, INGREDIENT, INGREDIENT + 1, false);
+            if (stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.SLIME_BALLS) && has(StandPlan.MIX)) return moveTo(slotIndex, INGREDIENT, INGREDIENT + 1, false);
             if (stack.is(AlchemyNotebook.ITEM) && has(StandPlan.CHAIN)) return moveTo(slotIndex, NOTEBOOK, NOTEBOOK + 1, false);
         }
         return super.quickMoveStack(player, slotIndex);

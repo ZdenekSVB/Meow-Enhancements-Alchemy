@@ -117,6 +117,9 @@ public final class Censer {
 
     public static boolean isFuel(ItemStack stack) { return stack.is(Items.BLAZE_POWDER); }
 
+    /** How long one blaze powder burns (default {@link #FUEL_TICKS}). */
+    public static int fuelTicks() { return 1200 * dev.meow.alchemy.AlchemyConfig.gameplay().censerFuelMinutes; }
+
     /** Whether the effect is for this entity: "by potion" gives good effects to players and tamed animals, bad ones to monsters, animal potions to animals. */
     public static boolean targets(MobEffectInstance effect, LivingEntity target, int mode) {
         if (mode == TARGETS_EVERYONE) return true;

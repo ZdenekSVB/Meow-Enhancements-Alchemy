@@ -17,6 +17,7 @@
       "dev.meow.alchemy.BookTest",
       "dev.meow.alchemy.VaporsTest",
       "dev.meow.alchemy.CenserTest",
+      "dev.meow.alchemy.CompatTest",
       "dev.meow.alchemy.AnimalPotionsTest"
     ],
     "fabric-client-gametest": [

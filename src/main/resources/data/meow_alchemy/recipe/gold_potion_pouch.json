@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "base": "meow_alchemy:iron_potion_pouch",
-  "addition": "minecraft:gold_ingot",
+  "addition": "#c:ingots/gold",
   "result": {
     "id": "meow_alchemy:gold_potion_pouch"
   }

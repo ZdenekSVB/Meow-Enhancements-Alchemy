@@ -47,10 +47,12 @@ public final class AnimalPotionsTest {
         var level = test.getLevel();
         var longer = new BrewingInput(PotionContents.createItemStack(Items.POTION, potion("hen_form")), new ItemStack(Items.REDSTONE));
         test.assertTrue(level.getServer().getRecipeManager().getRecipeFor(RecipeType.BREWING, longer, level).isPresent(), "Hen Form lasts longer with redstone");
-        // Without Animal Genetics there is no Sex Change: no potion, no recipe with chorus fruit.
-        test.assertTrue(BuiltInRegistries.POTION.get(MeowAlchemy.id("sex_change")).isEmpty(), "No Sex Change without Animal Genetics");
+        // Sex Change exists only with Animal Genetics (-PwithMods loads it): potion and chorus fruit recipe come and go together.
+        boolean genetics = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("meow_genetics");
+        test.assertTrue(BuiltInRegistries.POTION.get(MeowAlchemy.id("sex_change")).isPresent() == genetics, "Sex Change only with Animal Genetics");
         var chorus = new BrewingInput(PotionContents.createItemStack(Items.POTION, Potions.AWKWARD), new ItemStack(Items.CHORUS_FRUIT));
-        test.assertTrue(level.getServer().getRecipeManager().getRecipeFor(RecipeType.BREWING, chorus, level).isEmpty(), "Chorus fruit brews nothing");
+        test.assertTrue(level.getServer().getRecipeManager().getRecipeFor(RecipeType.BREWING, chorus, level).isPresent() == genetics,
+            "Chorus fruit brews Sex Change only with Animal Genetics");
         test.succeed();
     }
 

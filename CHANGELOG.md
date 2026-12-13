@@ -1,5 +1,14 @@
 # Změny – Meow Enhancements Alchemy
 
+## 0.4.0 · Nastavení a další mody
+
+- Nastavení: čas vaření ve velkém kotli, kolikrát uvařit lektvar pro Řetěz, délka účinku potřené zbraně, jak dlouho hoří ohnivý prach v kadidelnici a vydrží úroveň kotlíku s lektvarem, jestli proměny působí na hráče, bublinky nad kotlem a řada lahví nad lištou. Otevře se z Mod Menu nebo tlačítkem „Alchymie…“ v Možnostech. Na serveru platí hodnoty serveru. Cloth Config je v modu přibalený.
+- Recepty berou tagy `c:` (provázek, kůže, sliz, ingoty, prach, ametyst, ohnivá tyč, sklo), takže projdou i stejné věci z jiných modů. Baňka je v `c:drinks/magic`.
+- S Shulker Box Tooltip ukáže pouzdro v náhledu své lahve.
+- Alt + kolečko nad pouzdrem v inventáři vybere lahev dřív, než kolečko dostane Item Scroller nebo podobný mod, takže se nic nepřesune.
+- S Controlify se kurzor gamepadu zastaví na záložkách a jamkách stojanu, tlačítkách kadidelnice a pouzdra a na řádcích knihy.
+- V truhlách Dungeons and Taverns, Moog's End/Voyager/Soaring Structures, Formations, Villages and Pillages a Towers of the Wild může být plánek stojanu podle místnosti (25 %). Funguje i s Lootrem.
+
 ## 0.3.1 · Jade, WTHIT a popisy účinků
 
 - S modem Jade nebo WTHIT ukáže pohled na velký kotel, jaký lektvar a kolik dávek v něm je, co se vaří a jak dlouho ještě, nebo že oheň nehoří. U kotlíku s lektvarem ukáže lektvar, úroveň a účinky, u kadidelnice, jestli kouří, její dosah a účinky. Pod proměněným zvířetem nebo hráčem je, v co je proměněný.

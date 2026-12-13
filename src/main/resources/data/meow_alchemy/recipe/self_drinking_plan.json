@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "R": "minecraft:redstone",
+    "R": "#c:dusts/redstone",
     "C": "minecraft:clock",
     "P": "minecraft:paper",
     "B": "minecraft:glass_bottle"

@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
  * left, Storage and Chain locked behind a padlock until their plan is put in, the three passive plans in sockets
  * beside the stand, and a note on the right with the result of the next round or the Chain's route.
  */
-public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu> implements dev.meow.alchemy.client.gui.ExtraAreas {
+public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu> implements dev.meow.alchemy.client.gui.ExtraAreas, dev.meow.alchemy.client.gui.SnapPoints {
     private static final int TABS = 3;
     /** Chain page parts, relative to the window. */
     private static final int GRID_X = 45, GRID_Y = 23, CELL = 20, COLUMNS = 4, ROWS = 3;
@@ -422,5 +422,26 @@ public class AlchemyStandScreen extends AbstractContainerScreen<AlchemyStandMenu
 
     private static Component hint(Component text) {
         return text.copy().withStyle(ChatFormatting.GRAY);
+    }
+
+    @Override
+    public List<int[]> snapPoints() {
+        var points = new java.util.ArrayList<int[]>();
+        dev.meow.alchemy.client.gui.SnapPoints.tabs(points, leftPos, topPos, TABS);
+        if (locked(alchemy.tab)) {
+            points.add(new int[] {leftPos + AlchemyStandMenu.LOCK_PLAN_X + 8, topPos + AlchemyStandMenu.LOCK_PLAN_Y + 8});
+        } else if (alchemy.tab == AlchemyStandMenu.TAB_BREW) {
+            for (int i = 0; i < AlchemyStandMenu.PASSIVE.length; i++)
+                points.add(new int[] {leftPos + AlchemyStandMenu.PLAN_X + 8, topPos + AlchemyStandMenu.PLAN_Y + i * AlchemyStandMenu.PLAN_STEP + 8});
+        } else if (alchemy.tab == AlchemyStandMenu.TAB_CHAIN) {
+            int shown = Math.min(ROWS * COLUMNS, Math.max(0, entries().size() - scroll * COLUMNS));
+            for (int cell = 0; cell < shown; cell++)
+                points.add(new int[] {leftPos + GRID_X + cell % COLUMNS * CELL + CELL / 2, topPos + GRID_Y + cell / COLUMNS * CELL + CELL / 2});
+            int y = topPos + CONTROLS_Y + BUTTON_H / 2;
+            points.add(new int[] {leftPos + LESS_X + 6, y});
+            points.add(new int[] {leftPos + MORE_X + 6, y});
+            points.add(new int[] {leftPos + START_X + START_W / 2, y});
+        }
+        return points;
     }
 }

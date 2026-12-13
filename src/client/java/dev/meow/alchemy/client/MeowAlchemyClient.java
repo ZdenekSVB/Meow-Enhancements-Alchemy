@@ -24,6 +24,7 @@ public final class MeowAlchemyClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         registerScreen(AlchemyStandMenu.TYPE, AlchemyStandScreen::new);
+        dev.meow.alchemy.client.settings.AlchemySettings.init();
         dev.meow.alchemy.client.pouch.PouchClient.init();
         dev.meow.alchemy.client.cauldron.PotionCauldronClient.init();
         dev.meow.alchemy.client.censer.CenserClient.init();

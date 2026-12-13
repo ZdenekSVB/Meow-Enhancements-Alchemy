@@ -23,14 +23,6 @@ abstract class PouchScrollMixin {
     @Unique private static ScrollWheelHandler meowAlchemy$wheel = new ScrollWheelHandler();
     @Unique private static int meowAlchemy$lastSlot = Inventory.NOT_FOUND_INDEX;
 
-    @Unique private static int meowAlchemy$target(Inventory inventory, Slot slot) {
-        if (slot == null || !slot.isActive()) return Inventory.NOT_FOUND_INDEX;
-        if (inventory.player.containerMenu instanceof PouchMenu menu && slot.index < menu.bottleSlots())
-            return menu.inventorySlot();
-        if (slot.container != inventory || !PotionPouch.isPouch(slot.getItem())) return Inventory.NOT_FOUND_INDEX;
-        return slot.getContainerSlot();
-    }
-
     @Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
     private void meowAlchemy$scrollPouch(double x, double y, double horizontal, double vertical,
                                          CallbackInfoReturnable<Boolean> callback) {
@@ -41,7 +33,7 @@ abstract class PouchScrollMixin {
         }
         var player = client.player;
         if (player == null || vertical == 0) return;
-        int target = meowAlchemy$target(player.getInventory(), ((SlotWidget) (Object) this).slot());
+        int target = PouchClient.scrollTarget(player.getInventory(), ((SlotWidget) (Object) this).slot());
         if (target != meowAlchemy$lastSlot) {
             meowAlchemy$wheel = new ScrollWheelHandler();
             meowAlchemy$lastSlot = target;

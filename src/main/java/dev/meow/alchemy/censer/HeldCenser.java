@@ -48,7 +48,7 @@ public final class HeldCenser {
         if (left[0] <= 0) {
             if (!Censer.isFuel(items.get(Censer.FUEL_SLOT))) return;
             items.get(Censer.FUEL_SLOT).shrink(1);
-            left[0] = Censer.FUEL_TICKS;
+            left[0] = Censer.fuelTicks();
             changed = true;
         }
         if (left[1] <= 0) {

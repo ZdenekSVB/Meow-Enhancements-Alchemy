@@ -24,7 +24,7 @@ import net.minecraft.world.item.Items;
  * has counted towards the Chain, and every branch (longer, stronger, splash, lingering, other potions). Potions not
  * brewed yet are faded but their recipe is shown. The second chapter, Equipment, describes the mod's tools.
  */
-public final class AlchemyBookScreen extends Screen {
+public final class AlchemyBookScreen extends Screen implements dev.meow.alchemy.client.gui.SnapPoints {
     private static final int W = 292, H = 180, PAGE_W = 139, PAGE_Y = 6, PAGE_H = 168;
     private static final int LEFT_X = 6, RIGHT_X = 147;
     private static final int TAB_Y = 10, TAB_W = 62, TAB_H = 12;
@@ -375,4 +375,14 @@ public final class AlchemyBookScreen extends Screen {
 
     @Override
     public boolean isPauseScreen() { return false; }
+
+    @Override
+    public List<int[]> snapPoints() {
+        var points = new ArrayList<int[]>();
+        for (int tab = 0; tab < 2; tab++) points.add(new int[] {left + tabX(tab) + TAB_W / 2, top + TAB_Y + TAB_H / 2});
+        for (int row = 0; row < Math.min(ROWS, size() - listScroll); row++)
+            points.add(new int[] {left + LIST_X + LIST_W / 2, top + LIST_Y + row * ROW + ROW / 2});
+        for (var hit : hits) points.add(new int[] {hit.x() + 8, hit.y() + 8});
+        return points;
+    }
 }

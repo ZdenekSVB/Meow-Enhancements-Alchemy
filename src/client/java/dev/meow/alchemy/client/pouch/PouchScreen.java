@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
  * left (locked until the Self-drinking plan), the bottles in sockets with small marks of their modes, the open
  * mode's settings beside them and what it drinks on the note. In a mode tab a click on a bottle marks it.
  */
-public final class PouchScreen extends AbstractContainerScreen<PouchMenu> implements dev.meow.alchemy.client.gui.ExtraAreas {
+public final class PouchScreen extends AbstractContainerScreen<PouchMenu> implements dev.meow.alchemy.client.gui.ExtraAreas, dev.meow.alchemy.client.gui.SnapPoints {
     private static final int RESCUE_COLOR = 0xFFD03030, BATTLE_COLOR = 0xFFE08020;
     private static final int[] SET_COLORS = {0xFF3A6ED8, 0xFF3AA83A, 0xFFA050D0};
     private static final int BOTTLES = -1;
@@ -312,5 +312,22 @@ public final class PouchScreen extends AbstractContainerScreen<PouchMenu> implem
     private Slot hovered() {
         var widget = getHoveredSlot();
         return widget == null ? null : widget.slot();
+    }
+
+    @Override
+    public java.util.List<int[]> snapPoints() {
+        var points = new java.util.ArrayList<int[]>();
+        dev.meow.alchemy.client.gui.SnapPoints.tabs(points, leftPos, topPos, tabCount());
+        if (locked(openTab())) return points;
+        int x = leftPos + SET_X, y = topPos + SET_Y;
+        switch (mode) {
+            case PotionPouch.RESCUE -> {
+                points.add(new int[] {x + 6, y + 9 + BUTTON_H / 2});
+                points.add(new int[] {x + 46, y + 9 + BUTTON_H / 2});
+            }
+            case BOTTLES -> { }
+            default -> points.add(new int[] {x + SET_W / 2, y + BUTTON_H / 2});
+        }
+        return points;
     }
 }

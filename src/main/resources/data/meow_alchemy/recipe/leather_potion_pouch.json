@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "S": "minecraft:string",
-    "L": "minecraft:leather",
+    "S": "#c:strings",
+    "L": "#c:leathers",
     "B": "minecraft:glass_bottle"
   },
   "pattern": [

@@ -33,6 +33,13 @@ Dokument podle bodu 3.8 Standardu série popisuje celkový stav modu (Minecraft 
 - **Kadidelnice:** z leštěného černokamene, až 3 lahve jednoho lektvaru a ohnivý prach (1 kus = 4 min). Pitný dělá sloup dýmu, vrhací šplíchá kolem, doznívající drží stálý mrak. Dosah 2, 4 nebo 6 bloků; na koho: podle lektvaru, nebo na všechny. Redstone ji vypne, rozbitá si nechá obsah a v druhé ruce kouří kolem hráče. (`Censer`, `CenserBlockEntity`, `HeldCenser`, testy `CenserTest.*`)
 - **Kreativní záložka** „Meow – Alchymie“ se vším z modu. (`AlchemyCreativeTab`)
 
+### Nastavení
+
+- **Soubor `config/meow-alchemy.json`**, obrazovka z Cloth Config (přibalený v modu): z Mod Menu, nebo tlačítkem „Alchymie…“ vpravo nahoře v Možnostech (pod tlačítky ostatních Meow modů). (`AlchemyConfig`, `client/settings/AlchemyConfigScreen`, `AlchemySettings`)
+- **Hratelnost** (platí ve vlastním světě a v LAN; na serveru platí hodnoty serveru, server je pošle hráči při připojení a po každé změně): vaření ve velkém kotli 60 s a nad duševním ohněm 40 s, počet uvaření pro Řetěz 5/10/15, potřená zbraň 3 s za zásah, ohnivý prach v kadidelnici 4 min, úroveň kotlíku s lektvarem 30 s, proměny na hráče zapnuté. Výchozí hodnoty jsou původní chování. (test `CompatTest.settingsDefaultsAreTheOldValues`, i přenos ze serveru)
+- **Můj klient:** bublinky a kouř nad velkým kotlem, řada lahví pouzdra nad lištou.
+- **Tagy `c:`:** recepty vybavení berou `c:strings`, `c:leathers`, `c:slime_balls`, `c:ingots/*`, `c:dusts/*`, `c:gems/amethyst`, `c:rods/blaze`, `c:glass_blocks/colorless`, takže projdou i stejné věci z jiných modů. Sliz pro Míchání se pozná podle `c:slime_balls`. Baňka je v `c:drinks/magic`. (`data/meow_alchemy/recipe`, `data/c/tags/item/drinks/magic.json`, test `CompatTest.conventionTagsHoldOurItems`)
+
 ## S dalšími mody
 
 Všechno je volitelné: mod bez nich běží (`suggests` ve `fabric.mod.json`, API jen `clientCompileOnly`).
@@ -42,6 +49,13 @@ Všechno je volitelné: mod bez nich běží (`suggests` ve `fabric.mod.json`, A
 | JEI (`jei`) | recepty modu ve vaření (JEI je čte samo), kategorie Plánky stojanu (Silnější, Míchání), mohutné výpary ve vaření, popisy vybavení z knihy, popisy 7 účinků u lahví a šípů; JEI se nepřekrývá se záložkami a poznámkou stojanu, pouzdra a kadidelnice | entrypoint `jei_mod_plugin` | `client/compat/jei/AlchemyJeiPlugin`, `PlanCategory`, `client/gui/ExtraAreas` | `JeiCheck` v `AlchemyClientTest` s `-PwithJei` | 0.3.0 (účinky 0.3.1) |
 | Jade (`jade`) | pod velkým kotlem (i jeho ohněm): lektvar a dávky, co se vaří a jak dlouho ještě, nebo že oheň nehoří; pod kotlíkem s lektvarem: lektvar, úroveň a účinky; pod kadidelnicí: stav, dosah a účinky; pod proměněným tvorem „Proměna: …“ | entrypoint `jade`, jen klientská část (vše zná klient) | `client/compat/LookTooltip`, `JadePlugin` | `AlchemyClientTest.lookLines`, snímky `censer-world`, `kettle-look` | 0.3.1 |
 | WTHIT (`wthit`) | tytéž řádky jako v Jade | `waila_plugins.json`, klientský entrypoint | `client/compat/WthitPlugin` | totéž (test běží s Jade i WTHIT) | 0.3.1 |
+| Mod Menu (`modmenu`) | v seznamu modů otevře nastavení | entrypoint `modmenu` | `client/settings/AlchemyModMenu` | – (bez Mod Menu je tlačítko v Možnostech) | 0.4.0 |
+| Shulker Box Tooltip (`shulkerboxtooltip`) | pouzdro na lektvary ukáže v náhledu své lahve, vybraná je zvýrazněná | entrypoint `shulkerboxtooltip` | `compat/ShulkerBoxTooltipPlugin` | v logu „Registered 1 provider for mod meow_alchemy“ s `-PwithMods` | 0.4.0 |
+| Item Scroller a jiné mody, které berou kolečko v inventáři | Alt + kolečko nad pouzdrem vybere lahev dřív, než kolečko dostane jiný mod; nic se nepřesune | mixin na začátek `MouseHandler.onScroll` | `mixin/client/PouchScrollFirstMixin`, `HoveredSlotAccessor`, `PouchClient.scrollTarget` | `AlchemyClientTest.pouchScroll` (i s `-PwithMods`, kde je Item Scroller) | 0.4.0 |
+| Controlify (`controlify`) | kurzor gamepadu se zastaví i na záložkách, jamkách plánků, tlačítkách Řetězu, kadidelnice a pouzdra a na řádcích knihy; klávesy modu (bojový režim, sady pouzdra) jsou akce ovladače samy | entrypoint `controlify` | `client/compat/ControlifyPlugin`, `client/gui/SnapPoints` | – (jen překlad; ve hře s gamepadem nezkoušeno) | 0.4.0 |
+| Mody se stavbami: Dungeons and Taverns (`nova_structures`), Moog's End/Voyager/Soaring (`mes`, `mvs`, `mss`), Formations Overworld, Villages and Pillages, Towers of the Wild | do jejich truhel přibude s šancí 25 % plánek podle místnosti: čarodějnické varny Silnější, varny a sklepy Rychlé vaření, laboratoře a bylinkárny Míchání, knihovny Řetěz, domy a věže Úložiště, vzácné truhly Samopití | `LootTableEvents.MODIFY` podle id tabulky (bez modu se nic nestane) | `compat/StructureLoot` | `CompatTest.structureChestsGetThemedPlans` (s `-PwithMods` vytáhne 200 truhel z 5 tabulek a plánek v nich je) | 0.4.0 |
+| Lootr (`lootr`) | jeho truhly plní stejné tabulky, plánky v nich jsou také | – | – | běží v `-PwithMods` bez chyby; truhla Lootru ve světě neotevřena | 0.4.0 |
+| Healing Campfire (`healingcampfire`) | táborák pod kotlíkem s lektvarem léčí dál; pod spojeným velkým kotlem táboráky neléčí, protože se schovají do ohniště kotle (Healing Campfire hledá jen táboráky); po rozbití kotle se vrátí a léčí zas | – | – | z rozboru kódu Healing Campfire (hledá bloky táboráku přes Collective) | 0.4.0 |
 | Mody s popisy účinků (např. JEED) | najdou popis v klíči `effect.meow_alchemy.<účinek>.description` | jen lang | `assets/meow_alchemy/lang` | – (JEED pro 26.4 zatím nevyšel) | 0.3.1 |
 
 **Známé problémy a co se úmyslně nemění**
@@ -50,6 +64,8 @@ Všechno je volitelné: mod bez nich běží (`suggests` ve `fabric.mod.json`, A
 - U kadidelnice se u účinků neukazuje čas: kadidelnice dávkuje jinak než lahev, čas lahve by mátl.
 - S Jade i WTHIT najednou se kreslí oba popisky přes sebe (v testu jsou oba schválně); hráč obvykle má jen jeden.
 - Velký kotel s Jade/WTHIT jde zaměřit jen zblízka (dosah ruky); přes hladinu z dálky popisek nebude.
+- Testy s mody z instance `meow-kompatibilita` (`./gradlew runGameTest -PwithMods -PskipMods=xaero*.jar` a `./gradlew runClientGameTest -PwithMods`): serverový test musí vynechat mapy Xaero, ty na samotném testovacím serveru spadnou (`Registry is not frozen yet!` v xaero.lib), ve hře hráče to nevadí.
+- Sodium, Iris a Lithium se zkoušejí ručně v instanci `meow-kompatibilita`; v automatickém testu s nimi kotel a částice běží bez chyby, vzhled nikdo neviděl.
 
 ## S ostatními Meow mody
 

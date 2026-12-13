@@ -48,6 +48,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
  */
 public final class GreatKettle {
     public static final int MAX_DOSES = 9;
+    /** Defaults; the times in force come from {@link dev.meow.alchemy.AlchemyConfig}. */
     public static final int BREW_TICKS = 1200, SOUL_BREW_TICKS = 800;
 
     public enum Part implements StringRepresentable {
@@ -170,7 +171,8 @@ public final class GreatKettle {
             if (!below.is(FIRE) || !below.getValue(GreatKettleFireBlock.LIT)) return 0;
             soul &= below.getValue(GreatKettleFireBlock.SOUL);
         }
-        return soul ? SOUL_BREW_TICKS : BREW_TICKS;
+        var settings = dev.meow.alchemy.AlchemyConfig.gameplay();
+        return 20 * (soul ? settings.soulKettleBrewSeconds : settings.kettleBrewSeconds);
     }
 
     public static GreatKettleBlockEntity kettle(BlockGetter level, BlockPos pos) {

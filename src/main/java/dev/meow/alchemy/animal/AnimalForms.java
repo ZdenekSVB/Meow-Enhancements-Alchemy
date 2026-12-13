@@ -108,6 +108,8 @@ public final class AnimalForms {
         }
         var form = AnimalPotions.formOf(effect.getEffect());
         if (form == null || !canTransform(entity, form)) return;
+        // Turned off in the settings: the effect stays, the body does not change.
+        if (entity instanceof Player && !dev.meow.alchemy.AlchemyConfig.gameplay().playerForms) return;
         for (var other : AnimalPotions.FORMS.entrySet())
             if (other.getKey() != form && entity.hasEffect(other.getValue())) entity.removeEffect(other.getValue());
         if (form(entity) == form) return;

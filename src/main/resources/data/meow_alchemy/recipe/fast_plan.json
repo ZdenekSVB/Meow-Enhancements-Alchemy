@@ -4,8 +4,8 @@
   "key": {
     "B": "minecraft:blaze_powder",
     "P": "minecraft:paper",
-    "R": "minecraft:blaze_rod",
-    "D": "minecraft:redstone"
+    "R": "#c:rods/blaze",
+    "D": "#c:dusts/redstone"
   },
   "pattern": [
     "BBB",

@@ -73,7 +73,6 @@ public final class AlchemyNotebook {
     private static final Set<String> EASY = Set.of("water", "mundane", "thick", "awkward", "swiftness", "night_vision",
         "leaping", "fire_resistance", "water_breathing", "healing", "slowness", "weakness", "poison", "saturation", "hunger", "glowing");
     private static final Set<String> HARD = Set.of("levitation", "resistance", "health_boost", "darkness");
-    private static final int[] TIMES = {5, 10, 15};
 
     private AlchemyNotebook() {}
 
@@ -133,5 +132,5 @@ public final class AlchemyNotebook {
     }
 
     /** How many bottles have to be brewed by hand before the Chain knows the potion. */
-    public static int threshold(ItemStack potion) { return TIMES[tier(potion)]; }
+    public static int threshold(ItemStack potion) { return AlchemyConfig.gameplay().chainBrews(tier(potion)); }
 }

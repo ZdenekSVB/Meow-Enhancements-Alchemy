@@ -3,7 +3,7 @@ plugins {
 }
 
 // Verze MC / loaderu / Fabric API drž stejné jako ostatní Meow mody (viz AGENTS.md).
-version = '0.3.1+26.4'
+version = '0.4.0+26.4'
 group = 'dev.meow.alchemy'
 
 loom {
@@ -26,6 +26,8 @@ fabricApi {
 }
 
 repositories {
+    maven { url = 'https://maven.shedaniel.me/' }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
     // JEI: only its API is compiled against; the mod runs without JEI (plugin entry point "jei_mod_plugin").
     maven { url = 'https://maven.blamejared.com/' ; content { includeGroup 'mezz.jei'; includeGroup 'net.mezzdev.config' } }
     // Jade and WTHIT from Modrinth's maven: compiled against, never shipped.
@@ -39,6 +41,10 @@ dependencies {
     minecraft 'com.mojang:minecraft:26.4'
     implementation 'net.fabricmc:fabric-loader:0.20.1'
     implementation 'net.fabricmc.fabric-api:fabric-api:0.169.3+26.4'
+    // Settings (Standard 3.6): Cloth Config ships inside the mod, Mod Menu only opens the screen when installed.
+    implementation('me.shedaniel.cloth:cloth-config-fabric:26.4.162') { exclude group: 'net.fabricmc.fabric-api' }
+    include 'me.shedaniel.cloth:cloth-config-fabric:26.4.162'
+    clientCompileOnly 'com.terraformersmc:modmenu:22.0.0-rc.1'
     clientCompileOnly 'mezz.jei:jei-26.4-common-api:32.3.0.7'
     clientCompileOnly 'mezz.jei:jei-26.4-fabric-api:32.3.0.7'
     gametestCompileOnly 'mezz.jei:jei-26.4-common-api:32.3.0.7'
@@ -46,10 +52,23 @@ dependencies {
     if (project.hasProperty('withJei')) gametestRuntimeOnly 'mezz.jei:jei-26.4-fabric:32.3.0.7'
     // Jade and WTHIT: each finds the plugin through its own entry point; the tests run with both, as players may have them.
     clientCompileOnly 'maven.modrinth:jade:26.4.1+fabric'
+    compileOnly 'maven.modrinth:shulkerboxtooltip:5.4.4+26.4-fabric'
+    clientCompileOnly 'maven.modrinth:controlify:4.1.0+mc26.4'
     clientCompileOnly 'maven.modrinth:wthit:fabric-22.1.0'
     gametestRuntimeOnly 'maven.modrinth:jade:26.4.1+fabric'
     gametestRuntimeOnly 'maven.modrinth:wthit:fabric-22.1.0'
     gametestRuntimeOnly 'maven.modrinth:badpackets:fabric-0.13.0'
+    // ./gradlew runClientGameTest -PwithMods: the tests also run beside the other Meow mods and the mods of the test
+    // instance meow-kompatibilita (jars in ../.meow-tools/testmods-26.4, outside the repo). -PskipMods=a*.jar,b*.jar leaves some out.
+    if (project.hasProperty('withMods')) {
+        // Formations turns on its structure-editing tools in a development run and they crash there; players never run them.
+        // This mod itself, Jade, WTHIT and Bad Packets are already on the test classpath.
+        gametestRuntimeOnly fileTree(dir: '../.meow-tools/testmods-26.4', include: '*.jar',
+            exclude: ['formations-*.jar', 'meow-alchemy-*.jar', 'Jade-*.jar', 'wthit-*.jar', 'badpackets-*.jar']
+                + (project.findProperty('skipMods') ?: '').tokenize(','))
+        gametestRuntimeOnly 'mezz.jei:jei-26.4-fabric:32.3.0.7'
+        gametestRuntimeOnly 'com.terraformersmc:modmenu:22.0.0-rc.1'
+    }
 }
 
 java {

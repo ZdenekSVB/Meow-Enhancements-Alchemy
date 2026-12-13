@@ -115,7 +115,7 @@ public class CenserBlockEntity extends BaseContainerBlockEntity {
         if (!lit) return;
         if (censer.fuel == 0) {
             censer.items.get(Censer.FUEL_SLOT).shrink(1);
-            censer.fuel = Censer.FUEL_TICKS;
+            censer.fuel = Censer.fuelTicks();
         }
         if (censer.bottle == 0) censer.bottle = Censer.BOTTLE_TICKS[censer.range];
         var potion = censer.items.get(slot);

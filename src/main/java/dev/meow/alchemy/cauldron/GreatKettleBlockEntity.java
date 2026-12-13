@@ -64,7 +64,7 @@ public class GreatKettleBlockEntity extends BlockEntity {
     void startBrew(ItemStack ingredient, ItemStack result) {
         this.ingredient = ingredient;
         int ticks = GreatKettle.brewTicks(level, worldPosition);
-        brewLeft = ticks > 0 ? ticks : GreatKettle.BREW_TICKS;
+        brewLeft = ticks > 0 ? ticks : 20 * dev.meow.alchemy.AlchemyConfig.gameplay().kettleBrewSeconds;
         brewTotal = brewLeft;
         var contents = result.get(DataComponents.POTION_CONTENTS);
         resultColor = contents == null ? PotionCauldron.WATER_COLOR : contents.getColorOr(PotionCauldron.WATER_COLOR);
