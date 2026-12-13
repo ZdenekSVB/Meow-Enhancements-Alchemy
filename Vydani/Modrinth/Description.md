@@ -61,7 +61,9 @@ All of it is in the **Meow – Alchemy** creative tab.
 
 Works alongside the other Meow Enhancements mods without requiring them.
 
-**JEI** (optional): the mod's brews show in JEI's brewing category, a Stand Plans category shows Potency and Mixing, potent lingering potions are listed, and the mod's items have information pages.
+**JEI** (optional): the mod's brews show in JEI's brewing category, a Stand Plans category shows Potency and Mixing, potent lingering potions are listed, and the mod's items and effects have information pages.
+
+**Jade / WTHIT** (optional): look at the great kettle to see its potion, doses and the brew's time left; at a potion cauldron or the censer to see its potion and effects; at a transformed animal or player to see its form.
 
 This is an early alpha: please report anything that misbehaves.
 

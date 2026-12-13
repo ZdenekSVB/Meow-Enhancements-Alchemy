@@ -1,5 +1,10 @@
 # Změny – Meow Enhancements Alchemy
 
+## 0.3.1 · Jade, WTHIT a popisy účinků
+
+- S modem Jade nebo WTHIT ukáže pohled na velký kotel, jaký lektvar a kolik dávek v něm je, co se vaří a jak dlouho ještě, nebo že oheň nehoří. U kotlíku s lektvarem ukáže lektvar, úroveň a účinky, u kadidelnice, jestli kouří, její dosah a účinky. Pod proměněným zvířetem nebo hráčem je, v co je proměněný.
+- Všech 7 nových účinků (Růst, Plodnost, Omlazení, tři proměny a Změna pohlaví) má popis, co dělá. JEI ho ukáže u lahví a šípů s tím účinkem.
+
 ## 0.3.0 · Velký kotel ukáže, co vaří, a JEI
 
 - Velký kotel ukáže, co se v něm děje: přísada plave na hladině a s vařením se zmenšuje, bublinky mají barvu toho, co vznikne, a po dovaření vyletí jiskry. Když oheň nehoří, stoupá místo bublinek kouř.
